@@ -6,7 +6,8 @@ Seluruh kode Dart ada di folder ini. Saat aplikasi dibuka, Flutter menjalankan f
 main.dart
   └── aplikasi/aplikasi.dart     menyiapkan tema dan daftar halaman
         └── fitur/pembuka/       splash, lalu onboarding
-              └── fitur/akun/    halaman masuk
+              └── fitur/akun/    masuk, daftar, lupa kata sandi
+                    └── fitur/beranda/   halaman setelah masuk (sementara)
 ```
 
 ## Pembagian folder
@@ -15,7 +16,11 @@ main.dart
 - [`inti/`](inti/README.md) berisi widget yang dipakai oleh lebih dari satu halaman.
 - [`fitur/`](fitur/README.md) berisi halaman, dikelompokkan per fitur.
 
-`main.dart` sengaja dibuat pendek. File ini hanya diubah jika ada hal yang harus disiapkan sebelum aplikasi tampil.
+`main.dart` sengaja dibuat pendek. Di sini dipilih penyimpanan dan layanan yang dipakai aplikasi. Saat backend siap, baris berikut diganti dengan layanan REST API:
+
+```dart
+layananAkun: LayananAkunContoh(),
+```
 
 ## Menentukan tempat kode baru
 

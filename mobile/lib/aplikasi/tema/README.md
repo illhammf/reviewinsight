@@ -17,11 +17,15 @@ Text(
 | Nama | Dipakai untuk |
 |---|---|
 | `displaySmall` | Nama aplikasi di splash |
-| `headlineMedium` | Judul halaman |
+| `headlineLarge` | Judul halaman akun |
+| `headlineMedium` | Judul onboarding |
 | `bodyLarge` | Teks isi |
+| `bodyMedium` | Isi kolom, keterangan, dan tautan |
 | `labelLarge` | Tulisan tombol utama |
 | `labelMedium` | Tombol teks kecil, misalnya "Lewati" |
 
 Hindari menulis kode warna seperti `Color(0xFF6D28D9)` langsung di halaman. Pakai `Warna.utama`, supaya perubahan cukup dilakukan satu kali.
+
+Untuk pesan kesalahan, pakai `Warna.kesalahan`. `Warna.negatif` khusus untuk sentimen negatif karena terlalu terang untuk tulisan kecil.
 
 Warna tengah `gradasiSplash` harus sama dengan `ungu_splash` di `android/app/src/main/res/values/colors.xml`. Jika salah satunya diubah, ubah juga yang lain.

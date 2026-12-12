@@ -37,8 +37,15 @@ abstract final class Warna {
   /// Sentimen positif.
   static const positif = Color(0xFF25B45B);
 
-  /// Sentimen negatif dan pesan kesalahan.
+  /// Sentimen negatif.
   static const negatif = Color(0xFFFF5365);
+
+  /// Tulisan dan garis kesalahan isian. Lebih tua dari [negatif] agar tulisan
+  /// kecil tetap mudah dibaca.
+  static const kesalahan = Color(0xFFC62841);
+
+  /// Garis tepi kolom isian dan tombol putih.
+  static const garisTepi = Color(0xFFE7E4F0);
 
   /// Bagian terisi pada bilah progres splash.
   static const progresSplash = Color(0xFFE0C5FF);
@@ -48,6 +55,13 @@ abstract final class Warna {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [Color(0xFF803ADA), Color(0xFF4D17AA)],
+  );
+
+  /// Gradasi alas logo di halaman Masuk.
+  static const gradasiLogo = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFA96BFB), Color(0xFF4B16A8)],
   );
 
   /// Gradasi latar splash dari atas ke bawah.

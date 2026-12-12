@@ -5,7 +5,8 @@ Setiap fitur punya folder sendiri, sehingga kode yang saling berkaitan mudah dit
 | Folder | Isi |
 |---|---|
 | [`pembuka/`](pembuka/README.md) | Splash dan onboarding |
-| [`akun/`](akun/README.md) | Halaman masuk sementara |
+| [`akun/`](akun/README.md) | Masuk, daftar, dan lupa kata sandi |
+| [`beranda/`](beranda/README.md) | Beranda sementara dengan tombol Keluar |
 
 ## Pola Model-View-Presenter
 

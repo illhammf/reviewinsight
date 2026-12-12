@@ -5,13 +5,22 @@ import 'package:flutter/material.dart';
 
 import 'aplikasi/aplikasi.dart';
 import 'aplikasi/lisensi_font.dart';
+import 'fitur/akun/model/layanan_akun_contoh.dart';
+import 'fitur/akun/model/penyimpanan_email.dart';
 import 'fitur/pembuka/model/penyimpanan_onboarding.dart';
 
-/// Menjalankan aplikasi dengan penyimpanan yang sesungguhnya.
+/// Menjalankan aplikasi dengan penyimpanan dan layanan yang dipilih di sini.
 ///
-/// Penyimpanan dipilih di sini, bukan di dalam halaman, agar pengujian dapat
-/// menggantinya dengan versi tiruan.
+/// Pilihannya tidak ditulis di dalam halaman, agar pengujian dapat menggantinya
+/// dengan versi tiruan.
 void main() {
   daftarkanLisensiFont();
-  runApp(AplikasiReviewInsight(penyimpanan: PenyimpananOnboardingLokal()));
+  runApp(
+    AplikasiReviewInsight(
+      penyimpanan: PenyimpananOnboardingLokal(),
+      penyimpananEmail: PenyimpananEmailLokal(),
+      // Ganti baris ini dengan layanan REST API setelah backend siap.
+      layananAkun: LayananAkunContoh(),
+    ),
+  );
 }

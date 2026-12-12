@@ -2,7 +2,9 @@
 
 Aplikasi Android ini dibuat dengan Flutter dan bahasa Dart. Di sinilah pengguna nantinya mengunggah ulasan, lalu melihat sentimen dan topik keluhannya.
 
-Yang sudah jadi adalah splash dan onboarding tiga halaman. Halaman masuk masih berupa penanda tempat.
+Yang sudah jadi adalah splash, onboarding, dan halaman akun: masuk, daftar, serta lupa kata sandi. Halaman akun masih memakai data contoh karena backend belum dibuat. Beranda masih berupa penanda tempat.
+
+Untuk mencoba masuk, pakai email `demo@contoh.com` dan kata sandi `demo12345`.
 
 ## Menjalankan aplikasi
 
@@ -15,7 +17,7 @@ flutter run       # memasang dan membuka aplikasi
 
 Selama `flutter run` aktif, tekan `r` untuk melihat perubahan kode tanpa membuka ulang aplikasi.
 
-Onboarding hanya muncul sekali. Untuk mengulangnya, hapus data aplikasi:
+Onboarding hanya muncul sekali. Untuk mengulangnya, hapus data aplikasi. Email dari pilihan "Ingat saya" ikut terhapus:
 
 ```bash
 adb shell pm clear com.illhammf.reviewinsight
@@ -58,4 +60,4 @@ Folder `.idea/` dan file `reviewinsight.iml` yang mungkin ada di komputer Anda a
 
 | Package | Alasan dipakai |
 |---|---|
-| `shared_preferences` | Mengingat bahwa onboarding sudah dilihat, walaupun aplikasi ditutup |
+| `shared_preferences` | Mengingat bahwa onboarding sudah dilihat dan menyimpan email untuk "Ingat saya". Kata sandi tidak disimpan |

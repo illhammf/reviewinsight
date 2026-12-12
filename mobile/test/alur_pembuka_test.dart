@@ -2,28 +2,19 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reviewinsight/aplikasi/aplikasi.dart';
 
 import 'bantuan_uji.dart';
 
 /// Mendaftarkan semua pengujian di file ini.
 void main() {
-  const durasi = Duration(milliseconds: 100);
-
   setUpAll(muatFontInter);
-
-  /// Menjalankan aplikasi dengan splash singkat agar pengujian cepat.
-  Future<void> bukaAplikasi(WidgetTester tester, PenyimpananPalsu simpan) =>
-      tester.pumpWidget(
-        AplikasiReviewInsight(penyimpanan: simpan, durasiSplash: durasi),
-      );
 
   testWidgets('pengguna baru menyelesaikan onboarding dengan tombol', (
     tester,
   ) async {
     aturLayar(tester, const Size(393, 852));
     final simpan = PenyimpananPalsu();
-    await bukaAplikasi(tester, simpan);
+    await bukaAplikasi(tester, onboarding: simpan);
     expect(find.text('ReviewInsight'), findsOneWidget);
 
     await tester.pumpAndSettle();
@@ -40,7 +31,7 @@ void main() {
 
     await tester.tap(find.text('Mulai'));
     await tester.pumpAndSettle();
-    expect(find.text('Halaman Masuk'), findsOneWidget);
+    expect(find.text('Masuk ke akun Anda'), findsOneWidget);
     expect(simpan.selesai, isTrue);
   });
 
@@ -48,7 +39,7 @@ void main() {
     tester,
   ) async {
     aturLayar(tester, const Size(393, 852));
-    await bukaAplikasi(tester, PenyimpananPalsu());
+    await bukaAplikasi(tester, onboarding: PenyimpananPalsu());
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 2; i++) {
@@ -65,22 +56,22 @@ void main() {
   testWidgets('onboarding tidak muncul lagi setelah dilewati', (tester) async {
     aturLayar(tester, const Size(393, 852));
     final simpan = PenyimpananPalsu();
-    await bukaAplikasi(tester, simpan);
+    await bukaAplikasi(tester, onboarding: simpan);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lewati'));
     await tester.pumpAndSettle();
 
     // Kosongkan layar dulu agar aplikasi benar-benar dibuka dari awal.
     await tester.pumpWidget(const SizedBox());
-    await bukaAplikasi(tester, simpan);
+    await bukaAplikasi(tester, onboarding: simpan);
     await tester.pumpAndSettle();
 
     expect(find.text('Lewati'), findsNothing);
-    expect(find.text('Halaman Masuk'), findsOneWidget);
+    expect(find.text('Masuk ke akun Anda'), findsOneWidget);
   });
 
   testWidgets('menutup splash lebih awal membatalkan timer', (tester) async {
-    await bukaAplikasi(tester, PenyimpananPalsu());
+    await bukaAplikasi(tester, onboarding: PenyimpananPalsu());
 
     // Tidak perlu expect: flutter_test menggagalkan uji secara otomatis jika
     // masih ada timer yang hidup setelah halaman ditutup.
@@ -97,7 +88,7 @@ void main() {
       tester,
     ) async {
       aturLayar(tester, ukuran, skalaTeks: skala);
-      await bukaAplikasi(tester, PenyimpananPalsu());
+      await bukaAplikasi(tester, onboarding: PenyimpananPalsu());
       await tester.pumpAndSettle();
 
       for (final awal in ['Ubah ribuan', 'Ketahui tema', 'Lihat hasil']) {
@@ -121,7 +112,7 @@ void main() {
       tester,
     ) async {
       aturLayar(tester, ukuran, skalaTeks: skala);
-      await bukaAplikasi(tester, PenyimpananPalsu());
+      await bukaAplikasi(tester, onboarding: PenyimpananPalsu());
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Lanjut'));
@@ -131,7 +122,7 @@ void main() {
       await tester.tap(find.text('Mulai'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Halaman Masuk'), findsOneWidget);
+      expect(find.text('Masuk ke akun Anda'), findsOneWidget);
     });
   }
 }

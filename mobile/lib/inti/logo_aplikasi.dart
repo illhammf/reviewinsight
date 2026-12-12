@@ -24,6 +24,30 @@ class LogoAplikasi extends StatelessWidget {
   }
 }
 
+/// Logo di dalam kotak ungu, untuk halaman berlatar terang.
+class LogoBerkotak extends StatelessWidget {
+  /// Membuat logo berkotak dengan panjang sisi [sisi].
+  const LogoBerkotak({this.sisi = 82, super.key});
+
+  /// Panjang sisi kotak dalam piksel logis.
+  final double sisi;
+
+  /// Menaruh [LogoAplikasi] di tengah kotak bergradasi.
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: sisi,
+      height: sisi,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: Warna.gradasiLogo,
+        borderRadius: BorderRadius.circular(sisi * 0.27),
+      ),
+      child: LogoAplikasi(lebar: sisi * 0.66),
+    );
+  }
+}
+
 /// Menggambar logo memakai koordinat desain berukuran 120 x 115.
 class _PelukisLogo extends CustomPainter {
   /// Menggambar balon, ekornya, lalu ketiga batang.

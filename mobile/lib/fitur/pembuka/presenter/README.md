@@ -22,6 +22,8 @@ Nilai biasanya ada di `durasiSplashBawaan`. Saat pengujian, durasinya dapat dipe
 ```dart
 AplikasiReviewInsight(
   penyimpanan: penyimpanan,
+  penyimpananEmail: penyimpananEmail,
+  layananAkun: layananAkun,
   durasiSplash: const Duration(milliseconds: 100),
 )
 ```

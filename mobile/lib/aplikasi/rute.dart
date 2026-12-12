@@ -13,4 +13,16 @@ abstract final class Rute {
 
   /// Halaman masuk ke akun.
   static const masuk = '/masuk';
+
+  /// Pembuatan akun baru.
+  static const daftar = '/daftar';
+
+  /// Permintaan kode untuk mengatur ulang kata sandi.
+  static const lupaSandi = '/lupa-sandi';
+
+  /// Pengisian kode dan kata sandi baru. Argumennya email (`String`).
+  static const aturUlangSandi = '/atur-ulang-sandi';
+
+  /// Halaman setelah masuk. Argumennya data `Pengguna`.
+  static const beranda = '/beranda';
 }

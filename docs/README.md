@@ -9,4 +9,4 @@ Semua dokumen perencanaan dan catatan pengerjaan disimpan di sini. Tidak ada kod
 | `design/` | Gambar rancangan halaman. Nomor 01 sampai 14 untuk mobile, 15 sampai 21 untuk web |
 | `laporan/` | Catatan setiap tahap pengerjaan, diurutkan dengan nomor |
 
-Laporan baru ditambahkan setiap satu tahap selesai, misalnya `004-halaman-akun.md`. Laporan lama tidak diubah agar riwayatnya tetap jelas.
+Laporan baru ditambahkan setiap satu tahap selesai, misalnya `006-halaman-akun-mobile.md`. Laporan lama tidak diubah agar riwayatnya tetap jelas.

@@ -16,6 +16,12 @@ ThemeData buatTema() {
       letterSpacing: 0,
       fontWeight: FontWeight.w700,
     ),
+    headlineLarge: TextStyle(
+      fontSize: 29,
+      height: 35 / 29,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+    ),
     headlineMedium: TextStyle(
       fontSize: 27,
       height: 32 / 27,
@@ -23,6 +29,7 @@ ThemeData buatTema() {
       fontWeight: FontWeight.w700,
     ),
     bodyLarge: TextStyle(fontSize: 17, height: 26 / 17, letterSpacing: 0),
+    bodyMedium: TextStyle(fontSize: 15, height: 22 / 15, letterSpacing: 0),
     labelLarge: TextStyle(
       fontSize: 17,
       letterSpacing: 0,
@@ -43,7 +50,7 @@ ThemeData buatTema() {
       surface: Warna.latar,
       onSurface: Warna.teksJudul,
       onSurfaceVariant: Warna.teksIsi,
-      error: Warna.negatif,
+      error: Warna.kesalahan,
     ),
     scaffoldBackgroundColor: Warna.latar,
     textTheme: teks.apply(

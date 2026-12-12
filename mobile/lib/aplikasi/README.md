@@ -14,18 +14,28 @@ Folder ini menyatukan bagian-bagian aplikasi. Perubahan di sini terasa di semua 
 Tambahkan namanya di `rute.dart`:
 
 ```dart
-/// Halaman membuat akun.
-static const daftar = '/daftar';
+/// Halaman membuat analisis.
+static const unggah = '/unggah';
 ```
 
 Hubungkan dengan halamannya di `aplikasi.dart`:
 
 ```dart
-Rute.daftar: (_) => const HalamanDaftar(),
+Rute.unggah: (_) => const HalamanUnggah(),
 ```
 
 Setelah itu halaman dapat dibuka dari mana saja:
 
 ```dart
-Navigator.of(context).pushNamed(Rute.daftar);
+Navigator.pushNamed(context, Rute.unggah);
 ```
+
+## Mengirim data ke halaman lain
+
+Beberapa halaman membutuhkan data. Beranda, misalnya, perlu tahu siapa yang masuk. Datanya dikirim lewat `arguments`:
+
+```dart
+Navigator.pushNamed(context, Rute.beranda, arguments: pengguna);
+```
+
+Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jenis data yang diminta setiap rute ditulis pada komentarnya di `rute.dart`.

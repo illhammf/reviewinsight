@@ -186,7 +186,9 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 |---|---|
 | PRD, BRD, dan desain | Selesai |
 | Mobile: tema, splash, dan onboarding | Selesai |
-| Mobile: akun, unggah, dan hasil analisis | Belum dikerjakan |
+| Mobile: masuk, daftar, dan lupa kata sandi | Halaman selesai, masih memakai data contoh |
+| Mobile: masuk dengan Google | Tombol sudah ada, fungsinya belum |
+| Mobile: Beranda, unggah, dan hasil analisis | Belum dikerjakan |
 | Backend, API, dan AI | Belum dikerjakan |
 | Web perkenalan dan panel admin | Ditunda |
 | Docker Compose dan deployment | Belum dikerjakan |
