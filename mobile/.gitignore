@@ -1,3 +1,5 @@
+# Daftar file mobile yang tidak boleh masuk Git, misalnya hasil build.
+
 # Miscellaneous
 *.class
 *.log

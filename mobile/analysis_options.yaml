@@ -1,6 +1,9 @@
+# Aturan pemeriksaan kode yang dipakai oleh perintah flutter analyze.
+
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  # Folder ini tidak berisi kode Dart buatan kita.
   exclude:
     - build/**
     - android/**

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- Layar yang tampil sesaat sebelum Flutter siap. Dipakai Android versi lama. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/white" />
 
-    <!-- You can insert your own image assets here -->
+    <!-- Contoh menambahkan gambar di tengah layar: -->
     <!-- <item>
         <bitmap
             android:gravity="center"

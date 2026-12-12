@@ -24,8 +24,21 @@ Berlaku untuk semua pekerjaan Claude di repo ini.
 ## Penulisan kode
 
 - Nama file dan komentar berbahasa Indonesia, kecuali nama yang diwajibkan framework.
-- Setiap fungsi diberi komentar.
+
+## README
+
 - Setiap folder utama punya `README.md`.
+- Di proyek mobile, buat `README.md` di `mobile/`, `lib/` dan tiap subfoldernya, `android/`, `test/`, dan `assets/` (jika ada).
+- `mobile/README.md` juga menjelaskan `build/`, `.dart_tool/`, dan file utama seperti `pubspec.yaml`.
+- Jangan taruh README di `build/`, `.dart_tool/`, `.gradle/`, atau `android/app/src/main/res/`.
+- Tulis dalam bahasa Indonesia untuk pemula: folder ini apa, untuk apa, isi tiap file, kapan diubah, dan contoh singkat.
+- Perbarui README setiap isi folder berubah.
+
+## Komentar
+
+- Setiap file diberi komentar pembuka tentang kegunaannya.
+- Setiap class dan fungsi diberi komentar `///`: apa dan mengapa.
+- Beri komentar pada bagian logika yang tidak langsung jelas. Jangan mengomentari baris yang sudah jelas.
 
 ## Keamanan data
 

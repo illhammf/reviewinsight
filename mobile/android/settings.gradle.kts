@@ -1,4 +1,7 @@
+// Menentukan plugin Gradle beserta versinya, dan modul yang ikut di-build.
+
 pluginManagement {
+    // Lokasi Flutter SDK berbeda di tiap komputer, jadi dibaca dari local.properties.
     val flutterSdkPath =
         run {
             val properties = java.util.Properties()

@@ -1,3 +1,6 @@
+# Identitas proyek Flutter: nama, versi, package, dan aset.
+# Setelah mengubah file ini, jalankan: flutter pub get
+
 name: reviewinsight
 description: "A new Flutter project."
 publish_to: 'none'
