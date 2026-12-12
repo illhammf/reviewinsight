@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warna yang dipakai sebelum Flutter siap. -->
+<resources>
+    <!-- Sama dengan warna tengah Warna.gradasiSplash di lib/aplikasi/tema/warna.dart. -->
+    <color name="ungu_splash">#5019AB</color>
+</resources>

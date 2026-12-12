@@ -1,48 +1,61 @@
-# mobile
+# Aplikasi Mobile ReviewInsight
 
-## Folder ini apa?
+Aplikasi Android ini dibuat dengan Flutter dan bahasa Dart. Di sinilah pengguna nantinya mengunggah ulasan, lalu melihat sentimen dan topik keluhannya.
 
-Aplikasi Android ReviewInsight, dibuat dengan Flutter dan bahasa Dart.
+Yang sudah jadi adalah splash dan onboarding tiga halaman. Halaman masuk masih berupa penanda tempat.
 
-## Untuk apa?
+## Menjalankan aplikasi
 
-Pengguna memakai aplikasi ini untuk mengunggah kumpulan ulasan, lalu melihat sentimen dan topik keluhannya.
-
-Saat ini isinya masih contoh bawaan Flutter yang menampilkan "Hello World!".
-
-## Isi folder
-
-| Nama | Kegunaan | Kapan diubah |
-|---|---|---|
-| `lib/` | Kode aplikasi. Hampir semua pekerjaan ada di sini | Setiap membuat fitur |
-| `test/` | Kode pengujian otomatis | Setiap menambah atau mengubah fitur |
-| `android/` | Pengaturan khusus Android | Jarang, misalnya mengganti nama atau izin |
-| `pubspec.yaml` | Nama, versi, package, dan daftar aset | Saat menambah package, font, atau gambar |
-| `pubspec.lock` | Versi pasti setiap package | Jangan diubah manual, dibuat oleh `flutter pub get` |
-| `analysis_options.yaml` | Aturan pemeriksaan kode | Saat ingin mengubah aturan `flutter analyze` |
-| `.gitignore` | Daftar file yang tidak masuk Git | Saat ada file lokal baru yang tidak boleh dibagikan |
-| `.metadata` | Catatan Flutter tentang proyek ini | Jangan diubah manual |
-
-### Folder yang dibuat otomatis
-
-Folder berikut tidak masuk Git. Jangan menyimpan atau mengubah file di dalamnya, karena dapat dibuat ulang kapan saja.
-
-| Nama | Kegunaan |
-|---|---|
-| `build/` | Hasil build, termasuk file APK |
-| `.dart_tool/` | Catatan kerja Dart, misalnya lokasi package |
-
-Di komputer Anda mungkin juga ada `.idea/` dan `reviewinsight.iml`. Keduanya pengaturan editor dan tidak masuk Git.
-
-## Contoh singkat
-
-Jalankan dari folder `mobile/`:
+Sambungkan HP atau buka emulator, lalu jalankan dari folder `mobile/`:
 
 ```bash
-flutter pub get            # ambil package
-flutter run                # jalankan di HP atau emulator
-flutter analyze            # periksa kode
-flutter build apk --debug  # buat APK percobaan
+flutter pub get   # mengambil package yang dibutuhkan
+flutter run       # memasang dan membuka aplikasi
+```
+
+Selama `flutter run` aktif, tekan `r` untuk melihat perubahan kode tanpa membuka ulang aplikasi.
+
+Onboarding hanya muncul sekali. Untuk mengulangnya, hapus data aplikasi:
+
+```bash
+adb shell pm clear com.illhammf.reviewinsight
+```
+
+## Memeriksa dan membuat APK
+
+```bash
+flutter analyze            # mencari kesalahan penulisan kode
+flutter test               # menjalankan pengujian otomatis
+flutter build apk --debug  # membuat APK percobaan
 ```
 
 APK tersimpan di `build/app/outputs/flutter-apk/app-debug.apk`.
+
+## Folder yang sering dibuka
+
+- [`lib/`](lib/README.md) berisi kode aplikasi. Hampir semua pekerjaan dilakukan di sini.
+- [`test/`](test/README.md) berisi pengujian otomatis. Diubah setiap fitur bertambah atau berubah.
+- [`assets/`](assets/README.md) berisi font. Nantinya juga gambar, jika diperlukan.
+- [`android/`](android/README.md) berisi pengaturan khusus Android. Jarang diubah.
+
+## File pengaturan
+
+| File | Penjelasan |
+|---|---|
+| `pubspec.yaml` | Nama, versi, package, dan font. Diubah saat menambah salah satunya, lalu jalankan `flutter pub get` |
+| `pubspec.lock` | Versi pasti setiap package, agar semua komputer memakai versi yang sama. Diisi otomatis |
+| `analysis_options.yaml` | Aturan yang dipakai `flutter analyze` |
+| `.gitignore` | Daftar file yang tidak dikirim ke GitHub |
+| `.metadata` | Catatan Flutter tentang project ini. Jangan diubah |
+
+## Folder yang dibuat otomatis
+
+`build/` berisi hasil build, termasuk APK. `.dart_tool/` berisi catatan kerja Dart, misalnya lokasi package. Keduanya tidak masuk Git dan bisa dibuat ulang kapan saja, jadi jangan menyimpan file di dalamnya.
+
+Folder `.idea/` dan file `reviewinsight.iml` yang mungkin ada di komputer Anda adalah pengaturan editor.
+
+## Package tambahan
+
+| Package | Alasan dipakai |
+|---|---|
+| `shared_preferences` | Mengingat bahwa onboarding sudah dilihat, walaupun aplikasi ditutup |

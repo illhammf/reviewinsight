@@ -1,27 +1,22 @@
-# lib
+# Kode Aplikasi
 
-## Folder ini apa?
+Seluruh kode Dart ada di folder ini. Saat aplikasi dibuka, Flutter menjalankan fungsi `main()` di `main.dart`, lalu halaman pertama ditampilkan.
 
-Tempat seluruh kode Dart aplikasi. Flutter mulai membaca dari sini.
-
-## Untuk apa?
-
-Semua yang dilihat dan ditekan pengguna dibuat di folder ini.
-
-## Isi folder
-
-| File | Kegunaan | Kapan diubah |
-|---|---|---|
-| `main.dart` | Titik awal aplikasi. Fungsi `main()` menjalankan widget `MainApp` | Saat mengganti halaman pertama atau pengaturan seluruh aplikasi |
-
-Folder ini belum punya subfolder. Setiap subfolder baru harus punya README sendiri dan dicatat di tabel ini.
-
-## Contoh singkat
-
-Widget adalah potongan tampilan. Teks di layar berasal dari baris ini di `main.dart`:
-
-```dart
-home: Scaffold(body: Center(child: Text('Hello World!'))),
+```text
+main.dart
+  └── aplikasi/aplikasi.dart     menyiapkan tema dan daftar halaman
+        └── fitur/pembuka/       splash, lalu onboarding
+              └── fitur/akun/    halaman masuk
 ```
 
-Ganti teksnya, simpan, lalu tekan `r` di terminal `flutter run`. Layar langsung berubah tanpa menjalankan ulang aplikasi. Ini disebut *hot reload*.
+## Pembagian folder
+
+- [`aplikasi/`](aplikasi/README.md) mengatur hal yang berlaku untuk seluruh aplikasi: tema, rute, dan lisensi font.
+- [`inti/`](inti/README.md) berisi widget yang dipakai oleh lebih dari satu halaman.
+- [`fitur/`](fitur/README.md) berisi halaman, dikelompokkan per fitur.
+
+`main.dart` sengaja dibuat pendek. File ini hanya diubah jika ada hal yang harus disiapkan sebelum aplikasi tampil.
+
+## Menentukan tempat kode baru
+
+Misalnya Anda membuat halaman daftar analisis. Halamannya masuk ke `fitur/analisis/`. Jika kartu di halaman itu ternyata juga dipakai di Beranda, pindahkan kartunya ke `inti/`.

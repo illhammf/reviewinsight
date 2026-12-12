@@ -1,41 +1,48 @@
-# android
+# Pengaturan Android
 
-## Folder ini apa?
+Folder ini membungkus kode dari `lib/` menjadi aplikasi yang bisa dipasang di HP Android. Alat yang mengerjakannya bernama Gradle. Sebagian besar isinya dibuat oleh Flutter dan jarang perlu diubah.
 
-Bagian proyek yang khusus untuk Android. Sebagian besar dibuat otomatis oleh Flutter.
+## Identitas aplikasi
 
-## Untuk apa?
+- `app/src/main/AndroidManifest.xml` berisi nama yang tampil di bawah ikon, ikon, dan izin. Ubah saat mengganti nama atau menambah izin.
+- `app/build.gradle.kts` berisi ID aplikasi, versi Android yang didukung, dan penandatanganan APK. Ubah saat menyiapkan APK rilis.
+- `app/src/main/kotlin/.../MainActivity.kt` adalah layar Android yang menampung Flutter. Ubah hanya jika perlu kode Android langsung.
+- `app/src/debug/` dan `app/src/profile/` berisi izin tambahan untuk pengembangan. Hampir tidak pernah diubah.
 
-Membungkus kode dari `lib/` menjadi aplikasi yang dapat dipasang di HP Android. Alat yang mengerjakannya bernama Gradle.
-
-## Isi folder
-
-| File | Kegunaan | Kapan diubah |
-|---|---|---|
-| `app/build.gradle.kts` | ID aplikasi, versi Android, dan penandatanganan APK | Saat menyiapkan APK rilis |
-| `app/src/main/AndroidManifest.xml` | Nama aplikasi, ikon, dan izin | Saat mengganti nama atau menambah izin |
-| `app/src/debug/AndroidManifest.xml` | Izin tambahan saat pengembangan | Hampir tidak pernah |
-| `app/src/profile/AndroidManifest.xml` | Izin tambahan saat mengukur performa | Hampir tidak pernah |
-| `app/src/main/kotlin/.../MainActivity.kt` | Layar Android yang menampung Flutter | Hanya jika perlu kode Android langsung |
-| `app/src/main/res/` | Ikon, layar awal, dan tema jendela | Saat mengganti ikon atau layar awal |
-| `build.gradle.kts` | Pengaturan build untuk semua modul | Hampir tidak pernah |
-| `settings.gradle.kts` | Versi plugin Gradle dan Kotlin | Saat memperbarui versi build |
-| `gradle.properties` | Batas memori build | Saat build kehabisan memori |
-| `gradle/wrapper/gradle-wrapper.properties` | Versi Gradle yang dipakai | Saat memperbarui Gradle |
-| `.gitignore` | File Android yang tidak masuk Git | Jarang |
-
-Folder `res/` sengaja tidak diberi README, karena Android hanya menerima file sumber daya di sana.
-
-File berikut dibuat otomatis, berbeda di tiap komputer, dan tidak masuk Git: `.gradle/`, `.kotlin/`, `local.properties`, `gradlew`, dan `gradlew.bat`.
-
-**Penting:** jangan pernah memasukkan `key.properties`, `*.jks`, atau `*.keystore` ke Git. Semuanya kunci rahasia untuk menandatangani aplikasi.
-
-## Contoh singkat
-
-Mengganti nama yang tampil di bawah ikon, di `app/src/main/AndroidManifest.xml`:
+Contohnya, nama aplikasi diatur oleh baris ini:
 
 ```xml
 android:label="ReviewInsight"
 ```
 
-Setelah itu hentikan aplikasi dan jalankan lagi `flutter run`. Hot reload tidak berlaku untuk folder ini.
+Perubahan di folder ini tidak ikut *hot reload*. Hentikan aplikasi, lalu jalankan lagi `flutter run`.
+
+## Layar awal berwarna ungu
+
+Sebelum Flutter siap, Android menampilkan layar awalnya sendiri. Caranya berbeda pada tiap versi, jadi ada beberapa file di `app/src/main/res/`:
+
+| File | Dipakai oleh |
+|---|---|
+| `values/colors.xml` | Semua versi. Menyimpan warna `ungu_splash` |
+| `drawable/` dan `drawable-v21/launch_background.xml` | Android 11 ke bawah |
+| `values-v31/styles.xml` | Android 12 ke atas, mode terang |
+| `values-night-v31/styles.xml` | Android 12 ke atas, mode gelap |
+| `drawable/logo_pembuka.xml` | Logo di layar awal Android 12 ke atas |
+| `values/` dan `values-night/styles.xml` | Tema dasar pada mode terang dan gelap |
+| `mipmap-*/ic_launcher.png` | Ikon aplikasi. Masih ikon bawaan Flutter |
+
+Folder `res/` sengaja tidak diberi README, karena Android hanya menerima file sumber daya di sana.
+
+## Pengaturan build
+
+| File | Penjelasan |
+|---|---|
+| `build.gradle.kts` | Pengaturan untuk semua modul |
+| `settings.gradle.kts` | Versi plugin Gradle dan Kotlin |
+| `gradle.properties` | Batas memori. Turunkan jika laptop kehabisan memori saat build |
+| `gradle/wrapper/gradle-wrapper.properties` | Versi Gradle |
+| `.gitignore` | File Android yang tidak dikirim ke GitHub |
+
+File `.gradle/`, `.kotlin/`, `local.properties`, `gradlew`, dan `gradlew.bat` dibuat otomatis dan berbeda di tiap komputer.
+
+**Penting:** jangan memasukkan `key.properties`, `*.jks`, atau `*.keystore` ke Git. Semuanya kunci rahasia untuk menandatangani aplikasi.

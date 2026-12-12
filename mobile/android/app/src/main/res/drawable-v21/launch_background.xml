@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Layar yang tampil sesaat sebelum Flutter siap. Dipakai Android 5.0 ke atas. -->
+<!-- Layar yang tampil sesaat sebelum Flutter siap. Dipakai Android 5.0 sampai 11;
+     Android 12 ke atas memakai values-v31/styles.xml. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
+    <item android:drawable="@color/ungu_splash" />
 
     <!-- Contoh menambahkan gambar di tengah layar: -->
     <!-- <item>

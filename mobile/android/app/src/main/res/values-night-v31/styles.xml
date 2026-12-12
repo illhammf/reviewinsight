@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar awal Android 12 ke atas saat HP memakai mode gelap.
+     Harus ditulis ulang di sini: saat mode gelap, Android mendahulukan
+     values-night/ daripada values-v31/. -->
+<resources>
+    <!-- Android 12 mengabaikan launch_background.xml dan hanya membaca
+         warna serta ikon yang disebut di bawah ini. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/ungu_splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo_pembuka</item>
+    </style>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo pada layar awal Android 12 ke atas. Bentuknya sama dengan
+     lib/inti/logo_aplikasi.dart. Android memotong gambar menjadi lingkaran
+     berdiameter 192dp di tengah, jadi logo tidak boleh lebih besar dari itu. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:translateX="84"
+        android:translateY="86.5">
+        <!-- Balon ulasan beserta ekornya. -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M30,0 H90 A30,30 0 0 1 120,30 V77 A18,18 0 0 1 102,95 H46 L18,115 V95 A18,18 0 0 1 0,77 V30 A30,30 0 0 1 30,0 Z" />
+        <!-- Tiga batang grafik. -->
+        <path
+            android:fillColor="#6D28D9"
+            android:pathData="M30,43 H40 A4,4 0 0 1 44,47 V73 A4,4 0 0 1 40,77 H30 A4,4 0 0 1 26,73 V47 A4,4 0 0 1 30,43 Z" />
+        <path
+            android:fillColor="#6D28D9"
+            android:pathData="M53,28 H63 A4,4 0 0 1 67,32 V73 A4,4 0 0 1 63,77 H53 A4,4 0 0 1 49,73 V32 A4,4 0 0 1 53,28 Z" />
+        <path
+            android:fillColor="#6D28D9"
+            android:pathData="M76,13 H86 A4,4 0 0 1 90,17 V73 A4,4 0 0 1 86,77 H76 A4,4 0 0 1 72,73 V17 A4,4 0 0 1 76,13 Z" />
+    </group>
+</vector>
