@@ -17,7 +17,7 @@ REVIEWINSIGHT
 <img src="https://img.shields.io/badge/GraphQL-API-E10098?style=for-the-badge&logo=graphql&logoColor=white" />
 <img src="https://img.shields.io/badge/Laravel-Web-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" />
 <img src="https://img.shields.io/badge/Filament-Admin%20Panel-F59E0B?style=for-the-badge" />
-<img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" />
+<img src="https://img.shields.io/badge/MariaDB-Database-003545?style=for-the-badge&logo=mariadb&logoColor=white" />
 <img src="https://img.shields.io/badge/Docker-Container-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
 
 </p>
@@ -144,14 +144,14 @@ Desain lengkap ada di [docs/design](docs/design).
 | `rating` | Tidak | Angka 1 sampai 5 |
 | `tanggal` | Tidak | Format `YYYY-MM-DD` |
 
-File memakai pengodean UTF-8 dengan batas awal 5 MB dan 5.000 baris. Topik hanya dibentuk jika ada minimal 20 ulasan negatif.
+File memakai pengodean UTF-8 dengan batas awal 5 MB dan 5.000 baris. Topik hanya dibentuk jika ada minimal 20 ulasan negatif, dan persentasenya dihitung dari ulasan negatif saja.
 
 ---
 
 ## Arsitektur
 
 ```text
-Aplikasi Flutter ── REST dan GraphQL ──> Backend FastAPI + AI ──> MySQL
+Aplikasi Flutter ── REST dan GraphQL ──> Backend FastAPI + AI ──> MariaDB
                                                                     ^
 Web Laravel + panel admin Filament ─────────────────────────────────┘
 ```
@@ -175,7 +175,7 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | AI | TF-IDF, Logistic Regression, IndoBERT, dan K-Means (rancangan awal) |
 | Web | Laravel Blade |
 | Panel admin | Filament |
-| Database | MySQL |
+| Database | MariaDB |
 | Menjalankan layanan | Docker Compose |
 
 ---
@@ -201,7 +201,6 @@ Catatan setiap tahap ada di [docs/laporan](docs/laporan).
 |---|---|
 | [`mobile/`](mobile) | Aplikasi Android dengan Flutter |
 | [`docs/`](docs) | PRD, BRD, desain, dan laporan pengerjaan |
-| `CLAUDE.md` | Aturan kerja untuk asisten AI di repository ini |
 
 Folder backend, web, dan AI akan muncul di repository setelah mulai dikerjakan.
 

@@ -1,0 +1,4 @@
+# Daftar file di root yang tidak boleh masuk Git.
+
+# Aturan kerja asisten AI, hanya dipakai di komputer ini.
+CLAUDE.md
