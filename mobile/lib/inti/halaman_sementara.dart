@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../aplikasi/tema/warna.dart';
+import 'bilah_judul.dart';
 import 'pesan_keadaan.dart';
 
 /// Halaman berisi [judul] dan keterangan bahwa isinya menyusul.
@@ -31,21 +31,7 @@ class HalamanSementara extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        centerTitle: true,
-        toolbarHeight: 68,
-        leading: adaTombolKembali
-            ? IconButton(
-                onPressed: () => Navigator.maybePop(context),
-                tooltip: 'Kembali',
-                color: Warna.teksJudul,
-                icon: const Icon(Icons.arrow_back),
-              )
-            : null,
-        title: Text(judul, style: Theme.of(context).textTheme.headlineSmall),
-      ),
+      appBar: BilahJudul(judul: judul, adaTombolKembali: adaTombolKembali),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

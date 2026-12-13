@@ -165,12 +165,12 @@ void main() {
 
   group('daftar analisis', () {
     testWidgets('menampilkan semua status beserta alasannya', (tester) async {
-      await bukaBeranda(tester, ukuran: const Size(393, 1200));
+      await bukaBeranda(tester, ukuran: const Size(393, 1400));
       await tekan(tester, 'Analisis');
 
       expect(find.text('Menunggu'), findsOneWidget);
       expect(find.text('Diproses'), findsOneWidget);
-      expect(find.text('Selesai'), findsNWidgets(3));
+      expect(find.text('Selesai'), findsNWidgets(4));
       expect(find.text('Gagal'), findsOneWidget);
       expect(find.textContaining('Proses analisis terhenti'), findsOneWidget);
       expect(find.text('Gojek • 1.250 ulasan • 20 Jun 2025'), findsOneWidget);
@@ -246,6 +246,7 @@ void main() {
         'Shopee',
         'Tokopedia',
         'Traveloka',
+        'Flip',
       ]) {
         await pilihHapus(tester, 'Ulasan $nama');
         await tekan(tester, 'Hapus');
@@ -279,13 +280,8 @@ void main() {
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
 
-      await tekan(tester, 'Ulasan Gojek');
-      expect(find.text('Detail Analisis'), findsOneWidget);
-      await tester.tap(find.byTooltip('Kembali'));
-      await tester.pumpAndSettle();
-
-      await tekan(tester, 'Topik');
-      expect(find.textContaining('tahap berikutnya'), findsOneWidget);
+      // Menu Topik dan Detail Analisis sudah dibuat, dan diuji di
+      // alur_detail_test.dart.
     });
 
     testWidgets('tombol kembali membuka Beranda sebelum menutup aplikasi', (

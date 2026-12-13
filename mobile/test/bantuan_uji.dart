@@ -11,8 +11,10 @@ import 'package:reviewinsight/fitur/akun/model/layanan_akun_contoh.dart';
 import 'package:reviewinsight/fitur/akun/model/pengguna.dart';
 import 'package:reviewinsight/fitur/akun/model/penyimpanan_email.dart';
 import 'package:reviewinsight/fitur/analisis/model/analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/detail_topik.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart';
+import 'package:reviewinsight/fitur/analisis/model/rincian_analisis.dart';
 import 'package:reviewinsight/fitur/pembuka/model/penyimpanan_onboarding.dart';
 
 /// Pengganti penyimpanan HP yang hanya mencatat di memori.
@@ -169,6 +171,10 @@ Analisis buatAnalisis(
   status: status,
 );
 
+/// Membuat topik singkat untuk pengujian.
+Topik buatTopik(int id, String nama, int jumlah) =>
+    Topik(id: id, nama: nama, jumlah: jumlah);
+
 /// Layanan analisis tiruan yang berperan seperti API sungguhan.
 ///
 /// Sengaja tidak menandai dirinya sebagai data contoh. Jawabannya dapat ditahan
@@ -179,6 +185,21 @@ class LayananAnalisisPalsu implements LayananAnalisis {
 
   /// Analisis yang sedang tersimpan.
   final List<Analisis> data;
+
+  /// Rincian setiap analisis, dengan nomor analisis sebagai kunci.
+  final rincian = <int, RincianAnalisis>{};
+
+  /// Detail setiap topik, dengan nomor topik sebagai kunci.
+  final detailTopik = <int, DetailTopik>{};
+
+  /// Kesalahan khusus untuk rincian dan detail topik, jika diisi.
+  ///
+  /// Dipisah dari [kesalahan] agar daftar bisa berhasil sementara rinciannya
+  /// gagal.
+  Object? kesalahanRincian;
+
+  /// Jika diisi, rincian dan detail topik menunggu sampai penahan ini dilepas.
+  Completer<void>? penahanRincian;
 
   /// Nomor analisis yang diminta dihapus, sesuai urutan.
   final dihapus = <int>[];
@@ -207,6 +228,25 @@ class LayananAnalisisPalsu implements LayananAnalisis {
     final kesalahan = this.kesalahan;
     if (kesalahan != null) throw kesalahan;
     data.removeWhere((analisis) => analisis.id == id);
+  }
+
+  /// Mengembalikan rincian yang tersimpan, atau gagal jika tidak ada.
+  @override
+  Future<RincianAnalisis> ambilRincian(int id) => _jawabRincian(rincian[id]);
+
+  /// Mengembalikan detail topik yang tersimpan, atau gagal jika tidak ada.
+  @override
+  Future<DetailTopik> ambilDetailTopik(int idTopik) =>
+      _jawabRincian(detailTopik[idTopik]);
+
+  /// Menjawab dengan [isi] yang diambil saat dipanggil, setelah penahan dan
+  /// kesalahan diperiksa.
+  Future<T> _jawabRincian<T>(T? isi) async {
+    await penahanRincian?.future;
+    final kesalahan = kesalahanRincian ?? this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+    return isi ??
+        (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
   }
 }
 

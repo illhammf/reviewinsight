@@ -3,7 +3,7 @@
 Warna dan ukuran teks diambil dari gambar di `docs/design/`, lalu dikumpulkan di sini agar semua halaman terlihat seragam.
 
 - `warna.dart` berisi semua warna dan gradasi. Ubah jika warna desain berubah atau ada warna baru.
-- `tema.dart` berisi font Inter, ukuran teks, serta warna menu bawah dan dialog. Ubah jika ukuran huruf perlu disesuaikan.
+- `tema.dart` berisi font Inter, ukuran teks, serta gaya menu bawah, dialog, dan deretan tab. Ubah jika ukuran huruf perlu disesuaikan.
 
 ## Memakai warna dan ukuran teks
 
@@ -33,7 +33,19 @@ Hindari menulis kode warna seperti `Color(0xFF6D28D9)` langsung di halaman. Paka
 
 Untuk pesan kesalahan, pakai `Warna.kesalahan`. `Warna.negatif` khusus untuk sentimen negatif karena terlalu terang untuk tulisan kecil.
 
-Warna status selalu berpasangan, misalnya `Warna.teksSelesai` di atas `Warna.latarSelesai`. Pakai keduanya bersama agar tulisannya tetap mudah dibaca.
+Warna sentimen di grafik adalah `Warna.positif`, `Warna.netral`, dan `Warna.negatif`. Batang di tab Sentimen memakai gradasi `gradasiPositif`, `gradasiNetral`, dan `gradasiNegatif`, dari warna muda di atas ke warna penuh di bawah. Bintang rating memakai `Warna.bintang`.
+
+Warna status selalu berpasangan, misalnya `Warna.teksSelesai` di atas `Warna.latarSelesai`. Pakai keduanya bersama agar tulisannya tetap mudah dibaca. Label sentimen Netral memakai pasangan `teksNetral` dan `latarNetral`.
+
+## Gaya deretan tab
+
+`tabBarTheme` di `tema.dart` mengatur deretan tab di Detail Analisis: tab yang dipilih berwarna ungu, tebal, dan bergaris bawah, sedangkan yang lain abu-abu. Karena gayanya di tema, `TabBar` di halaman cukup ditulis tanpa warna:
+
+```dart
+TabBar(tabs: [Tab(text: 'Ringkasan'), Tab(text: 'Sentimen')])
+```
+
+Jika nanti ada halaman lain yang memakai tab, gayanya otomatis sama.
 
 Jika hanya satu bagian gaya yang berbeda, ubah bagian itu dengan `copyWith` tanpa membuat gaya baru:
 

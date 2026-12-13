@@ -1,5 +1,7 @@
 // Data satu analisis: identitas, status, dan hasil sentimennya.
 
+import 'persentase.dart';
+
 /// Jumlah ulasan pada setiap sentimen.
 class HasilSentimen {
   /// Membuat hasil dari ketiga jumlah.
@@ -27,25 +29,9 @@ class HasilSentimen {
   /// Persentase setiap sentimen. Jumlahnya selalu 100, atau 0 jika tidak ada
   /// ulasan.
   ///
-  /// Pembulatan biasa bisa menghasilkan 99 atau 101. Karena itu semua nilai
-  /// dibulatkan ke bawah dulu, lalu sisanya diberikan kepada nilai dengan
-  /// pecahan terbesar.
+  /// Cara pembulatannya dijelaskan di [bagiPersen].
   ({int positif, int netral, int negatif}) get persen {
-    if (total == 0) return (positif: 0, netral: 0, negatif: 0);
-
-    final jumlah = [positif, netral, negatif];
-    final hasil = [for (final nilai in jumlah) nilai * 100 ~/ total];
-    final pecahan = [for (final nilai in jumlah) nilai * 100 % total];
-
-    for (var sisa = 100 - hasil.reduce((a, b) => a + b); sisa > 0; sisa--) {
-      var terbesar = 0;
-      for (var i = 1; i < pecahan.length; i++) {
-        if (pecahan[i] > pecahan[terbesar]) terbesar = i;
-      }
-      hasil[terbesar]++;
-      // Setiap sentimen paling banyak mendapat satu tambahan.
-      pecahan[terbesar] = -1;
-    }
+    final hasil = bagiPersen([positif, netral, negatif], total);
     return (positif: hasil[0], netral: hasil[1], negatif: hasil[2]);
   }
 }
@@ -114,4 +100,21 @@ class Analisis {
 
   /// Status prosesnya.
   final StatusAnalisis status;
+}
+
+/// Mencari analisis selesai yang terbaru di [daftar] beserta hasilnya.
+///
+/// [daftar] harus urut dari yang terbaru, seperti yang dijamin layanan.
+/// Analisis yang menunggu, diproses, atau gagal dilewati karena belum punya
+/// hasil. Beranda dan menu Topik memakai fungsi ini agar selalu menunjuk
+/// analisis yang sama. Mengembalikan `null` jika tidak ada yang selesai.
+({Analisis analisis, HasilSentimen hasil})? analisisSelesaiTerbaru(
+  List<Analisis> daftar,
+) {
+  for (final analisis in daftar) {
+    if (analisis.status case Selesai(:final hasil)) {
+      return (analisis: analisis, hasil: hasil);
+    }
+  }
+  return null;
 }

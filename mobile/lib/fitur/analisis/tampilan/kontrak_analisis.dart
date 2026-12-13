@@ -32,3 +32,16 @@ abstract interface class TampilanDaftarAnalisis
   /// Menanyakan kepastian menghapus. Mengembalikan `true` jika setuju.
   Future<bool> konfirmasiHapus(Analisis analisis);
 }
+
+/// Perintah untuk halaman yang memuat satu data rincian, misalnya Detail
+/// Analisis dan Detail Topik.
+abstract interface class TampilanMuatRincian {
+  /// Menampilkan putaran selama data dimuat.
+  void tampilkanMemuat();
+
+  /// Memberi tahu bahwa data tidak didapat, beserta tombol coba lagi.
+  void tampilkanGagal();
+
+  /// Memberi tahu bahwa datanya tidak ada, misalnya sudah dihapus.
+  void tampilkanTidakDitemukan();
+}

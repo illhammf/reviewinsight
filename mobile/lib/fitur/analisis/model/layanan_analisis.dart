@@ -1,10 +1,12 @@
 // Antarmuka layanan analisis: daftar hal yang harus bisa dilakukan backend.
 
 import 'analisis.dart';
+import 'detail_topik.dart';
+import 'rincian_analisis.dart';
 
 /// Alasan permintaan analisis ditolak.
 enum JenisGagalAnalisis {
-  /// Analisis tidak ada, atau milik pengguna lain.
+  /// Analisis atau topik tidak ada, atau milik pengguna lain.
   ///
   /// Keduanya tidak dibedakan agar orang lain tidak bisa menebak nomor
   /// analisis yang terpakai.
@@ -34,6 +36,15 @@ abstract interface class LayananAnalisis {
 
   /// Menghapus analisis bernomor [id] beserta hasilnya.
   Future<void> hapus(int id);
+
+  /// Mengambil topik dan tren milik analisis bernomor [id].
+  ///
+  /// Hanya analisis yang selesai yang punya rincian. Analisis lain dianggap
+  /// tidak ditemukan. Topiknya urut dari yang terbanyak.
+  Future<RincianAnalisis> ambilRincian(int id);
+
+  /// Mengambil kata kunci dan contoh ulasan milik topik bernomor [idTopik].
+  Future<DetailTopik> ambilDetailTopik(int idTopik);
 }
 
 /// Penanda bagi layanan yang datanya hanya contoh.

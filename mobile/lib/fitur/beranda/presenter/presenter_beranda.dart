@@ -20,17 +20,15 @@ class PresenterBeranda extends PemuatAnalisis<TampilanBeranda> {
     final belumSelesai = data
         .where((a) => a.status is Menunggu || a.status is Diproses)
         .length;
-    // Layanan menjamin urutannya dari yang terbaru.
-    for (final analisis in data) {
-      if (analisis.status case Selesai(:final hasil)) {
-        return tampilan.tampilkanRingkasan(
-          analisis,
-          hasil,
-          belumSelesai: belumSelesai,
-          dataContoh: layanan is PunyaDataContoh,
-        );
-      }
+    final terbaru = analisisSelesaiTerbaru(data);
+    if (terbaru == null) {
+      return tampilan.tampilkanBelumAdaHasil(belumSelesai: belumSelesai);
     }
-    tampilan.tampilkanBelumAdaHasil(belumSelesai: belumSelesai);
+    tampilan.tampilkanRingkasan(
+      terbaru.analisis,
+      terbaru.hasil,
+      belumSelesai: belumSelesai,
+      dataContoh: layanan is PunyaDataContoh,
+    );
   }
 }

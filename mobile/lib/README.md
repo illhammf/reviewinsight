@@ -10,7 +10,9 @@ main.dart
                     └── aplikasi/kerangka_utama.dart   menu bawah
                           ├── fitur/beranda/    ringkasan analisis terbaru
                           ├── fitur/analisis/   daftar analisis
-                          ├── Topik             belum dibuat
+                          │     └── Detail Analisis, empat tab
+                          │           └── fitur/topik/   Detail Topik
+                          ├── fitur/topik/      topik dari analisis terbaru
                           └── fitur/profil/     data akun dan Keluar
 ```
 
@@ -31,13 +33,13 @@ final layananAnalisis = LayananAnalisisContoh(
 );
 ```
 
-Halaman tidak membuat layanannya sendiri, tetapi menerimanya dari sini. Saat backend siap, cukup kedua baris ini yang diganti dengan layanan REST API. Cara yang sama dipakai pengujian untuk memasukkan layanan tiruan.
+Halaman tidak membuat layanannya sendiri, tetapi menerimanya dari sini. Saat backend siap, cukup kedua baris ini yang diganti dengan layanan yang memanggil REST API dan GraphQL API. Cara yang sama dipakai pengujian untuk memasukkan layanan tiruan.
 
 `penggunaAktif` adalah fungsi, bukan nilai. Layanan analisis memanggilnya setiap kali diminta data, sehingga jawabannya selalu sesuai dengan akun yang sedang masuk.
 
 ## Menentukan tempat kode baru
 
-Misalnya Anda membuat halaman Topik. Halamannya masuk ke `fitur/topik/`. Jika grafik di halaman itu ternyata juga dipakai di Beranda, pindahkan grafiknya ke `inti/`.
+Misalnya Anda membuat halaman Daftar Ulasan. Halamannya masuk ke `fitur/ulasan/`. Kartu ulasan sudah ada di `fitur/analisis/tampilan/kartu_ulasan.dart` dan boleh dipakai dari sana. Jika nanti kartu itu juga dipakai di luar urusan analisis, misalnya di Beranda, pindahkan ke `inti/`.
 
 | Yang dibuat | Tempatnya |
 |---|---|

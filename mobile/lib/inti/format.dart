@@ -23,4 +23,9 @@ String formatAngka(int angka) => '$angka'.replaceAll(_batasRibuan, '.');
 
 /// Menulis [tanggal] secara singkat, misalnya `20 Jun 2025`.
 String formatTanggal(DateTime tanggal) =>
-    '${tanggal.day} ${_bulan[tanggal.month - 1]} ${tanggal.year}';
+    '${formatTanggalPendek(tanggal)} ${tanggal.year}';
+
+/// Menulis [tanggal] tanpa tahun, misalnya `20 Jun`. Dipakai di sumbu grafik
+/// yang sempit.
+String formatTanggalPendek(DateTime tanggal) =>
+    '${tanggal.day} ${_bulan[tanggal.month - 1]}';

@@ -1,14 +1,14 @@
 # Fitur Analisis
 
-Satu **analisis** adalah satu file ulasan yang diunggah pengguna beserta hasilnya. Fitur ini menampilkan daftarnya, mencari, dan menghapusnya. Beranda juga mengambil data dari sini.
+Satu **analisis** adalah satu file ulasan yang diunggah pengguna beserta hasilnya. Fitur ini menampilkan daftarnya, mencari, menghapusnya, dan membuka hasil analisis yang selesai di halaman **Detail Analisis**. Beranda dan menu Topik juga mengambil data dari sini.
 
-Datanya masih contoh karena backend belum dibuat. Halaman unggah dan detail analisis juga belum ada, jadi yang terbuka baru penanda.
+Datanya masih contoh karena backend belum dibuat. Halaman unggah, Status Proses, dan Daftar Ulasan belum ada, jadi yang terbuka baru penanda.
 
 ## Pembagian kode
 
 - [`model/`](model/README.md) berisi bentuk data analisis dan sumber datanya.
-- [`presenter/`](presenter/README.md) memutuskan apa yang ditampilkan setelah data datang, dicari, atau dihapus.
-- [`tampilan/`](tampilan/README.md) menggambar halaman Daftar Analisis.
+- [`presenter/`](presenter/README.md) memutuskan apa yang ditampilkan setelah data datang, dicari, atau dihapus, dan menyusun kalimat intisari.
+- [`tampilan/`](tampilan/README.md) menggambar halaman Daftar Analisis, Detail Analisis, dan grafiknya.
 
 Cara ketiganya bekerja sama dijelaskan di [README fitur](../README.md).
 
@@ -36,6 +36,33 @@ Status di atas milik sebuah analisis. Halamannya sendiri juga punya empat keadaa
 
 Kosong dan gagal sengaja dibedakan. Jika internet mati tetapi halaman menulis "Belum ada analisis", pengguna bisa mengira datanya hilang.
 
+## Isi Detail Analisis
+
+Analisis yang **Selesai** dibuka di Detail Analisis, yang punya empat tab:
+
+| Tab | Isinya | Dari mana datanya |
+|---|---|---|
+| Ringkasan | Diagram donat, persentase tiap sentimen, intisari, catatan AI | Jumlah sentimen dari daftar, ditambah topik untuk intisari |
+| Sentimen | Grafik batang, grafik tren waktu jika ulasan bertanggal | Jumlah sentimen, ditambah tren dari `ambilRincian()` |
+| Topik | Topik keluhan dari ulasan negatif | `ambilRincian()` |
+| Ulasan | Masih penanda | Dibuat pada tahap berikutnya |
+
+Jumlah sentimen sudah ada di kartu daftar, jadi tidak diminta ulang. Yang diminta saat halaman dibuka hanya **rincian**, yaitu topik dan tren.
+
+Analisis yang belum selesai membuka penanda "Status Proses".
+
+## Aturan topik keluhan
+
+Topik keluhan hanya dibentuk dari **ulasan negatif** (PRD 7.4). Karena itu persentasenya juga dihitung dari jumlah ulasan negatif, dan tulisan "dari ulasan negatif" selalu ditampilkan. Contohnya, Gojek punya 325 ulasan negatif dan 117 di antaranya membahas Masalah Login, jadi Masalah Login tertulis 36%, bukan 9% dari 1.250 ulasan.
+
+Ada tiga hal yang perlu diingat:
+
+- Jika ulasan negatifnya kurang dari 20, topik tidak dibentuk dan tab Topik menjelaskan alasannya. Analisis **Ulasan Flip** (12 ulasan negatif) dibuat untuk mencoba keadaan ini.
+- Tidak semua ulasan negatif masuk topik. Sisanya disebut di bawah daftar, misalnya "30 ulasan negatif tidak masuk topik mana pun.", agar jumlah persentase yang kurang dari 100% tidak membingungkan.
+- Desain 11 punya kartu "Lainnya". Kartu itu tidak dibuat, karena PRD tidak mengenal topik Lainnya. Sisanya cukup disebut dengan kalimat tadi.
+
+Kartu topik membuka **Detail Topik**, yang kodenya ada di [fitur topik](../topik/README.md).
+
 ## Contoh perjalanan menghapus analisis
 
 1. Pengguna menekan titik tiga pada kartu Gojek, lalu **Hapus**. Halaman memanggil `presenter.hapus(analisis)`.
@@ -50,7 +77,7 @@ Jika langkah 4 gagal, kartu kembali seperti semula dan muncul "Analisis gagal di
 
 | Email | Yang terlihat |
 |---|---|
-| `demo@contoh.com` | Enam analisis dengan semua status |
+| `demo@contoh.com` | Tujuh analisis dengan semua status. Gojek punya tren, Shopee tidak bertanggal, Traveloka sebagian bertanggal, dan Flip tidak punya topik |
 | `gagal@contoh.com` | Keadaan gagal, lalu satu analisis setelah menekan Coba lagi |
 | Akun yang Anda daftarkan sendiri | Keadaan kosong |
 

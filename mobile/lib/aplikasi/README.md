@@ -35,11 +35,16 @@ Nama di menu HP, ikon aplikasi, dan layar awal Android diatur di folder `android
 
 `KerangkaUtama` menampung empat tab. Daftarnya ada di `enum _Tab`, lengkap dengan tulisan dan ikonnya. Urutannya di layar mengikuti urutan di enum itu.
 
-Untuk mengganti penanda Topik dengan halaman yang sebenarnya, ubah satu bagian di fungsi `_halaman()`:
+Halaman setiap tab dipilih di fungsi `_halaman()`. Contohnya tab Topik:
 
 ```dart
-_Tab.topik => HalamanTopik(layanan: widget.layananAnalisis),
+_Tab.topik => HalamanTopik(
+  layanan: widget.layananAnalisis,
+  aktif: _aktif == tab,
+),
 ```
+
+Tab Profil masih berupa halaman sementara berisi data akun dan tombol Keluar.
 
 Tiga hal yang perlu dipahami di file ini:
 
@@ -70,7 +75,16 @@ Setelah itu halaman dapat dibuka dari mana saja:
 Navigator.pushNamed(context, Rute.privasi);
 ```
 
-Rute `unggah` dan `detailAnalisis` sudah ada, tetapi masih membuka `HalamanSementara`. Saat halamannya selesai, cukup ganti isinya di `aplikasi.dart`.
+Rute `unggah` masih membuka `HalamanSementara`. Rute `detailAnalisis` membuka Detail Analisis jika analisisnya selesai, dan masih membuka `HalamanSementara` berjudul "Status Proses" jika belum. Pemilihannya memakai `switch` pada status:
+
+```dart
+return switch (analisis.status) {
+  Selesai(:final hasil) => HalamanDetailAnalisis(...),
+  _ => HalamanSementara(judul: 'Status Proses', ...),
+};
+```
+
+`_` berarti "status lainnya". Saat halaman Status Proses selesai, cukup ganti baris itu.
 
 ## Mengirim data ke halaman lain
 
@@ -80,4 +94,4 @@ Beberapa halaman membutuhkan data. Beranda, misalnya, perlu tahu siapa yang masu
 Navigator.pushNamed(context, Rute.beranda, arguments: pengguna);
 ```
 
-Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jenis data yang diminta setiap rute ditulis pada komentarnya di `rute.dart`.
+Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jika datanya lebih dari satu, kumpulkan dalam satu kelas. Contohnya `Rute.detailTopik` menerima `ArgumenDetailTopik`, yang berisi topik, persentase, dan nama analisis. Jenis data yang diminta setiap rute ditulis pada komentarnya di `rute.dart`.

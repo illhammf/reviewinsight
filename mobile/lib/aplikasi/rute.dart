@@ -31,4 +31,8 @@ abstract final class Rute {
 
   /// Hasil atau status satu analisis. Argumennya data `Analisis`.
   static const detailAnalisis = '/detail-analisis';
+
+  /// Kata kunci dan contoh ulasan satu topik. Argumennya
+  /// `ArgumenDetailTopik`.
+  static const detailTopik = '/detail-topik';
 }

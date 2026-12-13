@@ -33,4 +33,9 @@ void main() {
       '5 Des 2025',
     ]);
   });
+
+  test('tanggal pendek tanpa tahun untuk sumbu grafik', () {
+    expect(formatTanggalPendek(DateTime(2025, 6, 1)), '1 Jun');
+    expect(formatTanggalPendek(DateTime(2025, 12, 31)), '31 Des');
+  });
 }

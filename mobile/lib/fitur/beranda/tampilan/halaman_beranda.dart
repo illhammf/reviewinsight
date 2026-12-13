@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../aplikasi/konten_bawaan.dart';
 import '../../../aplikasi/rute.dart';
 import '../../../aplikasi/tema/warna.dart';
+import '../../../inti/catatan_ai.dart';
 import '../../../inti/kartu_putih.dart';
 import '../../../inti/kotak_keterangan.dart';
 import '../../../inti/label_kecil.dart';
@@ -173,10 +174,7 @@ class _HalamanBerandaState extends State<HalamanBeranda>
       const SizedBox(height: 26),
       BarisKartuAngka(hasil: hasil),
       const SizedBox(height: 10),
-      Text(
-        'Hasil prediksi AI dapat keliru.',
-        style: teks.labelSmall?.copyWith(color: Warna.teksIsi),
-      ),
+      const CatatanAi(),
       const SizedBox(height: 18),
       _KartuTerbaru(
         analisis: analisis,

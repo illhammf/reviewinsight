@@ -11,6 +11,8 @@ Isi folder ini dipakai oleh beberapa halaman. Dengan satu sumber, tampilan tombo
 | `label_kecil.dart` | Tulisan singkat berlatar warna, misalnya "Selesai" atau "Data contoh" |
 | `pesan_keadaan.dart` | Ikon, judul, penjelasan, dan tombol ketika tidak ada data yang bisa ditampilkan |
 | `halaman_sementara.dart` | Penanda untuk halaman yang belum dibuat |
+| `bilah_judul.dart` | Bilah judul berisi panah kembali dan judul di tengah, untuk halaman yang dibuka di atas halaman lain |
+| `catatan_ai.dart` | Tulisan kecil "Hasil prediksi AI dapat keliru." di bawah hasil analisis (PRD 9) |
 | `format.dart` | Menulis angka dan tanggal sesuai kebiasaan Indonesia |
 | `logo_aplikasi.dart` | Logo balon ulasan berisi grafik batang. Digambar dengan kode agar selalu tajam. `LogoBerkotak` adalah versi dengan alas ungu |
 
@@ -49,8 +51,9 @@ KartuPutih(
 Contoh memakai format. Nama bulan ditulis sendiri di `format.dart`, sehingga tidak perlu package tambahan:
 
 ```dart
-formatAngka(1250);                   // '1.250'
-formatTanggal(DateTime(2025, 6, 20)); // '20 Jun 2025'
+formatAngka(1250);                         // '1.250'
+formatTanggal(DateTime(2025, 6, 20));      // '20 Jun 2025'
+formatTanggalPendek(DateTime(2025, 6, 1)); // '1 Jun', untuk sumbu grafik
 ```
 
 Contoh memakai pesan keadaan. `teksTombol` dan `saatDitekan` diisi bersama, atau keduanya tidak diisi:
@@ -64,6 +67,20 @@ PesanKeadaan(
   saatDitekan: presenter.muat,
 )
 ```
+
+Contoh memakai bilah judul dan catatan AI. `BilahJudul` dipasang di `appBar` milik `Scaffold`, karena ia memakai `PreferredSizeWidget`, yaitu widget yang memberi tahu tingginya sebelum digambar:
+
+```dart
+Scaffold(
+  appBar: const BilahJudul(judul: 'Detail Topik'),
+  body: ListView(children: [
+    // ...isi halaman...
+    const CatatanAi(tambahan: 'Periksa contoh ulasan untuk memastikan.'),
+  ]),
+)
+```
+
+Panah kembali di `BilahJudul` bertuliskan "Kembali" untuk pembaca layar, dan judulnya mengecil jika huruf diperbesar.
 
 `HalamanSementara` dihapus pemakaiannya satu per satu setiap halaman yang sebenarnya selesai. Setelah tidak dipakai lagi, hapus filenya.
 

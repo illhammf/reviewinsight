@@ -11,10 +11,12 @@ import '../fitur/akun/tampilan/halaman_lupa_sandi.dart';
 import '../fitur/akun/tampilan/halaman_masuk.dart';
 import '../fitur/analisis/model/analisis.dart';
 import '../fitur/analisis/model/layanan_analisis.dart';
+import '../fitur/analisis/tampilan/halaman_detail_analisis.dart';
 import '../fitur/pembuka/model/penyimpanan_onboarding.dart';
 import '../fitur/pembuka/presenter/presenter_splash.dart';
 import '../fitur/pembuka/tampilan/halaman_onboarding.dart';
 import '../fitur/pembuka/tampilan/halaman_splash.dart';
+import '../fitur/topik/tampilan/halaman_detail_topik.dart';
 import '../inti/halaman_sementara.dart';
 import 'kerangka_utama.dart';
 import 'konten_bawaan.dart';
@@ -79,15 +81,26 @@ class AplikasiReviewInsight extends StatelessWidget {
           judul: 'Analisis Baru',
           keterangan: 'Unggah file ulasan dibuat pada tahap berikutnya.',
         ),
+        // Analisis yang selesai membuka hasilnya. Yang lain membuka Status
+        // Proses, yang dibuat pada tahap berikutnya.
         Rute.detailAnalisis: (context) {
           final analisis = _argumen<Analisis>(context);
-          return HalamanSementara(
-            judul: analisis.status is Selesai
-                ? 'Detail Analisis'
-                : 'Status Proses',
-            keterangan: '${analisis.nama} dibuka pada tahap berikutnya.',
-          );
+          return switch (analisis.status) {
+            Selesai(:final hasil) => HalamanDetailAnalisis(
+              analisis: analisis,
+              hasil: hasil,
+              layanan: layananAnalisis,
+            ),
+            _ => HalamanSementara(
+              judul: 'Status Proses',
+              keterangan: '${analisis.nama} dibuka pada tahap berikutnya.',
+            ),
+          };
         },
+        Rute.detailTopik: (context) => HalamanDetailTopik(
+          argumen: _argumen<ArgumenDetailTopik>(context),
+          layanan: layananAnalisis,
+        ),
       },
     );
   }

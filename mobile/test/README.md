@@ -21,12 +21,17 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `penyimpanan_email_test.dart` | Email "Ingat saya" tersimpan, terbaca, dan terhapus |
 | `presenter_akun_test.dart` | Keputusan setiap halaman akun, termasuk ketukan ganda dan gangguan |
 | `alur_akun_test.dart` | Alur akun di layar, isi otomatis, mode contoh, layar kecil, dan keyboard |
-| `format_test.dart` | Titik ribuan dan nama bulan |
-| `analisis_test.dart` | Total dan persentase, yang jumlahnya harus selalu 100 |
-| `layanan_analisis_contoh_test.dart` | Data contoh memenuhi aturan PRD, dan data akun lain tidak bisa dilihat atau dihapus |
+| `format_test.dart` | Titik ribuan, nama bulan, dan tanggal pendek untuk grafik |
+| `persentase_test.dart` | `bagiPersen()`: jumlahnya 100, atau kurang jika ada sisa yang tidak masuk topik |
+| `analisis_test.dart` | Total dan persentase sentimen, serta pemilihan analisis selesai terbaru |
+| `intisari_test.dart` | Kalimat intisari, termasuk sentimen yang sama banyak dan angka yang mirip setelah dibulatkan |
+| `layanan_analisis_contoh_test.dart` | Data contoh memenuhi aturan PRD, dan data akun lain tidak bisa dilihat, dihapus, atau dibuka rinciannya |
 | `presenter_analisis_test.dart` | Keputusan Beranda dan Daftar Analisis: memuat, kosong, gagal, cari, dan hapus |
 | `presenter_profil_test.dart` | Tombol Keluar, termasuk saat layanan bermasalah |
+| `presenter_detail_analisis_test.dart` | Keputusan Detail Analisis: memuat, gagal, tidak ditemukan, jawaban basi, dan kapan tren ditampilkan |
+| `presenter_topik_test.dart` | Keputusan menu Topik dan Detail Topik, termasuk analisis yang dihapus dan gagal memuat ulang |
 | `alur_analisis_test.dart` | Menu bawah, Beranda, dan Daftar Analisis di layar, termasuk layar kecil dan huruf besar |
+| `alur_detail_test.dart` | Detail Analisis, keempat tabnya, Detail Topik, dan menu Topik di layar, termasuk layar kecil, layar mendatar, dan huruf besar |
 | `bantuan_uji.dart` | Penyimpanan dan layanan tiruan untuk file lain. Bukan pengujian |
 
 Tambahkan pengujian setiap ada fitur atau perilaku baru. Nama filenya harus berakhiran `_test.dart` agar dibaca Flutter.
@@ -66,7 +71,26 @@ Internet tidak bisa diatur untuk gagal pada saat yang tepat. Karena itu pengujia
 layanan.kesalahan = TimeoutException('server lambat'); // permintaan gagal
 layanan.penahan = Completer();                         // jawaban ditahan
 layanan.penahan!.complete();                           // jawaban dikirim
+layanan.rincian[1] = RincianAnalisis(topik: ...);      // isi Detail Analisis
+layanan.kesalahanRincian = TimeoutException('lambat'); // rincian gagal dimuat
 ```
+
+Jika `rincian` untuk sebuah analisis tidak diisi, layanan tiruan menjawab "tidak ditemukan", sama seperti analisis yang sudah dihapus.
+
+## Mencari grafik di layar
+
+Grafik digambar dengan `CustomPainter`, jadi tidak ada tulisan yang bisa dicari dengan `find.text`. Pengujian mencarinya lewat kalimat untuk pembaca layar:
+
+```dart
+final semantik = tester.ensureSemantics();
+expect(
+  find.bySemanticsLabel(RegExp(r'^Tren sentimen\. 1 Jun: positif 130')),
+  findsOneWidget,
+);
+semantik.dispose();
+```
+
+`ensureSemantics()` menyalakan pembaca layar tiruan selama pengujian. Dengan cara ini, pengujian sekaligus memastikan grafiknya dapat dibacakan.
 
 ## Menjalankan sebagian pengujian
 

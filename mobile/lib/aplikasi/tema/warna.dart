@@ -40,6 +40,18 @@ abstract final class Warna {
   /// Sentimen negatif.
   static const negatif = Color(0xFFFF5365);
 
+  /// Sentimen netral pada grafik.
+  static const netral = Color(0xFFB2B5C4);
+
+  /// Latar label sentimen netral.
+  static const latarNetral = Color(0xFFF0F0F5);
+
+  /// Tulisan label sentimen netral.
+  static const teksNetral = Color(0xFF55566A);
+
+  /// Bintang rating ulasan.
+  static const bintang = Color(0xFFF5B301);
+
   /// Tulisan dan garis kesalahan isian. Lebih tua dari [negatif] agar tulisan
   /// kecil tetap mudah dibaca.
   static const kesalahan = Color(0xFFC62841);
@@ -70,6 +82,27 @@ abstract final class Warna {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [Color(0xFF803ADA), Color(0xFF4D17AA)],
+  );
+
+  /// Gradasi batang positif di tab Sentimen, dari atas ke bawah.
+  static const gradasiPositif = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF80DA95), positif],
+  );
+
+  /// Gradasi batang netral di tab Sentimen.
+  static const gradasiNetral = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFD6D8E1), Color(0xFFAEB1C0)],
+  );
+
+  /// Gradasi batang negatif di tab Sentimen.
+  static const gradasiNegatif = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFF97A2), negatif],
   );
 
   /// Gradasi alas logo di halaman Masuk.

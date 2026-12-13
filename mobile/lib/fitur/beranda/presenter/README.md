@@ -8,10 +8,10 @@ Cara memuat, menangani kegagalan, dan menutup halaman diwarisi dari `PemuatAnali
 
 1. Jika tidak ada analisis sama sekali, tampilkan keadaan kosong.
 2. Hitung analisis yang masih menunggu atau diproses. Analisis gagal tidak ikut dihitung, karena tidak akan selesai dengan sendirinya.
-3. Telusuri daftar dari yang terbaru. Berhenti pada analisis pertama yang selesai, lalu tampilkan ringkasannya.
+3. Cari analisis selesai yang terbaru dengan `analisisSelesaiTerbaru()`, lalu tampilkan ringkasannya. Fungsi ini ada di model analisis karena menu Topik memakai aturan yang sama.
 4. Jika tidak ada yang selesai, beri tahu tampilan tanpa mengirim angka.
 
-Langkah 3 memakai `if case`, yang memeriksa status sekaligus mengambil hasilnya:
+Di dalam `analisisSelesaiTerbaru()`, daftar ditelusuri dari yang terbaru dengan `if case`, yang memeriksa status sekaligus mengambil hasilnya:
 
 ```dart
 if (analisis.status case Selesai(:final hasil)) {

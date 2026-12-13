@@ -42,4 +42,35 @@ void main() {
   test('tanpa ulasan, semua persentase nol', () {
     expect(persen(0, 0, 0), [0, 0, 0]);
   });
+
+  group('analisis selesai terbaru', () {
+    const hasil = HasilSentimen(positif: 6, netral: 3, negatif: 1);
+
+    /// Membuat analisis bernomor [id] dengan [status].
+    Analisis buat(int id, StatusAnalisis status) => Analisis(
+      id: id,
+      nama: 'Analisis $id',
+      namaAplikasi: 'Aplikasi',
+      dibuatPada: DateTime(2025, 6, id),
+      status: status,
+    );
+
+    test('melewati yang menunggu, diproses, dan gagal', () {
+      final terbaru = analisisSelesaiTerbaru([
+        buat(5, const Menunggu()),
+        buat(4, const Diproses()),
+        buat(3, const Gagal('Terhenti')),
+        buat(2, const Selesai(hasil)),
+        buat(1, const Selesai(hasil)),
+      ]);
+
+      expect(terbaru?.analisis.id, 2);
+      expect(terbaru?.hasil.total, 10);
+    });
+
+    test('tanpa analisis selesai, hasilnya null', () {
+      expect(analisisSelesaiTerbaru([buat(1, const Diproses())]), isNull);
+      expect(analisisSelesaiTerbaru([]), isNull);
+    });
+  });
 }

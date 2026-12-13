@@ -4,12 +4,16 @@ import 'dart:async';
 
 import '../../akun/model/pengguna.dart';
 import 'analisis.dart';
+import 'data_contoh.dart';
+import 'detail_topik.dart';
 import 'layanan_analisis.dart';
+import 'rincian_analisis.dart';
 
 /// Layanan analisis tiruan yang mengikuti aturan PRD 6.3 dan 7.3 sampai 7.5.
 ///
-/// Angkanya hanya contoh, bukan penilaian terhadap aplikasi yang disebut.
-/// Analisis yang dihapus muncul lagi setelah aplikasi dibuka ulang.
+/// Isinya ada di `data_contoh.dart`. Angkanya hanya contoh, bukan penilaian
+/// terhadap aplikasi yang disebut. Analisis yang dihapus muncul lagi setelah
+/// aplikasi dibuka ulang.
 class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   /// Membuat layanan untuk pengguna yang ditunjuk [penggunaAktif].
   ///
@@ -33,71 +37,7 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   final _akanGagal = {'gagal@contoh.com'};
 
   /// Analisis setiap pengguna, dengan email sebagai kuncinya.
-  final _data = <String, List<Analisis>>{
-    'demo@contoh.com': [
-      Analisis(
-        id: 1,
-        nama: 'Ulasan Traveloka',
-        namaAplikasi: 'Traveloka',
-        dibuatPada: DateTime(2025, 6, 15),
-        status: const Selesai(
-          HasilSentimen(positif: 403, netral: 117, negatif: 130),
-        ),
-      ),
-      Analisis(
-        id: 2,
-        nama: 'Ulasan Tokopedia',
-        namaAplikasi: 'Tokopedia',
-        dibuatPada: DateTime(2025, 6, 17),
-        status: const Gagal(
-          'Proses analisis terhenti. Unggah ulang file untuk mencoba lagi.',
-        ),
-      ),
-      Analisis(
-        id: 3,
-        nama: 'Ulasan Shopee',
-        namaAplikasi: 'Shopee',
-        dibuatPada: DateTime(2025, 6, 18),
-        status: const Selesai(
-          HasilSentimen(positif: 1100, netral: 300, negatif: 600),
-        ),
-      ),
-      Analisis(
-        id: 4,
-        nama: 'Ulasan Gojek',
-        namaAplikasi: 'Gojek',
-        dibuatPada: DateTime(2025, 6, 20),
-        status: const Selesai(
-          HasilSentimen(positif: 775, netral: 150, negatif: 325),
-        ),
-      ),
-      Analisis(
-        id: 5,
-        nama: 'Ulasan DANA',
-        namaAplikasi: 'DANA',
-        dibuatPada: DateTime(2025, 6, 21),
-        status: const Diproses(),
-      ),
-      Analisis(
-        id: 6,
-        nama: 'Ulasan BRImo',
-        namaAplikasi: 'BRImo',
-        dibuatPada: DateTime(2025, 6, 22),
-        status: const Menunggu(),
-      ),
-    ],
-    'gagal@contoh.com': [
-      Analisis(
-        id: 7,
-        nama: 'Ulasan Blibli',
-        namaAplikasi: 'Blibli',
-        dibuatPada: DateTime(2025, 6, 10),
-        status: const Selesai(
-          HasilSentimen(positif: 300, netral: 75, negatif: 125),
-        ),
-      ),
-    ],
-  };
+  final _data = buatAnalisisContoh();
 
   /// Mengembalikan analisis milik pengguna aktif, terbaru lebih dulu.
   @override
@@ -123,6 +63,36 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
     }
     milikSendiri.removeAt(letak);
   }
+
+  /// Mengembalikan rincian, tetapi hanya untuk analisis milik pengguna aktif.
+  @override
+  Future<RincianAnalisis> ambilRincian(int id) async {
+    final email = _emailAktif();
+    await Future<void>.delayed(jeda);
+    final rincian = _milikSendiri(email, id) ? rincianContoh[id] : null;
+    return rincian ??
+        (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
+  }
+
+  /// Mengembalikan detail topik, tetapi hanya jika analisisnya milik pengguna
+  /// aktif.
+  @override
+  Future<DetailTopik> ambilDetailTopik(int idTopik) async {
+    final email = _emailAktif();
+    await Future<void>.delayed(jeda);
+    final topik = detailTopikContoh[idTopik];
+    if (topik == null || !_milikSendiri(email, topik.idAnalisis)) {
+      throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan);
+    }
+    return topik.detail;
+  }
+
+  /// Apakah analisis bernomor [id] ada di daftar milik [email].
+  ///
+  /// Analisis yang sudah dihapus tidak ada lagi di daftar, sehingga rinciannya
+  /// ikut tertutup.
+  bool _milikSendiri(String email, int id) =>
+      _data[email]?.any((analisis) => analisis.id == id) ?? false;
 
   /// Email pengguna aktif. Permintaan ditolak jika belum ada yang masuk.
   String _emailAktif() =>

@@ -75,6 +75,29 @@ ThemeData buatTema() {
     scaffoldBackgroundColor: Warna.latar,
     // Tanpa ini Material memberi dialog warna abu-abu keunguan buatannya.
     dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    // Tab di Detail Analisis: ungu dan bergaris bawah jika aktif (desain 09).
+    tabBarTheme: const TabBarThemeData(
+      labelColor: Warna.utama,
+      unselectedLabelColor: Warna.teksIsi,
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: Warna.garisTepi,
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(color: Warna.utama, width: 3),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+      ),
+      labelStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 15,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w700,
+      ),
+      unselectedLabelStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 15,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       height: 64,
       backgroundColor: Colors.white,

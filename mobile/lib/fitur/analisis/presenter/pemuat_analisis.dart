@@ -27,6 +27,9 @@ abstract class PemuatAnalisis<T extends TampilanMuatAnalisis> {
   /// Data terakhir yang berhasil didapat.
   List<Analisis> get data => _data ?? const [];
 
+  /// Apakah data sudah pernah berhasil didapat.
+  bool get sudahDimuat => _data != null;
+
   /// Apakah halaman sudah ditutup. Diperiksa setiap selesai menunggu.
   bool get ditutup => _ditutup;
 

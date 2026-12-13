@@ -8,7 +8,7 @@ import '../fitur/analisis/model/layanan_analisis.dart';
 import '../fitur/analisis/tampilan/halaman_daftar_analisis.dart';
 import '../fitur/beranda/tampilan/halaman_beranda.dart';
 import '../fitur/profil/tampilan/halaman_profil.dart';
-import '../inti/halaman_sementara.dart';
+import '../fitur/topik/tampilan/halaman_topik.dart';
 import 'tema/warna.dart';
 
 /// Tab pada menu bawah, berurutan dari kiri ke kanan.
@@ -91,10 +91,9 @@ class _KerangkaUtamaState extends State<KerangkaUtama> {
       layanan: widget.layananAnalisis,
       aktif: _aktif == tab,
     ),
-    _Tab.topik => const HalamanSementara(
-      judul: 'Topik Keluhan',
-      keterangan: 'Topik dari analisis terbaru dibuat pada tahap berikutnya.',
-      adaTombolKembali: false,
+    _Tab.topik => HalamanTopik(
+      layanan: widget.layananAnalisis,
+      aktif: _aktif == tab,
     ),
     _Tab.profil => HalamanProfil(
       pengguna: widget.pengguna,
