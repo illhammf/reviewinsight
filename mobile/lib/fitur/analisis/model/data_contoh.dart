@@ -4,9 +4,7 @@
 // sini adalah karangan, bukan data atau penilaian sungguhan.
 
 import 'analisis.dart';
-import 'detail_topik.dart';
 import 'rincian_analisis.dart';
-import 'ulasan.dart';
 
 /// Membuat analisis setiap akun contoh, dengan email sebagai kunci.
 ///
@@ -196,387 +194,175 @@ final rincianContoh = <int, RincianAnalisis>{
   8: const RincianAnalisis(topik: TopikTidakDibentuk(jumlahNegatif: 12)),
 };
 
-/// Detail setiap topik beserta nomor analisis pemiliknya, dengan nomor topik
-/// sebagai kunci. Nomor analisis dipakai untuk memeriksa pemilik topik.
-final detailTopikContoh = <int, ({int idAnalisis, DetailTopik detail})>{
-  41: (
-    idAnalisis: 4,
-    detail: DetailTopik(
-      kataKunci: ['login', 'otp', 'masuk', 'akun'],
-      contohUlasan: [
-        Ulasan(
-          id: 4101,
-          teks: 'Kode OTP sering tidak masuk, jadi tidak bisa login.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 18),
-        ),
-        Ulasan(
-          id: 4102,
-          teks: 'Tiap buka aplikasi disuruh login ulang terus.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 14),
-        ),
-        Ulasan(
-          id: 4103,
-          teks: 'Akun tiba-tiba keluar sendiri dan susah masuk lagi.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 6),
-        ),
-      ],
-    ),
-  ),
-  42: (
-    idAnalisis: 4,
-    detail: DetailTopik(
-      kataKunci: ['lemot', 'lambat', 'loading', 'berat'],
-      contohUlasan: [
-        Ulasan(
-          id: 4201,
-          teks: 'Aplikasinya lemot sejak pembaruan terakhir.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 19),
-        ),
-        Ulasan(
-          id: 4202,
-          teks: 'Loading peta lama, padahal sinyal bagus.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 11),
-        ),
-        Ulasan(
-          id: 4203,
-          teks: 'Sering tertutup sendiri saat dipakai.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 3),
-        ),
-      ],
-    ),
-  ),
-  43: (
-    idAnalisis: 4,
-    detail: DetailTopik(
-      kataKunci: ['saldo', 'bayar', 'transaksi', 'gagal'],
-      contohUlasan: [
-        Ulasan(
-          id: 4301,
-          teks: 'Saldo sudah terpotong tapi transaksinya gagal.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 17),
-        ),
-        Ulasan(
-          id: 4302,
-          teks: 'Pembayaran pakai saldo sering tertunda.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 9),
-        ),
-        Ulasan(
-          id: 4303,
-          teks: 'Riwayat transaksi tidak muncul.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 2),
-        ),
-      ],
-    ),
-  ),
-  44: (
-    idAnalisis: 4,
-    detail: DetailTopik(
-      kataKunci: ['menu', 'tampilan', 'tombol'],
-      contohUlasan: [
-        Ulasan(
-          id: 4401,
-          teks: 'Menu barunya membingungkan, susah mencari fitur.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 20),
-        ),
-        Ulasan(
-          id: 4402,
-          teks: 'Tombolnya terlalu kecil di HP saya.',
-          sentimen: Sentimen.negatif,
-          rating: 3,
-          tanggal: DateTime(2025, 6, 12),
-        ),
-        Ulasan(
-          id: 4403,
-          teks: 'Tampilan baru kurang nyaman dibaca.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 7),
-        ),
-      ],
-    ),
-  ),
-  31: (
-    idAnalisis: 3,
-    detail: DetailTopik(
-      kataKunci: ['kirim', 'kurir', 'lambat', 'paket'],
-      contohUlasan: [
-        Ulasan(
-          id: 3101,
-          teks: 'Paket datang terlambat seminggu dari perkiraan.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 3102,
-          teks: 'Status pengiriman tidak berubah berhari-hari.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-        Ulasan(
-          id: 3103,
-          teks: 'Kurir tidak bisa dihubungi.',
-          sentimen: Sentimen.negatif,
-        ),
-      ],
-    ),
-  ),
-  32: (
-    idAnalisis: 3,
-    detail: DetailTopik(
-      kataKunci: ['bayar', 'gagal', 'checkout', 'saldo'],
-      contohUlasan: [
-        Ulasan(
-          id: 3201,
-          teks: 'Checkout gagal terus padahal saldo cukup.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 3202,
-          teks: 'Uang sudah terpotong tapi pesanan dibatalkan.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 3203,
-          teks: 'Metode pembayaran sering tidak bisa dipilih.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-      ],
-    ),
-  ),
-  33: (
-    idAnalisis: 3,
-    detail: DetailTopik(
-      kataKunci: ['lambat', 'loading', 'macet'],
-      contohUlasan: [
-        Ulasan(
-          id: 3301,
-          teks: 'Halaman produk lama sekali terbuka.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-        Ulasan(
-          id: 3302,
-          teks: 'Aplikasi macet saat membuka keranjang.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 3303,
-          teks: 'Gambar produk lama muncul.',
-          sentimen: Sentimen.negatif,
-        ),
-      ],
-    ),
-  ),
-  34: (
-    idAnalisis: 3,
-    detail: DetailTopik(
-      kataKunci: ['cs', 'balas', 'komplain'],
-      contohUlasan: [
-        Ulasan(
-          id: 3401,
-          teks: 'Komplain tidak dibalas sudah tiga hari.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 3402,
-          teks: 'Jawaban CS selalu sama dan tidak menyelesaikan masalah.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-        Ulasan(
-          id: 3403,
-          teks: 'Susah menghubungi layanan pelanggan.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-      ],
-    ),
-  ),
-  11: (
-    idAnalisis: 1,
-    detail: DetailTopik(
-      kataKunci: ['refund', 'dana', 'batal'],
-      contohUlasan: [
-        Ulasan(
-          id: 1101,
-          teks: 'Refund sudah sebulan belum masuk.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 10),
-        ),
-        Ulasan(
-          id: 1102,
-          teks: 'Pembatalan disetujui tapi dananya belum kembali.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 1103,
-          teks: 'Proses refund terlalu lama.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 4),
-        ),
-      ],
-    ),
-  ),
-  12: (
-    idAnalisis: 1,
-    detail: DetailTopik(
-      kataKunci: ['jadwal', 'reschedule', 'tiket'],
-      contohUlasan: [
-        Ulasan(
-          id: 1201,
-          teks: 'Biaya reschedule tiket tidak jelas.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-          tanggal: DateTime(2025, 6, 13),
-        ),
-        Ulasan(
-          id: 1202,
-          teks: 'Jadwal berubah tanpa pemberitahuan.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 7),
-        ),
-        Ulasan(
-          id: 1203,
-          teks: 'Tidak bisa mengubah jadwal lewat aplikasi.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-      ],
-    ),
-  ),
-  13: (
-    idAnalisis: 1,
-    detail: DetailTopik(
-      kataKunci: ['error', 'gagal', 'muat'],
-      contohUlasan: [
-        Ulasan(
-          id: 1301,
-          teks: 'Halaman pemesanan error terus.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 12),
-        ),
-        Ulasan(
-          id: 1302,
-          teks: 'Gagal memuat e-tiket.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-          tanggal: DateTime(2025, 6, 3),
-        ),
-        Ulasan(
-          id: 1303,
-          teks: 'Aplikasi tertutup sendiri saat membayar.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-      ],
-    ),
-  ),
-  71: (
-    idAnalisis: 7,
-    detail: DetailTopik(
-      kataKunci: ['kirim', 'terlambat', 'kurir'],
-      contohUlasan: [
-        Ulasan(
-          id: 7101,
-          teks: 'Barang sampai lebih lama dari jadwal.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-        Ulasan(
-          id: 7102,
-          teks: 'Pesanan belum dikirim padahal sudah dibayar.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 7103,
-          teks: 'Kurir salah alamat.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-      ],
-    ),
-  ),
-  72: (
-    idAnalisis: 7,
-    detail: DetailTopik(
-      kataKunci: ['promo', 'voucher', 'diskon'],
-      contohUlasan: [
-        Ulasan(
-          id: 7201,
-          teks: 'Voucher tidak bisa dipakai saat membayar.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-        Ulasan(
-          id: 7202,
-          teks: 'Diskon hilang setelah checkout.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-        Ulasan(
-          id: 7203,
-          teks: 'Syarat promonya tidak jelas.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-      ],
-    ),
-  ),
-  73: (
-    idAnalisis: 7,
-    detail: DetailTopik(
-      kataKunci: ['lambat', 'loading'],
-      contohUlasan: [
-        Ulasan(
-          id: 7301,
-          teks: 'Aplikasi berat dan lama terbuka.',
-          sentimen: Sentimen.negatif,
-          rating: 2,
-        ),
-        Ulasan(
-          id: 7302,
-          teks: 'Pencarian barang lama sekali.',
-          sentimen: Sentimen.negatif,
-          rating: 3,
-        ),
-        Ulasan(
-          id: 7303,
-          teks: 'Sering muncul layar putih.',
-          sentimen: Sentimen.negatif,
-          rating: 1,
-        ),
-      ],
-    ),
-  ),
-};
+/// Setiap berapa baris ulasan tidak punya rating, dengan nomor analisis
+/// sebagai kunci.
+///
+/// Flip bernilai 1, artinya semua ulasannya tanpa rating, seperti file CSV
+/// yang hanya berisi kolom `ulasan`. Analisis yang tidak disebut selalu punya
+/// rating.
+const tanpaRatingContoh = {8: 1, 3: 7, 1: 9};
+
+/// Bahan setiap topik, dengan nomor topik sebagai kunci.
+///
+/// [idAnalisis] dipakai untuk memeriksa pemilik topik. [keluhan] adalah lima
+/// kalimat dasar ulasan topik itu. Ulasan lain di topik yang sama disusun dari
+/// kalimat ini ditambah pembuka dan penutup, di `ulasan_contoh.dart`. Kelima
+/// kalimat ini menjadi ulasan terbaru topiknya, sehingga tampil sebagai contoh
+/// di Detail Topik.
+const topikContoh =
+    <int, ({int idAnalisis, List<String> kataKunci, List<String> keluhan})>{
+      41: (
+        idAnalisis: 4,
+        kataKunci: ['login', 'otp', 'masuk', 'akun'],
+        keluhan: [
+          'Kode OTP sering tidak masuk, jadi tidak bisa login.',
+          'Tiap buka aplikasi disuruh login ulang terus.',
+          'Akun tiba-tiba keluar sendiri dan susah masuk lagi.',
+          'Verifikasi wajah gagal terus saat login.',
+          'Lupa sandi, tapi email pemulihannya tidak pernah datang.',
+        ],
+      ),
+      42: (
+        idAnalisis: 4,
+        kataKunci: ['lemot', 'lambat', 'loading', 'berat'],
+        keluhan: [
+          'Aplikasinya lemot sejak pembaruan terakhir.',
+          'Loading peta lama, padahal sinyal bagus.',
+          'Sering tertutup sendiri saat dipakai.',
+          'Baterai cepat habis kalau aplikasinya dibuka.',
+          'Pindah menu saja butuh waktu lama.',
+        ],
+      ),
+      43: (
+        idAnalisis: 4,
+        kataKunci: ['saldo', 'bayar', 'transaksi', 'gagal'],
+        keluhan: [
+          'Saldo sudah terpotong tapi transaksinya gagal.',
+          'Pembayaran pakai saldo sering tertunda.',
+          'Riwayat transaksi tidak muncul.',
+          'Isi saldo belum masuk padahal sudah bayar.',
+          'Promo tidak terpakai saat membayar.',
+        ],
+      ),
+      44: (
+        idAnalisis: 4,
+        kataKunci: ['menu', 'tampilan', 'tombol'],
+        keluhan: [
+          'Menu barunya membingungkan, susah mencari fitur.',
+          'Tombolnya terlalu kecil di HP saya.',
+          'Tampilan baru kurang nyaman dibaca.',
+          'Ikon-ikonnya mirip, jadi sering salah tekan.',
+          'Mode gelapnya membuat tulisan sulit dibaca.',
+        ],
+      ),
+      31: (
+        idAnalisis: 3,
+        kataKunci: ['kirim', 'kurir', 'lambat', 'paket'],
+        keluhan: [
+          'Paket datang terlambat seminggu dari perkiraan.',
+          'Status pengiriman tidak berubah berhari-hari.',
+          'Kurir tidak bisa dihubungi.',
+          'Perkiraan tiba selalu mundur.',
+          'Paket tertahan di gudang transit.',
+        ],
+      ),
+      32: (
+        idAnalisis: 3,
+        kataKunci: ['bayar', 'gagal', 'checkout', 'saldo'],
+        keluhan: [
+          'Checkout gagal terus padahal saldo cukup.',
+          'Uang sudah terpotong tapi pesanan dibatalkan.',
+          'Metode pembayaran sering tidak bisa dipilih.',
+          'Bayar lewat virtual account tidak terverifikasi.',
+          'Bayar di tempat tiba-tiba tidak tersedia.',
+        ],
+      ),
+      33: (
+        idAnalisis: 3,
+        kataKunci: ['lambat', 'loading', 'macet'],
+        keluhan: [
+          'Halaman produk lama sekali terbuka.',
+          'Aplikasi macet saat membuka keranjang.',
+          'Gambar produk lama muncul.',
+          'Pencarian produk butuh waktu lama.',
+          'Aplikasi tidak merespons saat ada promo besar.',
+        ],
+      ),
+      34: (
+        idAnalisis: 3,
+        kataKunci: ['cs', 'balas', 'komplain'],
+        keluhan: [
+          'Komplain tidak dibalas sudah tiga hari.',
+          'Jawaban CS selalu sama dan tidak menyelesaikan masalah.',
+          'Susah menghubungi layanan pelanggan.',
+          'Obrolan dengan CS ditutup sebelum masalah selesai.',
+          'Nomor tiket komplain tidak pernah diberikan.',
+        ],
+      ),
+      11: (
+        idAnalisis: 1,
+        kataKunci: ['refund', 'dana', 'batal'],
+        keluhan: [
+          'Refund sudah sebulan belum masuk.',
+          'Pembatalan disetujui tapi dananya belum kembali.',
+          'Proses refund terlalu lama.',
+          'Status refund tidak berubah sejak minggu lalu.',
+          'Dana kembali tapi jumlahnya kurang.',
+        ],
+      ),
+      12: (
+        idAnalisis: 1,
+        kataKunci: ['jadwal', 'reschedule', 'tiket'],
+        keluhan: [
+          'Biaya reschedule tiket tidak jelas.',
+          'Jadwal berubah tanpa pemberitahuan.',
+          'Tidak bisa mengubah jadwal lewat aplikasi.',
+          'Jadwal penerbangan dimajukan tanpa kabar.',
+          'Tidak ada pilihan jadwal pengganti.',
+        ],
+      ),
+      13: (
+        idAnalisis: 1,
+        kataKunci: ['error', 'gagal', 'muat'],
+        keluhan: [
+          'Halaman pemesanan error terus.',
+          'Gagal memuat e-tiket.',
+          'Aplikasi tertutup sendiri saat membayar.',
+          'Muncul pesan error saat memilih kursi.',
+          'Pemesanan hotel gagal tanpa alasan.',
+        ],
+      ),
+      71: (
+        idAnalisis: 7,
+        kataKunci: ['kirim', 'terlambat', 'kurir'],
+        keluhan: [
+          'Barang sampai lebih lama dari jadwal.',
+          'Pesanan belum dikirim padahal sudah dibayar.',
+          'Kurir salah alamat.',
+          'Nomor resi tidak bisa dilacak.',
+          'Barang baru tiba dua minggu kemudian.',
+        ],
+      ),
+      72: (
+        idAnalisis: 7,
+        kataKunci: ['promo', 'voucher', 'diskon'],
+        keluhan: [
+          'Voucher tidak bisa dipakai saat membayar.',
+          'Diskon hilang setelah checkout.',
+          'Syarat promonya tidak jelas.',
+          'Kode promo dibilang habis padahal baru mulai.',
+          'Cashback tidak pernah masuk.',
+        ],
+      ),
+      73: (
+        idAnalisis: 7,
+        kataKunci: ['lambat', 'loading'],
+        keluhan: [
+          'Aplikasi berat dan lama terbuka.',
+          'Pencarian barang lama sekali.',
+          'Sering muncul layar putih.',
+          'Halaman keranjang lama terbuka.',
+          'Aplikasi sering memuat ulang sendiri.',
+        ],
+      ),
+    };

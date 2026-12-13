@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../aplikasi/rute.dart';
 import '../../../aplikasi/tema/warna.dart';
+import '../../../inti/kolom_cari.dart';
 import '../../../inti/pesan_keadaan.dart';
 import '../../../inti/tombol_utama.dart';
 import '../model/analisis.dart';
@@ -143,8 +144,9 @@ class _HalamanDaftarAnalisisState extends State<HalamanDaftarAnalisis>
                       ),
                       const SizedBox(height: 33),
                       if (adaData) ...[
-                        _KolomCari(
+                        KolomCari(
                           pengendali: _kataCari,
+                          petunjuk: 'Cari analisis...',
                           saatBerubah: _presenter.cari,
                         ),
                         const SizedBox(height: 26),
@@ -197,62 +199,6 @@ class _HalamanDaftarAnalisisState extends State<HalamanDaftarAnalisis>
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Kolom pencarian berbentuk kapsul.
-class _KolomCari extends StatelessWidget {
-  /// Membuat kolom yang isinya dipegang [pengendali].
-  const _KolomCari({required this.pengendali, required this.saatBerubah});
-
-  /// Pemegang kata yang dicari.
-  final TextEditingController pengendali;
-
-  /// Dijalankan setiap kata berubah.
-  final ValueChanged<String> saatBerubah;
-
-  /// Membuat garis tepi berwarna [warna].
-  OutlineInputBorder _tepi(Color warna) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(26),
-    borderSide: BorderSide(color: warna, width: 1.5),
-  );
-
-  /// Menyusun ikon cari, kolom, dan tombol hapus kata.
-  @override
-  Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme.bodyMedium;
-    return TextField(
-      controller: pengendali,
-      style: teks,
-      onChanged: saatBerubah,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        hintText: 'Cari analisis...',
-        hintStyle: teks?.copyWith(color: Warna.teksIsi),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15),
-        prefixIcon: const Icon(Icons.search, size: 26, color: Warna.teksIsi),
-        prefixIconConstraints: const BoxConstraints(minWidth: 50),
-        // Hanya tombol ini yang disusun ulang setiap kata berubah.
-        suffixIcon: ValueListenableBuilder(
-          valueListenable: pengendali,
-          builder: (_, isi, _) => isi.text.isEmpty
-              ? const SizedBox.shrink()
-              : IconButton(
-                  onPressed: () {
-                    pengendali.clear();
-                    saatBerubah('');
-                  },
-                  tooltip: 'Hapus pencarian',
-                  color: Warna.teksIsi,
-                  icon: const Icon(Icons.close),
-                ),
-        ),
-        enabledBorder: _tepi(Warna.garisTepi),
-        focusedBorder: _tepi(Warna.utama),
-      ),
     );
   }
 }

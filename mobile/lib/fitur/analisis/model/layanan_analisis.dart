@@ -2,7 +2,9 @@
 
 import 'analisis.dart';
 import 'detail_topik.dart';
+import 'hasil_ulasan.dart';
 import 'rincian_analisis.dart';
+import 'ulasan.dart';
 
 /// Alasan permintaan analisis ditolak.
 enum JenisGagalAnalisis {
@@ -45,6 +47,27 @@ abstract interface class LayananAnalisis {
 
   /// Mengambil kata kunci dan contoh ulasan milik topik bernomor [idTopik].
   Future<DetailTopik> ambilDetailTopik(int idTopik);
+
+  /// Mengambil satu halaman ulasan milik analisis bernomor [idAnalisis].
+  ///
+  /// Hanya ulasan yang memuat [kataKunci], bersentimen [sentimen], dan masuk
+  /// topik [idTopik] yang diambil. Nilai kosong berarti tidak disaring. Kata
+  /// kunci tidak membedakan huruf besar, dan spasi di ujungnya diabaikan.
+  ///
+  /// Urutannya dari tanggal terbaru, ulasan tanpa tanggal di akhir, lalu nomor
+  /// ulasan terkecil jika tanggalnya sama. Penentu kedua ini membuat urutan
+  /// selalu sama pada setiap permintaan, sehingga tidak ada ulasan yang muncul
+  /// dua kali atau terlewat di antara dua halaman.
+  ///
+  /// [halaman] dimulai dari 1. Topik milik analisis lain dianggap tidak
+  /// ditemukan.
+  Future<HasilUlasan> ambilUlasan(
+    int idAnalisis, {
+    String kataKunci = '',
+    Sentimen? sentimen,
+    int? idTopik,
+    int halaman = 1,
+  });
 }
 
 /// Penanda bagi layanan yang datanya hanya contoh.

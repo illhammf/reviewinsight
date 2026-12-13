@@ -35,4 +35,11 @@ abstract final class Rute {
   /// Kata kunci dan contoh ulasan satu topik. Argumennya
   /// `ArgumenDetailTopik`.
   static const detailTopik = '/detail-topik';
+
+  /// Semua ulasan satu topik. Argumennya `ArgumenUlasanTopik`.
+  static const ulasanTopik = '/ulasan-topik';
+
+  /// Teks lengkap dan keterangan satu ulasan. Argumennya
+  /// `ArgumenDetailUlasan`.
+  static const detailUlasan = '/detail-ulasan';
 }

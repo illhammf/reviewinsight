@@ -9,6 +9,7 @@ Setiap fitur punya folder sendiri, sehingga kode yang saling berkaitan mudah dit
 | [`beranda/`](beranda/README.md) | Ringkasan analisis selesai yang terbaru |
 | [`analisis/`](analisis/README.md) | Daftar analisis, pencarian, hapus, dan Detail Analisis |
 | [`topik/`](topik/README.md) | Daftar topik keluhan, menu Topik, dan Detail Topik |
+| [`ulasan/`](ulasan/README.md) | Daftar ulasan yang bisa dicari dan dimuat bertahap, Ulasan Topik, dan Detail Ulasan |
 | [`profil/`](profil/README.md) | Data akun dan tombol Keluar (sementara) |
 
 ## Pola Model-View-Presenter
@@ -44,19 +45,19 @@ Setelah itu buka `test/presenter_analisis_test.dart`. Setiap pengujian di sana a
 
 ## Memakai kode dari fitur lain
 
-Beranda meringkas data analisis, jadi ia mengambil model dari folder `analisis/`. Fitur topik juga begitu: topik adalah bagian dari hasil analisis, jadi `topik/` tidak punya folder `model/` sendiri. Fitur yang membutuhkan data lain boleh mengambil `model/` milik fitur tersebut. Widget yang dipakai beberapa fitur sebaiknya dipindahkan ke `inti/`, kecuali jika widget itu memang khusus untuk analisis.
+Beranda meringkas data analisis, jadi ia mengambil model dari folder `analisis/`. Fitur topik dan ulasan juga begitu: topik dan ulasan adalah bagian dari hasil analisis, jadi `topik/` dan `ulasan/` tidak punya folder `model/` sendiri. Fitur yang membutuhkan data lain boleh mengambil `model/` milik fitur tersebut. Widget umum yang dipakai beberapa fitur dipindahkan ke `inti/`. Contohnya kolom cari, yang dipakai Daftar Analisis dan daftar ulasan, ada di `inti/kolom_cari.dart`. Widget yang khusus untuk satu jenis data tetap di fitur pemiliknya, walaupun dipakai fitur lain. Contohnya `KartuUlasan` ada di `ulasan/tampilan/`, dan Detail Topik mengimpornya dari sana.
 
 ## Membuat fitur baru
 
 Buat folder dengan susunan berikut, lalu tambahkan README di setiap foldernya:
 
 ```text
-fitur/ulasan/
+fitur/unggah/
   model/
   tampilan/
   presenter/
 ```
 
-Folder `model/` boleh tidak dibuat jika datanya sudah ada di fitur lain, seperti `topik/`.
+Folder `model/` boleh tidak dibuat jika datanya sudah ada di fitur lain, seperti `topik/` dan `ulasan/`.
 
 Contoh paling sederhana ada di [`pembuka/`](pembuka/README.md). Contoh yang memuat data ada di [`analisis/`](analisis/README.md).

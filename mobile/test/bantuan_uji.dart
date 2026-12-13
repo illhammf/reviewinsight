@@ -12,9 +12,11 @@ import 'package:reviewinsight/fitur/akun/model/pengguna.dart';
 import 'package:reviewinsight/fitur/akun/model/penyimpanan_email.dart';
 import 'package:reviewinsight/fitur/analisis/model/analisis.dart';
 import 'package:reviewinsight/fitur/analisis/model/detail_topik.dart';
+import 'package:reviewinsight/fitur/analisis/model/hasil_ulasan.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart';
 import 'package:reviewinsight/fitur/analisis/model/rincian_analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/ulasan.dart';
 import 'package:reviewinsight/fitur/pembuka/model/penyimpanan_onboarding.dart';
 
 /// Pengganti penyimpanan HP yang hanya mencatat di memori.
@@ -171,9 +173,63 @@ Analisis buatAnalisis(
   status: status,
 );
 
+/// Membuat [jumlah] ulasan bernomor 1, 2, dan seterusnya.
+///
+/// Teksnya "Ulasan 1", "Ulasan 2", dan seterusnya, dengan sentimen bergiliran
+/// positif, netral, dan negatif.
+List<Ulasan> buatUlasan(int jumlah) => [
+  for (var i = 1; i <= jumlah; i++)
+    Ulasan(id: i, teks: 'Ulasan $i', sentimen: Sentimen.values[(i - 1) % 3]),
+];
+
 /// Membuat topik singkat untuk pengujian.
 Topik buatTopik(int id, String nama, int jumlah) =>
     Topik(id: id, nama: nama, jumlah: jumlah);
+
+/// Satu permintaan ulasan yang diterima [LayananAnalisisPalsu].
+///
+/// Jika [LayananAnalisisPalsu.tahanUlasan] bernilai `true`, permintaan ini
+/// baru dijawab setelah [lepas] atau [gagalkan] dipanggil. Dengan begitu
+/// pengujian bisa mengatur urutan datangnya jawaban.
+class PermintaanUlasan {
+  /// Mencatat permintaan dengan isi yang dikirim presenter.
+  PermintaanUlasan(
+    this.idAnalisis, {
+    required this.kataKunci,
+    required this.sentimen,
+    required this.idTopik,
+    required this.halaman,
+  });
+
+  /// Nomor analisis yang diminta.
+  final int idAnalisis;
+
+  /// Kata kunci yang dikirim.
+  final String kataKunci;
+
+  /// Sentimen yang dipilih, atau `null` untuk semua.
+  final Sentimen? sentimen;
+
+  /// Nomor topik, atau `null` untuk semua topik.
+  final int? idTopik;
+
+  /// Nomor halaman, dimulai dari 1.
+  final int halaman;
+
+  final _jawaban = Completer<void>();
+
+  /// Menjawab permintaan yang ditahan.
+  void lepas() => _jawaban.complete();
+
+  /// Menggagalkan permintaan yang ditahan dengan [kesalahan].
+  void gagalkan(Object kesalahan) => _jawaban.completeError(kesalahan);
+
+  /// Ringkasan isi permintaan, misalnya `4 "otp" negatif - h2`.
+  @override
+  String toString() =>
+      '$idAnalisis "$kataKunci" ${sentimen?.name ?? '-'} ${idTopik ?? '-'} '
+      'h$halaman';
+}
 
 /// Layanan analisis tiruan yang berperan seperti API sungguhan.
 ///
@@ -200,6 +256,23 @@ class LayananAnalisisPalsu implements LayananAnalisis {
 
   /// Jika diisi, rincian dan detail topik menunggu sampai penahan ini dilepas.
   Completer<void>? penahanRincian;
+
+  /// Semua ulasan setiap analisis, sudah urut, dengan nomor analisis sebagai
+  /// kunci. Analisis yang tidak ada di sini dianggap tidak ditemukan.
+  final ulasan = <int, List<Ulasan>>{};
+
+  /// Banyaknya ulasan dalam satu halaman.
+  int ukuranHalaman = 20;
+
+  /// Setiap permintaan ulasan yang diterima, sesuai urutan.
+  final permintaanUlasan = <PermintaanUlasan>[];
+
+  /// Jika `true`, setiap permintaan ulasan menunggu sampai dilepas lewat
+  /// [permintaanUlasan].
+  bool tahanUlasan = false;
+
+  /// Kesalahan khusus untuk ulasan, jika diisi.
+  Object? kesalahanUlasan;
 
   /// Nomor analisis yang diminta dihapus, sesuai urutan.
   final dihapus = <int>[];
@@ -238,6 +311,53 @@ class LayananAnalisisPalsu implements LayananAnalisis {
   @override
   Future<DetailTopik> ambilDetailTopik(int idTopik) =>
       _jawabRincian(detailTopik[idTopik]);
+
+  /// Mencatat permintaan, lalu menjawab dengan satu halaman ulasan yang cocok.
+  ///
+  /// Cara menyaringnya sama dengan layanan contoh: kata kunci tanpa
+  /// membedakan huruf besar, sentimen, dan topik.
+  @override
+  Future<HasilUlasan> ambilUlasan(
+    int idAnalisis, {
+    String kataKunci = '',
+    Sentimen? sentimen,
+    int? idTopik,
+    int halaman = 1,
+  }) async {
+    final permintaan = PermintaanUlasan(
+      idAnalisis,
+      kataKunci: kataKunci,
+      sentimen: sentimen,
+      idTopik: idTopik,
+      halaman: halaman,
+    );
+    permintaanUlasan.add(permintaan);
+    if (tahanUlasan) {
+      await permintaan._jawaban.future;
+    } else {
+      await Future<void>.value();
+    }
+    final kesalahan = kesalahanUlasan ?? this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+
+    final semua =
+        ulasan[idAnalisis] ??
+        (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
+    final kata = kataKunci.trim().toLowerCase();
+    final cocok = [
+      for (final u in semua)
+        if (u.teks.toLowerCase().contains(kata) &&
+            (sentimen == null || u.sentimen == sentimen) &&
+            (idTopik == null || u.idTopik == idTopik))
+          u,
+    ];
+    final awal = (halaman - 1) * ukuranHalaman;
+    return HasilUlasan(
+      daftar: cocok.skip(awal).take(ukuranHalaman).toList(),
+      total: cocok.length,
+      adaLagi: awal + ukuranHalaman < cocok.length,
+    );
+  }
 
   /// Menjawab dengan [isi] yang diambil saat dipanggil, setelah penahan dan
   /// kesalahan diperiksa.

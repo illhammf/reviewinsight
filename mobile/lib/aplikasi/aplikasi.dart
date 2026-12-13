@@ -17,6 +17,8 @@ import '../fitur/pembuka/presenter/presenter_splash.dart';
 import '../fitur/pembuka/tampilan/halaman_onboarding.dart';
 import '../fitur/pembuka/tampilan/halaman_splash.dart';
 import '../fitur/topik/tampilan/halaman_detail_topik.dart';
+import '../fitur/ulasan/tampilan/halaman_detail_ulasan.dart';
+import '../fitur/ulasan/tampilan/halaman_ulasan_topik.dart';
 import '../inti/halaman_sementara.dart';
 import 'kerangka_utama.dart';
 import 'konten_bawaan.dart';
@@ -100,6 +102,13 @@ class AplikasiReviewInsight extends StatelessWidget {
         Rute.detailTopik: (context) => HalamanDetailTopik(
           argumen: _argumen<ArgumenDetailTopik>(context),
           layanan: layananAnalisis,
+        ),
+        Rute.ulasanTopik: (context) => HalamanUlasanTopik(
+          argumen: _argumen<ArgumenUlasanTopik>(context),
+          layanan: layananAnalisis,
+        ),
+        Rute.detailUlasan: (context) => HalamanDetailUlasan(
+          argumen: _argumen<ArgumenDetailUlasan>(context),
         ),
       },
     );

@@ -11,7 +11,7 @@ Halaman Detail Analisis mengikuti desain 09, 10, dan 11. Perbedaannya dengan des
 | `label_status.dart` | Tulisan dan warna setiap status | Warna atau nama status berubah |
 | `keadaan_muat.dart` | Tampilan memuat, kosong, dan gagal | Kalimat atau tombolnya berubah |
 | `kontrak_analisis.dart` | Perintah yang boleh diberikan presenter | Presenter memerlukan perintah baru |
-| `halaman_detail_analisis.dart` | Bilah judul, kepala analisis, empat tab, dan isi setiap tab | Tab ditambah atau dikurangi |
+| `halaman_detail_analisis.dart` | Bilah judul, kepala analisis, empat tab, dan isi setiap tab. Isi tab Ulasan adalah `DaftarUlasan` dari [tampilan ulasan](../../ulasan/tampilan/README.md) | Tab ditambah atau dikurangi |
 | `kepala_analisis.dart` | Logo, nama, dan keterangan analisis di atas tab | Isi bagian atas berubah |
 | `tab_ringkasan.dart` | Donat, keterangan warnanya, kotak intisari, dan catatan AI | Isi tab Ringkasan berubah |
 | `tab_sentimen.dart` | Grafik batang, keterangan warna, grafik tren atau penjelasannya | Isi tab Sentimen berubah |
@@ -19,8 +19,7 @@ Halaman Detail Analisis mengikuti desain 09, 10, dan 11. Perbedaannya dengan des
 | `grafik_batang.dart` | Tiga batang dari `Container` biasa | Bentuk batang berubah |
 | `grafik_tren.dart` | Grafik garis yang digambar sendiri | Bentuk grafik tren berubah |
 | `tanda_warna.dart` | Warna setiap sentimen dan bulatan keterangannya | Warna sentimen berubah |
-| `kartu_ulasan.dart` | Satu ulasan: label sentimen, bintang, isi, dan tanggal | Isi kartu ulasan berubah |
-| `keadaan_rincian.dart` | Tampilan memuat, gagal, dan tidak ditemukan untuk halaman rincian | Kalimat atau tombolnya berubah |
+| `keadaan_rincian.dart` | Tampilan memuat, gagal, dan tidak ditemukan untuk halaman rincian. Dipakai juga oleh daftar ulasan | Kalimat atau tombolnya berubah |
 | `kontrak_detail_analisis.dart` | Perintah untuk Detail Analisis dan dua keadaan tren | Presenter memerlukan perintah baru |
 
 ## Mixin untuk keadaan halaman
@@ -44,7 +43,7 @@ susunKeadaan(
 )
 ```
 
-Detail Analisis dan Detail Topik memakai mixin kedua, `PenampilRincian`. Isinya serupa, tetapi keadaan kosong diganti **tidak ditemukan**, dengan tombol Kembali.
+Detail Analisis, Detail Topik, dan daftar ulasan memakai mixin kedua, `PenampilRincian`. Isinya serupa, tetapi keadaan kosong diganti **tidak ditemukan**, dengan tombol Kembali.
 
 ## Menampilkan dan menyusun ulang
 
@@ -87,6 +86,8 @@ Scaffold
 - **`NestedScrollView`** menggabungkan dua guliran. Saat isi tab digulir ke atas, kepala analisis ikut tergulir keluar, sedangkan deretan tab tetap menempel karena `pinned: true`.
 - **`SliverOverlapAbsorber`** dan **`SliverOverlapInjector`** dipakai berpasangan. Yang pertama mencatat tinggi deretan tab yang menempel, yang kedua memberi ruang sebesar itu di setiap tab. Tanpa keduanya, bagian atas isi tab tertutup deretan tab.
 - **`PageStorageKey`** membuat posisi gulir setiap tab diingat saat berpindah tab.
+- Setiap tab dibungkus `Builder`. `SliverOverlapInjector` membutuhkan `context` yang berada di dalam `NestedScrollView`, sedangkan `context` milik halaman berada di luarnya. `Builder` memberi `context` baru di tempat yang tepat.
+- Tab Ulasan berbeda dari tiga tab lain. Isinya `DaftarUlasan`, yang memuat datanya sendiri, sehingga tidak perlu menunggu topik dan tren selesai dimuat. `SliverOverlapInjector` dititipkan lewat parameter `sliverAwal`.
 
 Keempat tab dibuat sama lebar seperti desain 09. Jika nama tab terpanjang tidak muat, misalnya di layar 320 piksel atau huruf diperbesar, deretannya berubah menjadi bisa digeser. Lebar nama tab diukur dengan `TextPainter`, lengkap dengan pembesaran huruf dari pengaturan HP.
 

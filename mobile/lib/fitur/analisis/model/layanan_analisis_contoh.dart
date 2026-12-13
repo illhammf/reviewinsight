@@ -6,8 +6,11 @@ import '../../akun/model/pengguna.dart';
 import 'analisis.dart';
 import 'data_contoh.dart';
 import 'detail_topik.dart';
+import 'hasil_ulasan.dart';
 import 'layanan_analisis.dart';
 import 'rincian_analisis.dart';
+import 'ulasan.dart';
+import 'ulasan_contoh.dart';
 
 /// Layanan analisis tiruan yang mengikuti aturan PRD 6.3 dan 7.3 sampai 7.5.
 ///
@@ -38,6 +41,15 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
 
   /// Analisis setiap pengguna, dengan email sebagai kuncinya.
   final _data = buatAnalisisContoh();
+
+  /// Banyaknya ulasan dalam satu halaman.
+  static const ukuranHalaman = 20;
+
+  /// Ulasan setiap analisis yang sudah pernah diminta, sudah urut.
+  ///
+  /// Ulasan baru dibuat saat pertama kali diminta, bukan saat aplikasi dibuka,
+  /// agar pembukaan aplikasi tidak melambat.
+  final _ulasan = <int, List<Ulasan>>{};
 
   /// Mengembalikan analisis milik pengguna aktif, terbaru lebih dulu.
   @override
@@ -74,17 +86,82 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
         (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
   }
 
-  /// Mengembalikan detail topik, tetapi hanya jika analisisnya milik pengguna
-  /// aktif.
+  /// Mengembalikan kata kunci topik dan lima ulasan terbarunya, tetapi hanya
+  /// jika analisisnya milik pengguna aktif.
+  ///
+  /// Contoh ulasannya diambil dari ulasan analisis yang sama, sehingga pasti
+  /// juga ada di Daftar Ulasan.
   @override
   Future<DetailTopik> ambilDetailTopik(int idTopik) async {
     final email = _emailAktif();
     await Future<void>.delayed(jeda);
-    final topik = detailTopikContoh[idTopik];
-    if (topik == null || !_milikSendiri(email, topik.idAnalisis)) {
+    final topik =
+        topikContoh[idTopik] ??
+        (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
+    final semua = _ulasanMilikSendiri(email, topik.idAnalisis);
+    return DetailTopik(
+      kataKunci: topik.kataKunci,
+      contohUlasan: semua.where((u) => u.idTopik == idTopik).take(5).toList(),
+    );
+  }
+
+  /// Mengembalikan satu halaman ulasan yang cocok, dengan aturan yang sama
+  /// seperti yang diminta dari backend.
+  @override
+  Future<HasilUlasan> ambilUlasan(
+    int idAnalisis, {
+    String kataKunci = '',
+    Sentimen? sentimen,
+    int? idTopik,
+    int halaman = 1,
+  }) async {
+    if (halaman < 1) {
+      throw ArgumentError.value(halaman, 'halaman', 'Dimulai dari 1');
+    }
+    final email = _emailAktif();
+    await Future<void>.delayed(jeda);
+    final semua = _ulasanMilikSendiri(email, idAnalisis);
+    if (idTopik != null && topikContoh[idTopik]?.idAnalisis != idAnalisis) {
       throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan);
     }
-    return topik.detail;
+
+    final kata = kataKunci.trim().toLowerCase();
+    final cocok = [
+      for (final u in semua)
+        if ((sentimen == null || u.sentimen == sentimen) &&
+            (idTopik == null || u.idTopik == idTopik) &&
+            u.teks.toLowerCase().contains(kata))
+          u,
+    ];
+    final awal = (halaman - 1) * ukuranHalaman;
+    return HasilUlasan(
+      daftar: cocok.skip(awal).take(ukuranHalaman).toList(),
+      total: cocok.length,
+      adaLagi: awal + ukuranHalaman < cocok.length,
+    );
+  }
+
+  /// Semua ulasan analisis bernomor [id], jika analisis itu milik [email] dan
+  /// sudah selesai.
+  ///
+  /// Analisis yang belum selesai belum punya ulasan berlabel, jadi dianggap
+  /// tidak ditemukan, sama seperti rinciannya.
+  List<Ulasan> _ulasanMilikSendiri(String email, int id) {
+    for (final analisis in _data[email] ?? const <Analisis>[]) {
+      if (analisis.status case Selesai(:final hasil) when analisis.id == id) {
+        return _ulasan[id] ??= buatUlasanContoh(
+          idAnalisis: id,
+          hasil: hasil,
+          rincian: rincianContoh[id]!,
+          keluhanTopik: {
+            for (final MapEntry(:key, :value) in topikContoh.entries)
+              key: value.keluhan,
+          },
+          setiapTanpaRating: tanpaRatingContoh[id],
+        );
+      }
+    }
+    throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan);
   }
 
   /// Apakah analisis bernomor [id] ada di daftar milik [email].

@@ -2,7 +2,7 @@
 
 Satu **analisis** adalah satu file ulasan yang diunggah pengguna beserta hasilnya. Fitur ini menampilkan daftarnya, mencari, menghapusnya, dan membuka hasil analisis yang selesai di halaman **Detail Analisis**. Beranda dan menu Topik juga mengambil data dari sini.
 
-Datanya masih contoh karena backend belum dibuat. Halaman unggah, Status Proses, dan Daftar Ulasan belum ada, jadi yang terbuka baru penanda.
+Datanya masih contoh karena backend belum dibuat. Halaman unggah dan Status Proses belum ada, jadi yang terbuka baru penanda.
 
 ## Pembagian kode
 
@@ -45,9 +45,9 @@ Analisis yang **Selesai** dibuka di Detail Analisis, yang punya empat tab:
 | Ringkasan | Diagram donat, persentase tiap sentimen, intisari, catatan AI | Jumlah sentimen dari daftar, ditambah topik untuk intisari |
 | Sentimen | Grafik batang, grafik tren waktu jika ulasan bertanggal | Jumlah sentimen, ditambah tren dari `ambilRincian()` |
 | Topik | Topik keluhan dari ulasan negatif | `ambilRincian()` |
-| Ulasan | Masih penanda | Dibuat pada tahap berikutnya |
+| Ulasan | Semua ulasan, bisa dicari, disaring per sentimen, dan dimuat 20 demi 20 | `ambilUlasan()`, diatur oleh [fitur ulasan](../ulasan/README.md) |
 
-Jumlah sentimen sudah ada di kartu daftar, jadi tidak diminta ulang. Yang diminta saat halaman dibuka hanya **rincian**, yaitu topik dan tren.
+Jumlah sentimen sudah ada di kartu daftar, jadi tidak diminta ulang. Yang diminta saat halaman dibuka hanya **rincian**, yaitu topik dan tren. Ulasan baru diminta saat tab Ulasan pertama kali dibuka.
 
 Analisis yang belum selesai membuka penanda "Status Proses".
 
@@ -77,7 +77,7 @@ Jika langkah 4 gagal, kartu kembali seperti semula dan muncul "Analisis gagal di
 
 | Email | Yang terlihat |
 |---|---|
-| `demo@contoh.com` | Tujuh analisis dengan semua status. Gojek punya tren, Shopee tidak bertanggal, Traveloka sebagian bertanggal, dan Flip tidak punya topik |
+| `demo@contoh.com` | Tujuh analisis dengan semua status. Gojek punya tren, Shopee tidak bertanggal, Traveloka sebagian bertanggal, dan Flip tidak punya topik maupun rating |
 | `gagal@contoh.com` | Keadaan gagal, lalu satu analisis setelah menekan Coba lagi |
 | Akun yang Anda daftarkan sendiri | Keadaan kosong |
 

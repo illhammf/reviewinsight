@@ -25,13 +25,15 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `persentase_test.dart` | `bagiPersen()`: jumlahnya 100, atau kurang jika ada sisa yang tidak masuk topik |
 | `analisis_test.dart` | Total dan persentase sentimen, serta pemilihan analisis selesai terbaru |
 | `intisari_test.dart` | Kalimat intisari, termasuk sentimen yang sama banyak dan angka yang mirip setelah dibulatkan |
-| `layanan_analisis_contoh_test.dart` | Data contoh memenuhi aturan PRD, dan data akun lain tidak bisa dilihat, dihapus, atau dibuka rinciannya |
+| `layanan_analisis_contoh_test.dart` | Data contoh memenuhi aturan PRD, dan data akun lain tidak bisa dilihat, dihapus, atau dibuka rinciannya. Juga ulasan contoh: jumlahnya cocok dengan tab lain, urutannya, pembagian halaman, dan pencariannya |
 | `presenter_analisis_test.dart` | Keputusan Beranda dan Daftar Analisis: memuat, kosong, gagal, cari, dan hapus |
 | `presenter_profil_test.dart` | Tombol Keluar, termasuk saat layanan bermasalah |
 | `presenter_detail_analisis_test.dart` | Keputusan Detail Analisis: memuat, gagal, tidak ditemukan, jawaban basi, dan kapan tren ditampilkan |
 | `presenter_topik_test.dart` | Keputusan menu Topik dan Detail Topik, termasuk analisis yang dihapus dan gagal memuat ulang |
 | `alur_analisis_test.dart` | Menu bawah, Beranda, dan Daftar Analisis di layar, termasuk layar kecil dan huruf besar |
-| `alur_detail_test.dart` | Detail Analisis, keempat tabnya, Detail Topik, dan menu Topik di layar, termasuk layar kecil, layar mendatar, dan huruf besar |
+| `alur_detail_test.dart` | Detail Analisis, tab Ringkasan, Sentimen, dan Topik, Detail Topik, dan menu Topik di layar, termasuk layar kecil, layar mendatar, dan huruf besar |
+| `presenter_ulasan_test.dart` | Keputusan daftar ulasan: halaman pertama dan berikutnya, satu permintaan dalam satu waktu, jeda mengetik, jawaban basi, belum ada dan tidak cocok |
+| `alur_ulasan_test.dart` | Tab Ulasan, chip, pencarian, gulir sampai habis, gagal dan Coba lagi, Ulasan Topik, Detail Ulasan, layar kecil, layar mendatar, dan keyboard |
 | `bantuan_uji.dart` | Penyimpanan dan layanan tiruan untuk file lain. Bukan pengujian |
 
 Tambahkan pengujian setiap ada fitur atau perilaku baru. Nama filenya harus berakhiran `_test.dart` agar dibaca Flutter.
@@ -76,6 +78,29 @@ layanan.kesalahanRincian = TimeoutException('lambat'); // rincian gagal dimuat
 ```
 
 Jika `rincian` untuk sebuah analisis tidak diisi, layanan tiruan menjawab "tidak ditemukan", sama seperti analisis yang sudah dihapus.
+
+Untuk daftar ulasan, ada tiga pengaturan tambahan:
+
+```dart
+layanan.ulasan[4] = buatUlasan(45);    // 45 ulasan "Ulasan 1" sampai "Ulasan 45"
+layanan.ukuranHalaman = 2;             // halaman kecil, agar layar tidak penuh
+layanan.tahanUlasan = true;            // setiap permintaan ditahan dulu
+layanan.permintaanUlasan.last.lepas(); // jawaban permintaan terakhir dikirim
+layanan.permintaanUlasan.last.gagalkan(TimeoutException('lambat')); // atau dibuat gagal
+```
+
+`permintaanUlasan` mencatat setiap permintaan, misalnya `4 "otp" negatif - h2` untuk analisis 4, kata "otp", sentimen negatif, tanpa topik, halaman 2. Dengan catatan ini, pengujian bisa memastikan bahwa mengetik "otp" hanya mengirim satu permintaan, atau bahwa halaman 3 tidak diminta sebelum halaman 2 datang.
+
+## Waktu tiruan
+
+Jeda 0,4 detik pada pencarian tidak perlu ditunggu sungguhan. Di dalam `testWidgets`, waktu dimajukan dengan `pump`:
+
+```dart
+await tester.enterText(find.byType(TextField), 'otp');
+await tester.pump(const Duration(milliseconds: 400)); // waktu maju 0,4 detik
+```
+
+Pengujian presenter memakai `jedaCari` yang lebih pendek, atau `Duration.zero`.
 
 ## Mencari grafik di layar
 

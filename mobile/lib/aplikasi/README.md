@@ -94,4 +94,13 @@ Beberapa halaman membutuhkan data. Beranda, misalnya, perlu tahu siapa yang masu
 Navigator.pushNamed(context, Rute.beranda, arguments: pengguna);
 ```
 
-Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jika datanya lebih dari satu, kumpulkan dalam satu kelas. Contohnya `Rute.detailTopik` menerima `ArgumenDetailTopik`, yang berisi topik, persentase, dan nama analisis. Jenis data yang diminta setiap rute ditulis pada komentarnya di `rute.dart`.
+Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jika datanya lebih dari satu, kumpulkan dalam satu kelas. Jenis data yang diminta setiap rute ditulis pada komentarnya di `rute.dart`:
+
+| Rute | Argumen | Isinya |
+|---|---|---|
+| `detailAnalisis` | `Analisis` | Analisis yang dibuka |
+| `detailTopik` | `ArgumenDetailTopik` | Topik, persentasenya, dan analisis pemiliknya |
+| `ulasanTopik` | `ArgumenUlasanTopik` | Topik dan analisis pemiliknya |
+| `detailUlasan` | `ArgumenDetailUlasan` | Ulasan, nama aplikasinya, dan apakah datanya contoh |
+
+Halaman yang membutuhkan layanan, seperti Ulasan Topik, juga menerima layanan dari `aplikasi.dart`, bukan membuatnya sendiri. Dengan begitu pengujian bisa memberi layanan palsu.

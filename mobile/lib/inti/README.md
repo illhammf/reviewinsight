@@ -6,6 +6,7 @@ Isi folder ini dipakai oleh beberapa halaman. Dengan satu sumber, tampilan tombo
 |---|---|
 | `tombol_utama.dart` | Tombol ungu bergradasi untuk aksi utama, misalnya "Lanjut" dan "Masuk". Dapat menampilkan putaran saat menunggu |
 | `kolom_isian.dart` | Kolom isian putih dengan ikon, pesan kesalahan, dan tombol mata untuk kata sandi |
+| `kolom_cari.dart` | Kolom cari dengan ikon kaca pembesar dan tombol hapus. Dipakai Daftar Analisis dan daftar ulasan |
 | `kotak_keterangan.dart` | Kotak ungu pucat untuk keterangan penting. Jika diberi `saatDitekan`, muncul panah dan kotaknya dapat ditekan |
 | `kartu_putih.dart` | Kartu putih bersudut bulat dengan bayangan tipis |
 | `label_kecil.dart` | Tulisan singkat berlatar warna, misalnya "Selesai" atau "Data contoh" |
@@ -38,6 +39,19 @@ KolomIsian(
 ```
 
 `petunjukIsiOtomatis` wajib diisi. Petunjuk ini memberi tahu pengelola kata sandi di HP jenis data yang diminta, sehingga isian dapat dibantu otomatis.
+
+Contoh memakai kolom cari. `saatBerubah` dipanggil setiap huruf berubah, sedangkan `saatSelesai` dipanggil saat tombol cari di keyboard ditekan:
+
+```dart
+KolomCari(
+  pengendali: _kataCari,
+  petunjuk: 'Cari ulasan...',
+  saatBerubah: presenter.cari,          // menunggu 0,4 detik dulu
+  saatSelesai: presenter.cariSekarang,  // langsung dikirim
+)
+```
+
+Tombol hapus di ujung kanan mengosongkan kolom, lalu memanggil `saatSelesai` dengan teks kosong agar daftar langsung kembali utuh. Jika `saatSelesai` tidak diisi, yang dipanggil `saatBerubah`.
 
 Contoh memakai kartu. Tanpa `saatDitekan`, kartu hanya untuk dibaca:
 

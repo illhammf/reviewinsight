@@ -7,11 +7,13 @@ Bagian ini menyediakan data analisis. Tidak ada kode tampilan di sini.
 | `analisis.dart` | Bentuk data: analisis, status, dan hasil sentimen. Juga `analisisSelesaiTerbaru()`, yang dipakai Beranda dan menu Topik | Ada keterangan baru tentang analisis |
 | `rincian_analisis.dart` | Topik keluhan dan tren waktu satu analisis | Detail Analisis membutuhkan data baru |
 | `detail_topik.dart` | Kata kunci dan contoh ulasan satu topik | Detail Topik membutuhkan data baru |
-| `ulasan.dart` | Satu ulasan dan pilihan sentimennya | Ulasan punya keterangan baru, misalnya nama pengulas |
+| `ulasan.dart` | Satu ulasan: teks, sentimen, rating, tanggal, topik, dan keyakinan model (`skor`) | Ulasan punya keterangan baru. Nama pengulas tidak boleh ditambahkan (PRD 10) |
+| `hasil_ulasan.dart` | Satu halaman ulasan, jumlah semua yang cocok, dan tanda masih ada halaman berikutnya | Server mengirim keterangan baru tentang halaman |
 | `persentase.dart` | Fungsi `bagiPersen()` untuk membagi 100% tanpa selisih pembulatan | Jarang. Aturan pembulatannya sudah diuji |
 | `layanan_analisis.dart` | Daftar kemampuan yang harus disediakan backend | Halaman memerlukan kemampuan baru, misalnya unggah |
-| `layanan_analisis_contoh.dart` | Pengganti backend untuk sementara | Cara memeriksa pemilik data berubah |
-| `data_contoh.dart` | Isi data contoh: tujuh analisis, rinciannya, dan contoh ulasan | Anda ingin menambah atau mengubah data contoh |
+| `layanan_analisis_contoh.dart` | Pengganti backend untuk sementara, termasuk pencarian dan pembagian halaman ulasan | Cara memeriksa pemilik data atau menyaring ulasan berubah |
+| `data_contoh.dart` | Isi data contoh: analisis, rinciannya, bahan kalimat setiap topik (`topikContoh`), dan analisis yang ulasannya tanpa rating (`tanpaRatingContoh`) | Anda ingin menambah atau mengubah data contoh |
+| `ulasan_contoh.dart` | Membuat ribuan ulasan contoh dari potongan kalimat | Cara membuat ulasan contoh berubah |
 
 ## Status memakai sealed class
 
@@ -74,11 +76,61 @@ bagiPersen([210, 150, 120, 90], 600);  // [35, 25, 20, 15], sisanya 5%
 
 `total` juga tidak disimpan, tetapi dihitung dari ketiga sentimen. Dengan begitu, total tidak mungkin berbeda dari jumlahnya.
 
+## Ulasan diambil per halaman
+
+`ambilUlasan()` tidak mengembalikan semua ulasan, tetapi satu halaman berisi paling banyak 20:
+
+```dart
+final hasil = await layanan.ambilUlasan(
+  4,                         // nomor analisis Gojek
+  kataKunci: 'otp',          // kosong berarti tanpa kata kunci
+  sentimen: Sentimen.negatif, // null berarti semua sentimen
+  idTopik: 41,               // null berarti semua topik
+  halaman: 2,                // dimulai dari 1
+);
+
+hasil.daftar;  // ulasan ke-21 sampai ke-40 yang cocok
+hasil.total;   // jumlah semua ulasan yang cocok, misalnya 57
+hasil.adaLagi; // true, karena 40 < 57
+```
+
+Halaman, kata kunci, sentimen, dan topik dikirim sebagai parameter, sehingga pada backend sungguhan penyaringan dilakukan di server. HP hanya menerima 20 ulasan, bukan ribuan.
+
+Urutannya selalu dari tanggal terbaru, ulasan tanpa tanggal di akhir, lalu nomor ulasan terkecil sebagai penentu kedua. Alasan penentu kedua dijelaskan di [README fitur ulasan](../../ulasan/README.md).
+
+## Keyakinan model pada setiap ulasan
+
+`Ulasan.skor` adalah angka 0 sampai 1, yaitu peluang yang diberikan model untuk label yang dipilihnya. Nilai 0.92 berarti model memberi 92% kepada label itu. Angka ini **bukan** jaminan labelnya benar. Nilainya `null` jika model tidak mengirimnya, dan barisnya tidak ditampilkan. Penjelasan lengkapnya ada di [README fitur ulasan](../../ulasan/README.md).
+
+## Ulasan contoh dibuat oleh kode
+
+Gojek saja punya 1.250 ulasan, jadi ulasan contoh tidak ditulis satu per satu. `buatUlasanContoh()` di `ulasan_contoh.dart` menyusunnya dalam lima langkah:
+
+1. **Kerangka.** Untuk setiap titik tren, dibuat ulasan sebanyak angka di titik itu, dengan hari yang diacak di dalam periodenya. Sisanya tidak bertanggal. Contohnya Traveloka: 520 bertanggal, 130 tidak.
+2. **Nomor dan rating.** Kerangka diacak menjadi urutan baris file, lalu diberi nomor. Rating mengikuti sentimen (positif 4-5, netral 3, negatif 1-2), tetapi satu dari 25 sengaja tidak sejalan, seperti ulasan sungguhan.
+3. **Topik.** Ulasan negatif dibagi ke topik sesuai jumlah setiap topik. Masalah Login mendapat tepat 117 ulasan. Sisanya tidak bertopik.
+4. **Urutan.** Kerangka diurutkan dengan aturan yang sama seperti `ambilUlasan()`.
+5. **Teks.** Setiap teks disusun dari tiga potongan: pembuka, kalimat dasar, dan penutup. Cara memilihnya seperti odometer, yaitu penghitung kilometer dengan beberapa roda angka:
+
+```text
+urutan 0   ""        + "Kode OTP sering tidak masuk..."  + ""
+urutan 1   ""        + "Tiap buka aplikasi disuruh..."   + ""
+...                    (roda dasar berputar dulu)
+urutan 5   "Kecewa. " + "Kode OTP sering tidak masuk..."  + ""
+...                    (setelah roda dasar habis, roda pembuka maju satu)
+```
+
+Selama urutannya kurang dari hasil kali panjang ketiga daftar, tidak ada dua ulasan yang teksnya sama, sesuai PRD 7.2 yang membuang ulasan kembar. Jika potongan kalimatnya tidak cukup, kode langsung berhenti dengan `StateError`, sehingga kesalahan ketahuan di pengujian.
+
+Pengacaknya memakai `Random(idAnalisis)`. Angka di dalam kurung disebut **benih**. Pengacak dengan benih yang sama selalu menghasilkan urutan angka yang sama, jadi ulasan contoh tidak berubah setiap kali aplikasi dibuka. Pengujian pun bisa memeriksanya.
+
+Semua teks ulasan contoh adalah karangan, bukan ulasan sungguhan.
+
 ## Pengguna hanya melihat datanya sendiri
 
-`ambilDaftar()`, `hapus(id)`, `ambilRincian(id)`, dan `ambilDetailTopik(id)` tidak menerima email. Layananlah yang mencari tahu siapa yang sedang masuk, sehingga halaman tidak bisa meminta data milik orang lain. Pada layanan contoh, jawabannya berasal dari `penggunaAktif`. Pada API, jawabannya berasal dari token.
+`ambilDaftar()`, `hapus(id)`, `ambilRincian(id)`, `ambilDetailTopik(id)`, dan `ambilUlasan(id)` tidak menerima email. Layananlah yang mencari tahu siapa yang sedang masuk, sehingga halaman tidak bisa meminta data milik orang lain. Pada layanan contoh, jawabannya berasal dari `penggunaAktif`. Pada API, jawabannya berasal dari token.
 
-Layanan contoh juga memeriksa bahwa rincian dan detail topik yang diminta milik pengguna yang sedang masuk. Analisis yang sudah dihapus dianggap tidak ditemukan.
+Layanan contoh juga memeriksa bahwa rincian, detail topik, dan ulasan yang diminta milik pengguna yang sedang masuk. Analisis yang sudah dihapus dianggap tidak ditemukan. Topik milik analisis lain juga dianggap tidak ditemukan, walaupun pemiliknya sama.
 
 Pemeriksaan di HP saja tidak cukup. Backend tetap wajib memeriksa pemilik data pada setiap permintaan.
 
@@ -87,7 +139,8 @@ Pemeriksaan di HP saja tidak cukup. Backend tetap wajib memeriksa pemilik data p
 1. Buat kelas `LayananAnalisisApi` yang memakai `implements LayananAnalisis`.
 2. Panggil REST API di `ambilDaftar()` dan `hapus()`. Daftarnya harus dimulai dari yang terbaru, karena Beranda dan menu Topik mengandalkan urutan itu.
 3. Panggil GraphQL API di `ambilRincian()` dan `ambilDetailTopik()`, sesuai pembagian di PRD 5.5.3. Urutkan topik dari yang paling banyak.
-4. Jika server menjawab bahwa analisis atau topik tidak ada, lempar `GagalAnalisis(JenisGagalAnalisis.tidakDitemukan)`.
-5. Ganti `LayananAnalisisContoh(...)` di `lib/main.dart` dengan kelas tersebut.
+4. Panggil REST API `/api/v1/reviews` di `ambilUlasan()`. PRD 5.5.1 belum menulis parameternya. Usulannya `analysis_id`, `q`, `sentiment`, `topic_id`, dan `page`, dengan urutan seperti di atas. Ubah jawaban server menjadi `HasilUlasan`.
+5. Jika server menjawab bahwa analisis atau topik tidak ada, lempar `GagalAnalisis(JenisGagalAnalisis.tidakDitemukan)`.
+6. Ganti `LayananAnalisisContoh(...)` di `lib/main.dart` dengan kelas tersebut.
 
 Presenter dan halaman tidak perlu diubah. Label "Data contoh" hilang dengan sendirinya, karena hanya muncul untuk layanan yang memakai `PunyaDataContoh`. Jangan memakai antarmuka itu pada layanan API.

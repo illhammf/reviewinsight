@@ -241,18 +241,6 @@ void main() {
       expect(find.textContaining('hanya 0'), findsNothing);
     });
 
-    testWidgets('tab Ulasan masih berupa penanda', (tester) async {
-      await masuk(tester);
-      await bukaDetail(tester, 'Ulasan Gojek');
-
-      await tekan(tester, 'Ulasan');
-
-      expect(
-        find.text('Daftar ulasan dibuat pada tahap berikutnya.'),
-        findsOneWidget,
-      );
-    });
-
     testWidgets('analisis yang belum selesai membuka Status Proses', (
       tester,
     ) async {

@@ -190,8 +190,9 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | Mobile: masuk dengan Google | Tombol sudah ada, fungsinya belum |
 | Mobile: Beranda dan Daftar Analisis | Halaman selesai, masih memakai data contoh |
 | Mobile: Profil | Baru nama, email, dan tombol Keluar |
-| Mobile: Detail Analisis (Ringkasan, Sentimen, Topik), Detail Topik, dan menu Topik | Halaman selesai, masih memakai data contoh |
-| Mobile: unggah, Status Proses, dan daftar ulasan | Belum dikerjakan. Tab Ulasan masih berupa penanda |
+| Mobile: Detail Analisis (keempat tab), Detail Topik, dan menu Topik | Halaman selesai, masih memakai data contoh |
+| Mobile: daftar ulasan (cari, filter sentimen, dimuat bertahap), Ulasan Topik, dan Detail Ulasan | Halaman selesai, masih memakai data contoh |
+| Mobile: unggah dan Status Proses | Belum dikerjakan. Yang terbuka masih penanda |
 | Nama, logo, onboarding, dan Tentang dari server | Belum dikerjakan. Teksnya sudah dikumpulkan di satu file |
 | Backend, API, dan AI | Belum dikerjakan |
 | Web perkenalan dan panel admin | Ditunda |

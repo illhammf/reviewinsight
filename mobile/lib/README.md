@@ -39,7 +39,7 @@ Halaman tidak membuat layanannya sendiri, tetapi menerimanya dari sini. Saat bac
 
 ## Menentukan tempat kode baru
 
-Misalnya Anda membuat halaman Daftar Ulasan. Halamannya masuk ke `fitur/ulasan/`. Kartu ulasan sudah ada di `fitur/analisis/tampilan/kartu_ulasan.dart` dan boleh dipakai dari sana. Jika nanti kartu itu juga dipakai di luar urusan analisis, misalnya di Beranda, pindahkan ke `inti/`.
+Contohnya halaman Daftar Ulasan. Halamannya masuk ke `fitur/ulasan/`. Kartu ulasan juga dipindahkan ke sana, ke `fitur/ulasan/tampilan/kartu_ulasan.dart`, karena memang milik urusan ulasan. Detail Topik tetap boleh memakainya dari sana. Kolom cari berbeda: kolom itu tidak berkaitan dengan jenis data apa pun dan dipakai dua fitur, jadi dipindahkan ke `inti/kolom_cari.dart`.
 
 | Yang dibuat | Tempatnya |
 |---|---|

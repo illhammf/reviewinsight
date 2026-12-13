@@ -77,6 +77,8 @@ muat()
 
 Tidak ditemukan dibedakan dari gagal karena mencoba lagi tidak akan berhasil. Nomor permintaan juga dipakai di sini, sama seperti di `PemuatAnalisis`.
 
+Daftar ulasan tidak memakai `PemuatRincian`, walaupun keadaannya mirip. Daftar ulasan memuat halaman demi halaman, dan halaman berikutnya yang gagal tidak boleh menghapus ulasan yang sudah tampil. Karena itu ia punya presenter sendiri di [fitur ulasan](../../ulasan/presenter/README.md). Tampilannya tetap memakai mixin `PenampilRincian` untuk keadaan halaman pertama.
+
 ## Kapan tren waktu ditampilkan
 
 `pilihKeadaanTren()` memberi salah satu dari dua jawaban, yaitu `TrenTampil` atau `TrenTidakTampil`:

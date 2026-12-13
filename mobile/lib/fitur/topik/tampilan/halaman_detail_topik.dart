@@ -2,16 +2,21 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../aplikasi/rute.dart';
 import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/bilah_judul.dart';
 import '../../../inti/catatan_ai.dart';
 import '../../../inti/format.dart';
 import '../../../inti/label_kecil.dart';
+import '../../analisis/model/analisis.dart';
 import '../../analisis/model/detail_topik.dart';
 import '../../analisis/model/layanan_analisis.dart';
 import '../../analisis/model/rincian_analisis.dart';
-import '../../analisis/tampilan/kartu_ulasan.dart';
+import '../../analisis/model/ulasan.dart';
 import '../../analisis/tampilan/keadaan_rincian.dart';
+import '../../ulasan/tampilan/halaman_detail_ulasan.dart';
+import '../../ulasan/tampilan/halaman_ulasan_topik.dart';
+import '../../ulasan/tampilan/kartu_ulasan.dart';
 import '../presenter/presenter_detail_topik.dart';
 import 'kontrak_topik.dart';
 
@@ -20,11 +25,11 @@ import 'kontrak_topik.dart';
 /// Nama, jumlah, dan persentase sudah ada di daftar topik, jadi langsung
 /// dikirim dan tidak perlu dimuat ulang.
 class ArgumenDetailTopik {
-  /// Membuat argumen untuk [topik] milik analisis bernama [namaAnalisis].
+  /// Membuat argumen untuk [topik] milik [analisis].
   const ArgumenDetailTopik({
     required this.topik,
     required this.persen,
-    required this.namaAnalisis,
+    required this.analisis,
   });
 
   /// Topik yang dibuka.
@@ -33,13 +38,17 @@ class ArgumenDetailTopik {
   /// Persentase topik dari ulasan negatif.
   final int persen;
 
-  /// Nama analisis pemilik topik.
-  final String namaAnalisis;
+  /// Analisis pemilik topik.
+  ///
+  /// Nomornya dipakai untuk mengambil semua ulasan topik, dan nama
+  /// aplikasinya untuk baris Aplikasi di Detail Ulasan.
+  final Analisis analisis;
 }
 
 /// Kata kunci dan paling banyak lima contoh ulasan negatif dari satu topik.
 ///
-/// Daftar semua ulasan topik dibuat bersama halaman Daftar Ulasan.
+/// Semua ulasan topiknya dapat dibuka lewat tombol "Lihat semua ulasan topik
+/// ini".
 class HalamanDetailTopik extends StatefulWidget {
   /// Membuat halaman untuk [argumen].
   const HalamanDetailTopik({
@@ -106,7 +115,7 @@ class _HalamanDetailTopikState extends State<HalamanDetailTopik>
             Text(argumen.topik.nama, style: teks.titleLarge),
             const SizedBox(height: 6),
             Text(
-              '${argumen.namaAnalisis} • '
+              '${argumen.analisis.nama} • '
               '${formatAngka(argumen.topik.jumlah)} ulasan negatif • '
               '${argumen.persen}% dari ulasan negatif',
               style: teks.bodyMedium?.copyWith(color: Warna.teksIsi),
@@ -161,13 +170,48 @@ class _HalamanDetailTopikState extends State<HalamanDetailTopik>
           Padding(
             key: ValueKey(ulasan.id),
             padding: const EdgeInsets.only(bottom: 12),
-            child: KartuUlasan(ulasan),
+            child: KartuUlasan(ulasan, saatDitekan: () => _bukaUlasan(ulasan)),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
+        OutlinedButton(
+          onPressed: () => Navigator.pushNamed(
+            context,
+            Rute.ulasanTopik,
+            arguments: ArgumenUlasanTopik(
+              analisis: widget.argumen.analisis,
+              topik: widget.argumen.topik,
+            ),
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Warna.utama,
+            minimumSize: const Size.fromHeight(52),
+            side: const BorderSide(color: Warna.utama, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: teks.labelMedium,
+          ),
+          child: const Text(
+            'Lihat semua ulasan topik ini',
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 20),
         // Pengelompokan topik oleh AI bisa keliru, jadi pengguna diajak
         // membaca contohnya sendiri (PRD 9).
         const CatatanAi(tambahan: 'Periksa contoh ulasan untuk memastikan.'),
       ],
     );
   }
+
+  /// Membuka Detail Ulasan untuk [ulasan].
+  void _bukaUlasan(Ulasan ulasan) => Navigator.pushNamed(
+    context,
+    Rute.detailUlasan,
+    arguments: ArgumenDetailUlasan(
+      ulasan: ulasan,
+      namaAplikasi: widget.argumen.analisis.namaAplikasi,
+      dataContoh: _presenter.dataContoh,
+    ),
+  );
 }

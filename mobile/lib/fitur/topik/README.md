@@ -6,7 +6,7 @@ Fitur ini menampilkan **topik keluhan**, yaitu kelompok ulasan negatif yang memb
 |---|---|
 | Tab Topik di Detail Analisis | Topik dari analisis yang sedang dibuka |
 | Menu Topik di menu bawah | Topik dari analisis selesai yang terbaru (PRD 6.1) |
-| Halaman Detail Topik | Kata kunci dan contoh ulasan satu topik |
+| Halaman Detail Topik | Kata kunci, contoh ulasan, dan tombol menuju semua ulasan topik itu |
 
 Tab Topik dan menu Topik memakai widget yang sama, `DaftarTopik`, sehingga tampilannya selalu sama.
 
@@ -16,6 +16,8 @@ Tab Topik dan menu Topik memakai widget yang sama, `DaftarTopik`, sehingga tampi
 - [`tampilan/`](tampilan/README.md) menggambar daftar topik, menu Topik, dan Detail Topik.
 
 Folder `model/` tidak ada. Data topik adalah bagian dari hasil analisis, jadi bentuk datanya dan cara mengambilnya ada di [model analisis](../analisis/model/README.md): `TopikKeluhan`, `DetailTopik`, `ambilRincian()`, dan `ambilDetailTopik()`.
+
+Daftar semua ulasan satu topik dibuat oleh [fitur ulasan](../ulasan/README.md), bukan di sini.
 
 ## Persentase dari ulasan negatif
 
@@ -43,4 +45,15 @@ Jika Gojek dihapus, menu Topik memuat ulang saat dibuka lagi dan berpindah ke an
 
 ## Detail Topik
 
-Detail Topik berisi nama topik, jumlah dan persentasenya, kata kunci, paling banyak lima contoh ulasan, dan catatan bahwa hasil AI dapat keliru. Daftar semua ulasan dalam satu topik dibuat bersama halaman Daftar Ulasan pada tahap berikutnya.
+Detail Topik berisi nama topik, jumlah dan persentasenya, kata kunci, paling banyak lima contoh ulasan, tombol **Lihat semua ulasan topik ini**, dan catatan bahwa hasil AI dapat keliru.
+
+Contoh ulasan diambil dari ulasan analisis yang sama, yaitu lima ulasan pertama topik itu menurut urutan daftar ulasan (tanggal terbaru dulu). Karena sumbernya sama, contoh di Detail Topik pasti juga muncul di daftar ulasan, di urutan teratas. Kartu contoh bisa ditekan untuk membuka Detail Ulasan.
+
+```text
+Detail Topik: Masalah Login
+├── kartu contoh ──────────────────> Detail Ulasan
+└── Lihat semua ulasan topik ini ──> Ulasan Topik (117 ulasan, dimuat bertahap)
+                                     └── kartu ulasan ──> Detail Ulasan
+```
+
+Ulasan Topik dibuat sebagai halaman sendiri, bukan dengan membuka tab Ulasan di Detail Analisis. Alasannya, Detail Topik juga bisa dibuka dari menu Topik, yang tidak punya tab Ulasan.

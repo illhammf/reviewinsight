@@ -7,6 +7,7 @@ import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/format.dart';
 import '../../../inti/kartu_putih.dart';
 import '../../../inti/pesan_keadaan.dart';
+import '../../analisis/model/analisis.dart';
 import '../../analisis/model/rincian_analisis.dart';
 import 'halaman_detail_topik.dart';
 
@@ -23,10 +24,10 @@ String alasanTopikTidakDibentuk(int jumlahNegatif) => jumlahNegatif == 0
 /// Persentase dihitung dari jumlah ulasan negatif, bukan dari semua ulasan.
 /// Karena itu kalimat "dari ulasan negatif" selalu ditulis.
 class DaftarTopik extends StatelessWidget {
-  /// Membuat daftar untuk [topik] milik analisis bernama [namaAnalisis].
+  /// Membuat daftar untuk [topik] milik [analisis].
   const DaftarTopik({
     required this.topik,
-    required this.namaAnalisis,
+    required this.analisis,
     this.judul,
     super.key,
   });
@@ -34,8 +35,8 @@ class DaftarTopik extends StatelessWidget {
   /// Topik keluhan dari presenter.
   final TopikKeluhan topik;
 
-  /// Nama analisis, ditampilkan lagi di Detail Topik.
-  final String namaAnalisis;
+  /// Analisis pemilik topik, diteruskan ke Detail Topik.
+  final Analisis analisis;
 
   /// Judul di atas kartu. Menu Topik tidak memakainya karena sudah berjudul.
   final String? judul;
@@ -88,7 +89,7 @@ class DaftarTopik extends StatelessWidget {
                 arguments: ArgumenDetailTopik(
                   topik: daftar[i],
                   persen: persen[i],
-                  namaAnalisis: namaAnalisis,
+                  analisis: analisis,
                 ),
               ),
             ),

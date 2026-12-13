@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/bilah_judul.dart';
 import '../../../inti/catatan_ai.dart';
-import '../../../inti/pesan_keadaan.dart';
 import '../../topik/tampilan/daftar_topik.dart';
+import '../../ulasan/tampilan/daftar_ulasan.dart';
 import '../model/analisis.dart';
 import '../model/layanan_analisis.dart';
 import '../model/rincian_analisis.dart';
@@ -35,7 +35,7 @@ class HalamanDetailAnalisis extends StatefulWidget {
   /// Jumlah setiap sentimen, diambil dari status Selesai.
   final HasilSentimen hasil;
 
-  /// Sumber topik dan tren.
+  /// Sumber topik, tren, dan ulasan.
   final LayananAnalisis layanan;
 
   /// Membuat penyimpan keadaan halaman.
@@ -135,12 +135,19 @@ class _HalamanDetailAnalisisState extends State<HalamanDetailAnalisis>
                 _tab('ringkasan', _isiRingkasan),
                 _tab('sentimen', _isiSentimen),
                 _tab('topik', _isiTopik),
-                _tab(
-                  'ulasan',
-                  () => const PesanKeadaan(
-                    ikon: Icons.construction_outlined,
-                    judul: 'Halaman ini belum dibuat',
-                    penjelasan: 'Daftar ulasan dibuat pada tahap berikutnya.',
+                // Tab Ulasan memuat datanya sendiri, terpisah dari ketiga
+                // tab lain, jadi tidak menunggu topik dan tren.
+                Builder(
+                  builder: (context) => DaftarUlasan(
+                    analisis: widget.analisis,
+                    layanan: widget.layanan,
+                    sliverAwal: [
+                      SliverOverlapInjector(
+                        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                          context,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -231,7 +238,7 @@ class _HalamanDetailAnalisisState extends State<HalamanDetailAnalisis>
       children: [
         DaftarTopik(
           topik: _topik,
-          namaAnalisis: widget.analisis.nama,
+          analisis: widget.analisis,
           judul: 'Daftar Topik',
         ),
         const SizedBox(height: 16),

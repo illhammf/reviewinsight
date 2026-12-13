@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reviewinsight/fitur/akun/model/layanan_akun_contoh.dart';
 import 'package:reviewinsight/fitur/analisis/model/analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/hasil_ulasan.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart';
 import 'package:reviewinsight/fitur/analisis/model/rincian_analisis.dart';
@@ -38,6 +39,10 @@ void main() {
     );
     await masuk('ilham@contoh.com');
   }
+
+  /// Analisis milik akun yang sedang masuk yang bernama [nama].
+  Future<Analisis> cari(String nama) async =>
+      (await layanan.ambilDaftar()).firstWhere((a) => a.nama == nama);
 
   test('akun demo punya analisis dengan semua status', () async {
     await masuk();
@@ -141,10 +146,6 @@ void main() {
   });
 
   group('rincian dan detail topik', () {
-    /// Analisis demo yang bernama [nama].
-    Future<Analisis> cari(String nama) async =>
-        (await layanan.ambilDaftar()).firstWhere((a) => a.nama == nama);
-
     test('rincian Gojek berisi topik dari ulasan negatif dan tren', () async {
       await masuk();
 
@@ -318,6 +319,454 @@ void main() {
       );
       await expectLater(
         layanan.ambilDetailTopik(1),
+        gagalKarena(JenisGagalAnalisis.belumMasuk),
+      );
+    });
+  });
+
+  group('daftar ulasan', () {
+    /// Mengambil semua halaman ulasan sampai habis, lalu menggabungkannya.
+    Future<List<Ulasan>> ambilSemua(
+      int idAnalisis, {
+      String kataKunci = '',
+      Sentimen? sentimen,
+      int? idTopik,
+    }) async {
+      final semua = <Ulasan>[];
+      for (var halaman = 1; ; halaman++) {
+        final hasil = await layanan.ambilUlasan(
+          idAnalisis,
+          kataKunci: kataKunci,
+          sentimen: sentimen,
+          idTopik: idTopik,
+          halaman: halaman,
+        );
+        semua.addAll(hasil.daftar);
+        expect(hasil.total, greaterThanOrEqualTo(semua.length));
+        if (!hasil.adaLagi) {
+          expect(semua, hasLength(hasil.total));
+          return semua;
+        }
+      }
+    }
+
+    /// Semua analisis selesai milik akun demo dan akun gagal@contoh.com,
+    /// beserta email pemilik, hasil sentimen, dan rinciannya.
+    Future<List<(String, Analisis, HasilSentimen, RincianAnalisis)>>
+    semuaSelesai() async {
+      final hasil = <(String, Analisis, HasilSentimen, RincianAnalisis)>[];
+      for (final email in ['demo@contoh.com', 'gagal@contoh.com']) {
+        await masuk(email);
+        // Akun gagal@contoh.com sengaja gagal pada pemuatan pertama.
+        await layanan.ambilDaftar().catchError((_) => <Analisis>[]);
+        for (final analisis in await layanan.ambilDaftar()) {
+          if (analisis.status case Selesai(hasil: final angka)) {
+            final rincian = await layanan.ambilRincian(analisis.id);
+            hasil.add((email, analisis, angka, rincian));
+          }
+        }
+        await akun.keluar();
+      }
+      return hasil;
+    }
+
+    /// Membandingkan dua ulasan sesuai urutan yang dijanjikan layanan:
+    /// tanggal terbaru dulu, yang tanpa tanggal di akhir, lalu nomor terkecil.
+    int bandingkan(Ulasan a, Ulasan b) {
+      final ta = a.tanggal;
+      final tb = b.tanggal;
+      if (ta != null && tb != null && ta != tb) return tb.compareTo(ta);
+      if (ta == null && tb != null) return 1;
+      if (ta != null && tb == null) return -1;
+      return a.id.compareTo(b.id);
+    }
+
+    /// Memeriksa bahwa [daftar] urut tanpa ada dua ulasan yang setara.
+    void periksaUrutan(List<Ulasan> daftar, String alasan) {
+      for (var i = 1; i < daftar.length; i++) {
+        expect(
+          bandingkan(daftar[i - 1], daftar[i]),
+          lessThan(0),
+          reason: '$alasan: ulasan ${daftar[i - 1].id} dan ${daftar[i].id}',
+        );
+      }
+    }
+
+    test('halaman pertama berisi 20 ulasan dan jumlah seluruhnya', () async {
+      await masuk();
+
+      final hasil = await layanan.ambilUlasan((await cari('Ulasan Gojek')).id);
+
+      expect(hasil.daftar, hasLength(20));
+      expect(hasil.total, 1250);
+      expect(hasil.adaLagi, isTrue);
+    });
+
+    test('halaman terakhir berisi sisanya dan menandai habis', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+
+      final terakhir = await layanan.ambilUlasan(gojek.id, halaman: 63);
+      final sesudahnya = await layanan.ambilUlasan(gojek.id, halaman: 64);
+
+      expect(terakhir.daftar, hasLength(10));
+      expect(terakhir.adaLagi, isFalse);
+      expect(sesudahnya.daftar, isEmpty);
+      expect(sesudahnya.total, 1250);
+      expect(sesudahnya.adaLagi, isFalse);
+    });
+
+    test('halaman terakhir yang penuh tetap menandai habis', () async {
+      await masuk();
+      final shopee = await cari('Ulasan Shopee');
+
+      // Shopee punya 600 ulasan negatif, tepat 30 halaman berisi 20.
+      final terakhir = await layanan.ambilUlasan(
+        shopee.id,
+        sentimen: Sentimen.negatif,
+        halaman: 30,
+      );
+
+      expect(terakhir.total, 600);
+      expect(terakhir.daftar, hasLength(20));
+      expect(terakhir.adaLagi, isFalse);
+    });
+
+    test('halaman kurang dari 1 ditolak', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+
+      // Diperiksa nama parameternya, karena kesalahan lain seperti RangeError
+      // dari skip() juga termasuk ArgumentError.
+      await expectLater(
+        layanan.ambilUlasan(gojek.id, halaman: 0),
+        throwsA(isA<ArgumentError>().having((e) => e.name, 'name', 'halaman')),
+      );
+    });
+
+    test('jumlah ulasan setiap sentimen sama dengan hasil analisis', () async {
+      for (final (email, analisis, hasil, _) in await semuaSelesai()) {
+        await masuk(email);
+        final semua = await ambilSemua(analisis.id);
+
+        int hitung(Sentimen s) => semua.where((u) => u.sentimen == s).length;
+        expect(
+          [
+            hitung(Sentimen.positif),
+            hitung(Sentimen.netral),
+            hitung(Sentimen.negatif),
+          ],
+          [hasil.positif, hasil.netral, hasil.negatif],
+          reason: analisis.nama,
+        );
+        // Tidak ada ulasan yang muncul dua kali di halaman berbeda.
+        expect({for (final u in semua) u.id}, hasLength(semua.length));
+        // PRD 7.2: ulasan kembar dilewati saat impor, jadi teksnya unik.
+        expect({for (final u in semua) u.teks}, hasLength(semua.length));
+        for (final u in semua) {
+          expect(u.rating ?? 1, inInclusiveRange(1, 5), reason: u.teks);
+          expect(u.skor, isNotNull, reason: u.teks);
+          expect(u.skor!, inExclusiveRange(0, 1.0001), reason: u.teks);
+        }
+      }
+    });
+
+    test('jumlah ulasan setiap topik sama dengan angka topiknya', () async {
+      for (final (email, analisis, _, rincian) in await semuaSelesai()) {
+        await masuk(email);
+        final semua = await ambilSemua(analisis.id);
+        final negatif = semua.where((u) => u.sentimen == Sentimen.negatif);
+
+        // Hanya ulasan negatif yang dikelompokkan menjadi topik (PRD 7.4).
+        for (final u in semua.where((u) => u.sentimen != Sentimen.negatif)) {
+          expect(u.idTopik, isNull, reason: u.teks);
+          expect(u.namaTopik, isNull, reason: u.teks);
+        }
+        switch (rincian.topik) {
+          case TopikTidakDibentuk():
+            expect(negatif.where((u) => u.idTopik != null), isEmpty);
+          case final TopikDibentuk topik:
+            for (final t in topik.daftar) {
+              final anggota = negatif.where((u) => u.idTopik == t.id);
+              expect(anggota, hasLength(t.jumlah), reason: t.nama);
+              expect({for (final u in anggota) u.namaTopik}, {t.nama});
+              expect(
+                await ambilSemua(analisis.id, idTopik: t.id),
+                hasLength(t.jumlah),
+                reason: t.nama,
+              );
+            }
+            expect(
+              negatif.where((u) => u.idTopik == null),
+              hasLength(topik.tanpaTopik),
+              reason: analisis.nama,
+            );
+        }
+      }
+    });
+
+    test('ulasan bertanggal sama dengan titik tren', () async {
+      for (final (email, analisis, _, rincian) in await semuaSelesai()) {
+        await masuk(email);
+        final semua = await ambilSemua(analisis.id);
+        final bertanggal = [
+          for (final u in semua)
+            if (u.tanggal case final tanggal?) (u, tanggal),
+        ];
+
+        final tren = rincian.tren;
+        if (tren == null) {
+          expect(bertanggal, isEmpty, reason: analisis.nama);
+          continue;
+        }
+        expect(bertanggal, hasLength(tren.jumlahBertanggal));
+        for (final (i, titik) in tren.titik.indexed) {
+          final akhir = i + 1 < tren.titik.length
+              ? tren.titik[i + 1].mulai
+              : analisis.dibuatPada.add(const Duration(days: 1));
+          final diPeriode = [
+            for (final (u, tanggal) in bertanggal)
+              if (!tanggal.isBefore(titik.mulai) && tanggal.isBefore(akhir)) u,
+          ];
+          int hitung(Sentimen s) =>
+              diPeriode.where((u) => u.sentimen == s).length;
+          expect(
+            [
+              hitung(Sentimen.positif),
+              hitung(Sentimen.netral),
+              hitung(Sentimen.negatif),
+            ],
+            [titik.positif, titik.netral, titik.negatif],
+            reason: '${analisis.nama} ${titik.mulai}',
+          );
+        }
+      }
+    });
+
+    test(
+      'Flip tidak punya tanggal dan rating, Shopee sebagian tanpa rating',
+      () async {
+        await masuk();
+
+        final flip = await ambilSemua((await cari('Ulasan Flip')).id);
+        expect(
+          flip.where((u) => u.tanggal != null || u.rating != null),
+          isEmpty,
+        );
+
+        final shopee = await ambilSemua((await cari('Ulasan Shopee')).id);
+        expect(shopee.where((u) => u.rating == null), isNotEmpty);
+        expect(shopee.where((u) => u.rating != null), isNotEmpty);
+      },
+    );
+
+    test('sebagian rating sengaja tidak sejalan dengan sentimennya', () async {
+      await masuk();
+
+      final gojek = await ambilSemua((await cari('Ulasan Gojek')).id);
+
+      final positif = gojek.where((u) => u.sentimen == Sentimen.positif);
+      // PRD 7.3: label ditentukan model dari teks, bukan dari rating.
+      expect(positif.where((u) => u.rating! <= 2), isNotEmpty);
+      expect(
+        positif.where((u) => u.rating! >= 4).length,
+        greaterThan(positif.length * 0.8),
+      );
+    });
+
+    test('urutan dari tanggal terbaru, lalu nomor terkecil', () async {
+      await masuk();
+
+      for (final nama in [
+        'Ulasan Gojek',
+        'Ulasan Traveloka',
+        'Ulasan Shopee',
+      ]) {
+        final analisis = await cari(nama);
+        final semua = await ambilSemua(analisis.id);
+        periksaUrutan(semua, nama);
+        // Ulasan tanpa tanggal tetap berurutan, yaitu menurut nomornya.
+        final tanpaTanggal = [
+          for (final u in semua)
+            if (u.tanggal == null) u.id,
+        ];
+        expect(tanpaTanggal, [...tanpaTanggal]..sort(), reason: nama);
+      }
+    });
+
+    test('ulasan bertanggal sama diurutkan menurut nomor', () async {
+      await masuk();
+      final gojek = await ambilSemua((await cari('Ulasan Gojek')).id);
+
+      final hariPertama = [
+        for (final u in gojek)
+          if (u.tanggal == gojek.first.tanggal) u.id,
+      ];
+
+      // Banyak ulasan berbagi tanggal, jadi nomorlah penentu urutannya.
+      expect(hariPertama.length, greaterThan(20));
+      expect(hariPertama, [...hariPertama]..sort());
+    });
+
+    test(
+      'saringan tidak mengubah urutan dan tidak melewatkan ulasan',
+      () async {
+        await masuk();
+        final traveloka = await cari('Ulasan Traveloka');
+        final semua = await ambilSemua(traveloka.id);
+
+        final negatif = await ambilSemua(
+          traveloka.id,
+          sentimen: Sentimen.negatif,
+        );
+
+        expect(
+          [for (final u in negatif) u.id],
+          [
+            for (final u in semua)
+              if (u.sentimen == Sentimen.negatif) u.id,
+          ],
+        );
+      },
+    );
+
+    test('ulasan yang sama didapat pada setiap permintaan', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+      final pertama = await layanan.ambilUlasan(gojek.id, halaman: 5);
+
+      final kedua = await layanan.ambilUlasan(gojek.id, halaman: 5);
+      final layananLain = LayananAnalisisContoh(
+        penggunaAktif: () => akun.penggunaAktif,
+        jeda: Duration.zero,
+      );
+      final ketiga = await layananLain.ambilUlasan(gojek.id, halaman: 5);
+
+      String ringkas(HasilUlasan hasil) =>
+          [for (final u in hasil.daftar) '${u.id} ${u.teks}'].join('\n');
+      expect(ringkas(kedua), ringkas(pertama));
+      expect(ringkas(ketiga), ringkas(pertama));
+    });
+
+    test(
+      'kata kunci tidak membedakan huruf besar dan spasi di ujung',
+      () async {
+        await masuk();
+        final gojek = await cari('Ulasan Gojek');
+        final semua = await ambilSemua(gojek.id);
+
+        final hasil = await ambilSemua(gojek.id, kataKunci: '  OTP ');
+
+        expect(
+          [for (final u in hasil) u.id],
+          [
+            for (final u in semua)
+              if (u.teks.toLowerCase().contains('otp')) u.id,
+          ],
+        );
+        expect(hasil, isNotEmpty);
+      },
+    );
+
+    test('sentimen, topik, dan kata kunci dapat digabung', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+      final semua = await ambilSemua(gojek.id);
+
+      final hasil = await ambilSemua(
+        gojek.id,
+        kataKunci: 'login',
+        sentimen: Sentimen.negatif,
+        idTopik: 41,
+      );
+
+      expect(
+        [for (final u in hasil) u.id],
+        [
+          for (final u in semua)
+            if (u.teks.toLowerCase().contains('login') &&
+                u.sentimen == Sentimen.negatif &&
+                u.idTopik == 41)
+              u.id,
+        ],
+      );
+      expect(hasil, isNotEmpty);
+    });
+
+    test('kata kunci yang tidak ada menghasilkan daftar kosong', () async {
+      await masuk();
+
+      final hasil = await layanan.ambilUlasan(
+        (await cari('Ulasan Gojek')).id,
+        kataKunci: 'zzqx',
+      );
+
+      expect(hasil.daftar, isEmpty);
+      expect(hasil.total, 0);
+      expect(hasil.adaLagi, isFalse);
+    });
+
+    test('contoh di Detail Topik adalah ulasan terbaru topik itu', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+
+      final detail = await layanan.ambilDetailTopik(41);
+      final ulasanTopik = await layanan.ambilUlasan(gojek.id, idTopik: 41);
+
+      expect(
+        [for (final u in detail.contohUlasan) u.id],
+        [for (final u in ulasanTopik.daftar.take(5)) u.id],
+      );
+      expect(
+        detail.contohUlasan.first.teks,
+        'Kode OTP sering tidak masuk, jadi tidak bisa login.',
+      );
+      expect(detail.kataKunci, ['login', 'otp', 'masuk', 'akun']);
+    });
+
+    test('topik dari analisis lain dijawab tidak ditemukan', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+
+      await expectLater(
+        layanan.ambilUlasan(gojek.id, idTopik: 31),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+      await expectLater(
+        layanan.ambilUlasan(gojek.id, idTopik: -1),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+    });
+
+    test('ulasan analisis yang tidak bisa dibuka ditolak', () async {
+      await masuk();
+      final gojek = await cari('Ulasan Gojek');
+      final dana = await cari('Ulasan DANA');
+
+      // Milik akun lain.
+      await expectLater(
+        layanan.ambilUlasan(7),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+      // Belum selesai, jadi belum punya ulasan berlabel.
+      await expectLater(
+        layanan.ambilUlasan(dana.id),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+      // Sudah dihapus.
+      await layanan.hapus(gojek.id);
+      await expectLater(
+        layanan.ambilUlasan(gojek.id),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+      await expectLater(
+        layanan.ambilDetailTopik(41),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+      // Sudah keluar.
+      await akun.keluar();
+      await expectLater(
+        layanan.ambilUlasan(1),
         gagalKarena(JenisGagalAnalisis.belumMasuk),
       );
     });

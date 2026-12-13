@@ -6,7 +6,7 @@ Halaman dan widget untuk topik keluhan.
 |---|---|---|
 | `daftar_topik.dart` | Kartu topik, keterangan persentase, dan sisa ulasan negatif. Dipakai tab Topik dan menu Topik | Isi kartu atau kalimatnya berubah |
 | `halaman_topik.dart` | Menu Topik di menu bawah | Susunan menu Topik berubah |
-| `halaman_detail_topik.dart` | Detail Topik, beserta `ArgumenDetailTopik` yang dikirim saat halaman dibuka | Isi Detail Topik berubah |
+| `halaman_detail_topik.dart` | Detail Topik, beserta `ArgumenDetailTopik` yang dikirim saat halaman dibuka. Kartu contohnya memakai `KartuUlasan` dari [tampilan ulasan](../../ulasan/tampilan/README.md) | Isi Detail Topik berubah |
 | `kontrak_topik.dart` | Perintah yang boleh diberikan kedua presenter topik | Presenter memerlukan perintah baru |
 
 ## Satu widget untuk dua tempat
@@ -15,10 +15,10 @@ Halaman dan widget untuk topik keluhan.
 
 ```dart
 // Di tab Topik, Detail Analisis
-DaftarTopik(topik: _topik, namaAnalisis: 'Ulasan Gojek', judul: 'Daftar Topik')
+DaftarTopik(topik: _topik, analisis: analisis, judul: 'Daftar Topik')
 
 // Di menu Topik. Judul tidak perlu, karena halamannya sudah berjudul.
-DaftarTopik(topik: topik, namaAnalisis: analisis.nama)
+DaftarTopik(topik: topik, analisis: analisis)
 ```
 
 Isinya dipilih dengan `switch` pada sealed class `TopikKeluhan`:
@@ -40,12 +40,14 @@ Navigator.pushNamed(
   arguments: ArgumenDetailTopik(
     topik: topik,
     persen: 36,
-    namaAnalisis: 'Ulasan Gojek',
+    analisis: analisis,
   ),
 );
 ```
 
 Nama, jumlah, dan persentase sudah diketahui dari daftar, jadi ikut dikirim. Detail Topik hanya meminta kata kunci dan contoh ulasan ke layanan. Rute ini didaftarkan di `lib/aplikasi/aplikasi.dart`.
+
+Yang dikirim adalah data `Analisis` utuh, bukan hanya namanya. Detail Topik membutuhkan tiga hal darinya: nama analisis untuk kepala halaman, nomornya untuk membuka Ulasan Topik, dan nama aplikasinya untuk baris Aplikasi di Detail Ulasan. Karena itu `DaftarTopik` juga menerima `analisis`, lalu meneruskannya.
 
 ## Nomor urut sebagai pengganti ikon
 

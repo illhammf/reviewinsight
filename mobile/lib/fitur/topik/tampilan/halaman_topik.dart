@@ -137,7 +137,7 @@ class _HalamanTopikState extends State<HalamanTopik>
           ],
         ),
         const SizedBox(height: 8),
-        DaftarTopik(topik: topik, namaAnalisis: analisis.nama),
+        DaftarTopik(topik: topik, analisis: analisis),
         const SizedBox(height: 16),
         const CatatanAi(),
       ],

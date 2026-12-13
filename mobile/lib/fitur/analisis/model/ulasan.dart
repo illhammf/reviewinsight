@@ -18,21 +18,27 @@ enum Sentimen {
   final String label;
 }
 
-/// Satu ulasan dari file yang diunggah.
+/// Satu ulasan dari file yang diunggah, beserta hasil analisisnya.
 ///
 /// Nama penulis tidak ada di sini karena tidak disimpan (PRD 10).
 class Ulasan {
-  /// Membuat data ulasan. [rating] dan [tanggal] boleh kosong karena
-  /// kolomnya tidak wajib di file CSV (PRD 7.2).
+  /// Membuat data ulasan.
+  ///
+  /// [rating] dan [tanggal] boleh kosong karena kolomnya tidak wajib di file
+  /// CSV (PRD 7.2). [idTopik] dan [namaTopik] kosong jika ulasan tidak masuk
+  /// topik mana pun, misalnya karena bukan ulasan negatif.
   const Ulasan({
     required this.id,
     required this.teks,
     required this.sentimen,
     this.rating,
     this.tanggal,
+    this.idTopik,
+    this.namaTopik,
+    this.skor,
   });
 
-  /// Nomor unik.
+  /// Nomor unik. Juga penentu urutan kedua jika tanggalnya sama.
   final int id;
 
   /// Isi ulasan apa adanya.
@@ -46,4 +52,17 @@ class Ulasan {
 
   /// Tanggal ulasan ditulis, jika ada di file.
   final DateTime? tanggal;
+
+  /// Nomor topik keluhan, jika ulasan ini masuk salah satu topik.
+  final int? idTopik;
+
+  /// Nama topik keluhan, dikirim bersama [idTopik] agar tidak perlu dicari.
+  final String? namaTopik;
+
+  /// Keyakinan model terhadap [sentimen], dari 0 sampai 1 (kolom `skor`).
+  ///
+  /// Nilai 0,92 berarti model memberi peluang 92% untuk label yang dipilihnya.
+  /// Ini bukan jaminan labelnya benar: model bisa sangat yakin dan tetap
+  /// keliru, misalnya pada ulasan bernada sindiran.
+  final double? skor;
 }
