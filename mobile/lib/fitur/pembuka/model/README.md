@@ -2,12 +2,12 @@
 
 Bagian ini menyediakan data. Tidak ada kode tampilan di sini.
 
-- `isi_onboarding.dart` berisi judul, keterangan, dan pilihan ilustrasi ketiga halaman. Ubah file ini jika kalimat onboarding berubah.
+- `isi_onboarding.dart` menentukan bentuk satu halaman onboarding: judul, keterangan, dan pilihan ilustrasi. Ubah jika halamannya memerlukan data baru, misalnya alamat gambar.
 - `penyimpanan_onboarding.dart` mencatat di HP bahwa onboarding sudah selesai. Ubah jika cara menyimpannya berubah.
 
 ## Mengubah isi onboarding
 
-Cukup ubah data di `daftarIsiOnboarding`:
+Teksnya ada di `KontenBawaan.onboarding`, dalam file `lib/aplikasi/konten_bawaan.dart`:
 
 ```dart
 IsiOnboarding(
@@ -18,6 +18,8 @@ IsiOnboarding(
 ```
 
 Jumlah titik indikator mengikuti banyaknya data, jadi tidak perlu diubah.
+
+Bentuk data dan isinya dipisah karena isinya nanti diambil dari server (PRD 7.7). Halaman onboarding tidak perlu tahu dari mana datanya berasal, asalkan bentuknya sama.
 
 ## Dua kelas penyimpanan
 

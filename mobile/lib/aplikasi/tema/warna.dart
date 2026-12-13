@@ -47,6 +47,21 @@ abstract final class Warna {
   /// Garis tepi kolom isian dan tombol putih.
   static const garisTepi = Color(0xFFE7E4F0);
 
+  /// Latar label status selesai.
+  static const latarSelesai = Color(0xFFEAF7ED);
+
+  /// Tulisan label status selesai.
+  static const teksSelesai = Color(0xFF13733B);
+
+  /// Latar label status diproses.
+  static const latarDiproses = Color(0xFFFEF3D5);
+
+  /// Tulisan label status diproses.
+  static const teksDiproses = Color(0xFF8C5910);
+
+  /// Latar label status gagal.
+  static const latarGagal = Color(0xFFFFF0F2);
+
   /// Bagian terisi pada bilah progres splash.
   static const progresSplash = Color(0xFFE0C5FF);
 

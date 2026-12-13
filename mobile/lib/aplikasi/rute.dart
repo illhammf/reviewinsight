@@ -23,6 +23,12 @@ abstract final class Rute {
   /// Pengisian kode dan kata sandi baru. Argumennya email (`String`).
   static const aturUlangSandi = '/atur-ulang-sandi';
 
-  /// Halaman setelah masuk. Argumennya data `Pengguna`.
+  /// Halaman utama dengan menu bawah. Argumennya data `Pengguna`.
   static const beranda = '/beranda';
+
+  /// Pengisian data analisis baru.
+  static const unggah = '/unggah';
+
+  /// Hasil atau status satu analisis. Argumennya data `Analisis`.
+  static const detailAnalisis = '/detail-analisis';
 }

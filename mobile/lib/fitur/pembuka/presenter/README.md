@@ -24,6 +24,7 @@ AplikasiReviewInsight(
   penyimpanan: penyimpanan,
   penyimpananEmail: penyimpananEmail,
   layananAkun: layananAkun,
+  layananAnalisis: layananAnalisis,
   durasiSplash: const Duration(milliseconds: 100),
 )
 ```

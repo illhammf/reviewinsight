@@ -10,11 +10,12 @@ Masuk ──> Beranda
 
 ## Akun untuk mencoba
 
-| Email | Kata sandi |
-|---|---|
-| `demo@contoh.com` | `demo12345` |
+| Email | Kata sandi | Kegunaan |
+|---|---|---|
+| `demo@contoh.com` | `demo12345` | Melihat analisis dengan semua status |
+| `gagal@contoh.com` | `demo12345` | Mencoba keadaan gagal memuat dan tombol Coba lagi |
 
-Akun ini hanya ada di layanan contoh, jadi bukan rahasia. Akun yang Anda daftarkan sendiri hilang ketika aplikasi ditutup.
+Kedua akun ini hanya ada di layanan contoh, jadi bukan rahasia. Akun yang Anda daftarkan sendiri belum punya analisis, dan hilang ketika aplikasi ditutup.
 
 ## Mencoba lupa kata sandi
 

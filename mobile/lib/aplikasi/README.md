@@ -6,29 +6,71 @@ Folder ini menyatukan bagian-bagian aplikasi. Perubahan di sini terasa di semua 
 |---|---|
 | `aplikasi.dart` | Widget paling luar. Memasang tema dan menghubungkan nama rute dengan halamannya |
 | `rute.dart` | Daftar nama rute, yaitu alamat setiap halaman |
+| `kerangka_utama.dart` | Halaman setelah masuk: menu bawah dan keempat tabnya |
+| `konten_bawaan.dart` | Nama aplikasi, tagline, dan isi onboarding |
 | `lisensi_font.dart` | Menyertakan lisensi font Inter di dalam aplikasi, karena diwajibkan oleh lisensinya |
 | [`tema/`](tema/README.md) | Warna, font, dan ukuran teks |
 
-## Menambah halaman baru
+## Mengganti nama, tagline, dan onboarding
 
-Tambahkan namanya di `rute.dart`:
+Teks tersebut hanya ditulis di `konten_bawaan.dart`. Halaman lain mengambilnya dari sana:
 
 ```dart
-/// Halaman membuat analisis.
-static const unggah = '/unggah';
+Text(KontenBawaan.nama)
+```
+
+Ubah satu baris di file itu, lalu splash, halaman akun, dan Beranda ikut berubah.
+
+Menurut PRD 7.7, admin nantinya mengubah konten ini lewat panel admin dan aplikasi mengambilnya dari server. Bagian itu belum dikerjakan. Saat waktunya tiba, `KontenBawaan` tetap dipakai sebagai cadangan jika server tidak dapat dihubungi dan belum ada salinan di HP.
+
+| Konten | Letaknya sekarang |
+|---|---|
+| Nama, tagline, dan onboarding | `konten_bawaan.dart` |
+| Logo | `lib/inti/logo_aplikasi.dart`, digambar dengan kode |
+| Isi halaman Tentang | Belum ada. Tambahkan ke `konten_bawaan.dart` saat halamannya dibuat |
+
+Nama di menu HP, ikon aplikasi, dan layar awal Android diatur di folder `android/`. Ketiganya ikut terpasang bersama APK, jadi tidak bisa diubah dari server.
+
+## Menu bawah
+
+`KerangkaUtama` menampung empat tab. Daftarnya ada di `enum _Tab`, lengkap dengan tulisan dan ikonnya. Urutannya di layar mengikuti urutan di enum itu.
+
+Untuk mengganti penanda Topik dengan halaman yang sebenarnya, ubah satu bagian di fungsi `_halaman()`:
+
+```dart
+_Tab.topik => HalamanTopik(layanan: widget.layananAnalisis),
+```
+
+Tiga hal yang perlu dipahami di file ini:
+
+- **`IndexedStack`** menumpuk semua tab dan hanya memperlihatkan satu. Tab lain tetap tersimpan, sehingga kata pencarian dan posisi gulir tidak hilang saat berpindah.
+- **`_pernahDibuka`** mencatat tab yang sudah pernah dibuka. Tab yang belum dibuka tidak dibuat dulu, agar aplikasi tidak mengambil data yang mungkin tidak dilihat.
+- **`PopScope`** mengatur tombol kembali di HP. Dari tab lain, tombol itu membuka Beranda. Dari Beranda, aplikasi ditutup.
+
+Setiap tab juga menerima `aktif`. Ketika nilainya berubah menjadi `true`, halaman memuat ulang datanya. Karena itu angka di Beranda langsung benar setelah sebuah analisis dihapus.
+
+## Menambah halaman baru
+
+Halaman yang bukan tab dibuka lewat rute. Tambahkan namanya di `rute.dart`:
+
+```dart
+/// Kebijakan privasi aplikasi.
+static const privasi = '/privasi';
 ```
 
 Hubungkan dengan halamannya di `aplikasi.dart`:
 
 ```dart
-Rute.unggah: (_) => const HalamanUnggah(),
+Rute.privasi: (_) => const HalamanPrivasi(),
 ```
 
 Setelah itu halaman dapat dibuka dari mana saja:
 
 ```dart
-Navigator.pushNamed(context, Rute.unggah);
+Navigator.pushNamed(context, Rute.privasi);
 ```
+
+Rute `unggah` dan `detailAnalisis` sudah ada, tetapi masih membuka `HalamanSementara`. Saat halamannya selesai, cukup ganti isinya di `aplikasi.dart`.
 
 ## Mengirim data ke halaman lain
 

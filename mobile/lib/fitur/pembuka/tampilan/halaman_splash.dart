@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../aplikasi/konten_bawaan.dart';
 import '../../../aplikasi/rute.dart';
 import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/logo_aplikasi.dart';
@@ -93,7 +94,7 @@ class _HalamanSplashState extends State<HalamanSplash>
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'ReviewInsight',
+                            KontenBawaan.nama,
                             style: teks.displaySmall?.copyWith(
                               color: Colors.white,
                             ),
@@ -102,7 +103,7 @@ class _HalamanSplashState extends State<HalamanSplash>
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        'Analisis Ulasan Aplikasi\nMobile Berbahasa Indonesia',
+                        KontenBawaan.tagline,
                         textAlign: TextAlign.center,
                         style: teks.bodyLarge?.copyWith(
                           color: Colors.white,

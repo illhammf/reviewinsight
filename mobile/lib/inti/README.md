@@ -1,12 +1,17 @@
-# Widget Bersama
+# Widget dan Fungsi Bersama
 
-Widget di folder ini dipakai atau akan dipakai oleh beberapa halaman. Dengan satu sumber, tampilan tombol di semua halaman tetap sama.
+Isi folder ini dipakai oleh beberapa halaman. Dengan satu sumber, tampilan tombol, kartu, dan tanggal di semua halaman tetap sama.
 
 | File | Penjelasan |
 |---|---|
 | `tombol_utama.dart` | Tombol ungu bergradasi untuk aksi utama, misalnya "Lanjut" dan "Masuk". Dapat menampilkan putaran saat menunggu |
 | `kolom_isian.dart` | Kolom isian putih dengan ikon, pesan kesalahan, dan tombol mata untuk kata sandi |
-| `kotak_keterangan.dart` | Kotak ungu pucat untuk keterangan penting |
+| `kotak_keterangan.dart` | Kotak ungu pucat untuk keterangan penting. Jika diberi `saatDitekan`, muncul panah dan kotaknya dapat ditekan |
+| `kartu_putih.dart` | Kartu putih bersudut bulat dengan bayangan tipis |
+| `label_kecil.dart` | Tulisan singkat berlatar warna, misalnya "Selesai" atau "Data contoh" |
+| `pesan_keadaan.dart` | Ikon, judul, penjelasan, dan tombol ketika tidak ada data yang bisa ditampilkan |
+| `halaman_sementara.dart` | Penanda untuk halaman yang belum dibuat |
+| `format.dart` | Menulis angka dan tanggal sesuai kebiasaan Indonesia |
 | `logo_aplikasi.dart` | Logo balon ulasan berisi grafik batang. Digambar dengan kode agar selalu tajam. `LogoBerkotak` adalah versi dengan alas ungu |
 
 Contoh memakai tombol:
@@ -31,6 +36,36 @@ KolomIsian(
 ```
 
 `petunjukIsiOtomatis` wajib diisi. Petunjuk ini memberi tahu pengelola kata sandi di HP jenis data yang diminta, sehingga isian dapat dibantu otomatis.
+
+Contoh memakai kartu. Tanpa `saatDitekan`, kartu hanya untuk dibaca:
+
+```dart
+KartuPutih(
+  saatDitekan: () => Navigator.pushNamed(context, Rute.unggah),
+  isi: const Text('Isi kartu'),
+)
+```
+
+Contoh memakai format. Nama bulan ditulis sendiri di `format.dart`, sehingga tidak perlu package tambahan:
+
+```dart
+formatAngka(1250);                   // '1.250'
+formatTanggal(DateTime(2025, 6, 20)); // '20 Jun 2025'
+```
+
+Contoh memakai pesan keadaan. `teksTombol` dan `saatDitekan` diisi bersama, atau keduanya tidak diisi:
+
+```dart
+PesanKeadaan(
+  ikon: Icons.cloud_off_outlined,
+  judul: 'Data tidak dapat dimuat',
+  penjelasan: 'Periksa internet Anda, lalu coba lagi.',
+  teksTombol: 'Coba lagi',
+  saatDitekan: presenter.muat,
+)
+```
+
+`HalamanSementara` dihapus pemakaiannya satu per satu setiap halaman yang sebenarnya selesai. Setelah tidak dipakai lagi, hapus filenya.
 
 Tambahkan widget ke sini hanya jika dipakai lebih dari satu fitur. Widget yang dipakai satu halaman saja lebih baik tetap berada di fiturnya.
 

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../aplikasi/konten_bawaan.dart';
 import '../../../inti/kolom_isian.dart';
 import '../../../inti/tombol_utama.dart';
 import '../model/layanan_akun.dart';
@@ -72,7 +73,7 @@ class _HalamanDaftarState extends State<HalamanDaftar>
       isi: [
         const KepalaAkun(
           judul: 'Buat Akun',
-          penjelasan: 'Daftar untuk mulai menggunakan ReviewInsight',
+          penjelasan: 'Daftar untuk mulai menggunakan ${KontenBawaan.nama}',
         ),
         KolomIsian(
           key: kunci(KolomAkun.nama),

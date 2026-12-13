@@ -1,34 +1,36 @@
-// Logika Beranda sementara: keluar dari akun.
+// Logika Beranda: memilih analisis yang ringkasannya ditampilkan.
 
-import 'dart:developer';
-
-import '../../akun/model/layanan_akun.dart';
+import '../../analisis/model/analisis.dart';
+import '../../analisis/model/layanan_analisis.dart';
+import '../../analisis/presenter/pemuat_analisis.dart';
 import '../tampilan/kontrak_beranda.dart';
 
-/// Mengatur tombol Keluar di Beranda.
-class PresenterBeranda {
+/// Mengatur isi Beranda.
+class PresenterBeranda extends PemuatAnalisis<TampilanBeranda> {
   /// Membuat presenter Beranda.
-  PresenterBeranda({required this._tampilan, required this._layanan});
+  PresenterBeranda({required super.tampilan, required super.layanan});
 
-  final TampilanBeranda _tampilan;
-  final LayananAkun _layanan;
+  /// Menampilkan analisis selesai yang terbaru.
+  ///
+  /// Analisis yang masih diproses belum punya angka, jadi hanya dihitung.
+  @override
+  void susun() {
+    if (data.isEmpty) return tampilan.tampilkanKosong();
 
-  bool _sedangKeluar = false;
-  bool _ditutup = false;
-
-  /// Menandai halaman sudah ditutup agar tidak diperintah lagi.
-  void tutup() => _ditutup = true;
-
-  /// Mengakhiri sesi, lalu kembali ke halaman Masuk.
-  Future<void> keluar() async {
-    if (_sedangKeluar) return;
-    _sedangKeluar = true;
-    try {
-      await _layanan.keluar();
-    } on Exception catch (gangguan) {
-      // Pengguna yang ingin keluar tidak boleh tertahan karena gangguan.
-      log('Gagal mengakhiri sesi: ${gangguan.runtimeType}');
+    final belumSelesai = data
+        .where((a) => a.status is Menunggu || a.status is Diproses)
+        .length;
+    // Layanan menjamin urutannya dari yang terbaru.
+    for (final analisis in data) {
+      if (analisis.status case Selesai(:final hasil)) {
+        return tampilan.tampilkanRingkasan(
+          analisis,
+          hasil,
+          belumSelesai: belumSelesai,
+          dataContoh: layanan is PunyaDataContoh,
+        );
+      }
     }
-    if (!_ditutup) _tampilan.bukaMasuk();
+    tampilan.tampilkanBelumAdaHasil(belumSelesai: belumSelesai);
   }
 }

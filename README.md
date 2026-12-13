@@ -39,7 +39,7 @@ Hasilnya dilihat melalui aplikasi Android. Web dipakai sebagai halaman perkenala
 
 Project ini dikembangkan sebagai **tugas akhir mata kuliah Pemrograman Mobile (CIE 511)** pada Program Studi Teknik Informatika, Fakultas Ilmu Komputer, Universitas Esa Unggul.
 
-> **Status:** masih dalam pengembangan. Saat ini yang sudah dapat dijalankan adalah splash dan onboarding pada aplikasi mobile.
+> **Status:** masih dalam pengembangan. Saat ini yang sudah dapat dijalankan adalah aplikasi mobile sampai Beranda dan Daftar Analisis, dengan data contoh.
 
 ---
 
@@ -188,7 +188,10 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | Mobile: tema, splash, dan onboarding | Selesai |
 | Mobile: masuk, daftar, dan lupa kata sandi | Halaman selesai, masih memakai data contoh |
 | Mobile: masuk dengan Google | Tombol sudah ada, fungsinya belum |
-| Mobile: Beranda, unggah, dan hasil analisis | Belum dikerjakan |
+| Mobile: Beranda dan Daftar Analisis | Halaman selesai, masih memakai data contoh |
+| Mobile: Profil | Baru nama, email, dan tombol Keluar |
+| Mobile: unggah, detail analisis, topik, dan ulasan | Belum dikerjakan |
+| Nama, logo, onboarding, dan Tentang dari server | Belum dikerjakan. Teksnya sudah dikumpulkan di satu file |
 | Backend, API, dan AI | Belum dikerjakan |
 | Web perkenalan dan panel admin | Ditunda |
 | Docker Compose dan deployment | Belum dikerjakan |

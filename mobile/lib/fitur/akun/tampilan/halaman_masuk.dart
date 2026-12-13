@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../aplikasi/konten_bawaan.dart';
 import '../../../aplikasi/rute.dart';
 import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/kolom_isian.dart';
@@ -121,7 +122,7 @@ class _HalamanMasukState extends State<HalamanMasuk>
         const Center(child: LogoBerkotak()),
         const SizedBox(height: 15),
         Text(
-          'ReviewInsight',
+          KontenBawaan.nama,
           textAlign: TextAlign.center,
           style: teks.headlineLarge,
         ),

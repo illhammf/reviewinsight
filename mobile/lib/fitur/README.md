@@ -6,7 +6,9 @@ Setiap fitur punya folder sendiri, sehingga kode yang saling berkaitan mudah dit
 |---|---|
 | [`pembuka/`](pembuka/README.md) | Splash dan onboarding |
 | [`akun/`](akun/README.md) | Masuk, daftar, dan lupa kata sandi |
-| [`beranda/`](beranda/README.md) | Beranda sementara dengan tombol Keluar |
+| [`beranda/`](beranda/README.md) | Ringkasan analisis selesai yang terbaru |
+| [`analisis/`](analisis/README.md) | Daftar analisis, pencarian, dan hapus |
+| [`profil/`](profil/README.md) | Data akun dan tombol Keluar (sementara) |
 
 ## Pola Model-View-Presenter
 
@@ -27,15 +29,31 @@ Pengguna menekan tombol
 
 Presenter tidak mengenal layar secara langsung. Ia hanya mengenal **kontrak**, yaitu daftar perintah yang bisa dijalankan tampilan. Karena itu, logikanya dapat diuji tanpa membuka aplikasi.
 
+## Urutan membaca kode
+
+Cara termudah memahami sebuah fitur adalah mengikuti satu perjalanan data. Contohnya Daftar Analisis:
+
+1. `analisis/model/analisis.dart` memperlihatkan bentuk datanya.
+2. `analisis/model/layanan_analisis.dart` menyebutkan apa saja yang bisa diminta.
+3. `analisis/tampilan/kontrak_analisis.dart` menyebutkan apa saja yang bisa ditampilkan.
+4. `analisis/presenter/presenter_daftar_analisis.dart` menghubungkan keduanya.
+5. `analisis/tampilan/halaman_daftar_analisis.dart` menggambar hasilnya.
+
+Setelah itu buka `test/presenter_analisis_test.dart`. Setiap pengujian di sana adalah contoh singkat cara presenter bekerja.
+
+## Memakai kode dari fitur lain
+
+Beranda meringkas data analisis, jadi ia mengambil model dari folder `analisis/`. Fitur yang membutuhkan data lain boleh mengambil `model/` milik fitur tersebut. Widget yang dipakai beberapa fitur sebaiknya dipindahkan ke `inti/`, kecuali jika widget itu memang khusus untuk analisis.
+
 ## Membuat fitur baru
 
 Buat folder dengan susunan berikut, lalu tambahkan README di setiap foldernya:
 
 ```text
-fitur/analisis/
+fitur/topik/
   model/
   tampilan/
   presenter/
 ```
 
-Contoh nyata yang bisa ditiru ada di [`pembuka/`](pembuka/README.md).
+Contoh paling sederhana ada di [`pembuka/`](pembuka/README.md). Contoh yang memuat data ada di [`analisis/`](analisis/README.md).

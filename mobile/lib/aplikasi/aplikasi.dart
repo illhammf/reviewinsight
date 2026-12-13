@@ -9,11 +9,15 @@ import '../fitur/akun/tampilan/halaman_atur_ulang_sandi.dart';
 import '../fitur/akun/tampilan/halaman_daftar.dart';
 import '../fitur/akun/tampilan/halaman_lupa_sandi.dart';
 import '../fitur/akun/tampilan/halaman_masuk.dart';
-import '../fitur/beranda/tampilan/halaman_beranda.dart';
+import '../fitur/analisis/model/analisis.dart';
+import '../fitur/analisis/model/layanan_analisis.dart';
 import '../fitur/pembuka/model/penyimpanan_onboarding.dart';
 import '../fitur/pembuka/presenter/presenter_splash.dart';
 import '../fitur/pembuka/tampilan/halaman_onboarding.dart';
 import '../fitur/pembuka/tampilan/halaman_splash.dart';
+import '../inti/halaman_sementara.dart';
+import 'kerangka_utama.dart';
+import 'konten_bawaan.dart';
 import 'rute.dart';
 import 'tema/tema.dart';
 
@@ -24,6 +28,7 @@ class AplikasiReviewInsight extends StatelessWidget {
     required this.penyimpanan,
     required this.penyimpananEmail,
     required this.layananAkun,
+    required this.layananAnalisis,
     this.durasiSplash = durasiSplashBawaan,
     super.key,
   });
@@ -37,6 +42,9 @@ class AplikasiReviewInsight extends StatelessWidget {
   /// Layanan yang menangani masuk, daftar, dan lupa kata sandi.
   final LayananAkun layananAkun;
 
+  /// Layanan yang menyediakan dan menghapus analisis.
+  final LayananAnalisis layananAnalisis;
+
   /// Lama splash tampil sebelum pindah halaman.
   final Duration durasiSplash;
 
@@ -44,7 +52,7 @@ class AplikasiReviewInsight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ReviewInsight',
+      title: KontenBawaan.nama,
       debugShowCheckedModeBanner: false,
       theme: buatTema(),
       initialRoute: Rute.splash,
@@ -62,10 +70,24 @@ class AplikasiReviewInsight extends StatelessWidget {
           layanan: layananAkun,
           email: _argumen<String>(context),
         ),
-        Rute.beranda: (context) => HalamanBeranda(
-          layanan: layananAkun,
+        Rute.beranda: (context) => KerangkaUtama(
           pengguna: _argumen<Pengguna>(context),
+          layananAkun: layananAkun,
+          layananAnalisis: layananAnalisis,
         ),
+        Rute.unggah: (_) => const HalamanSementara(
+          judul: 'Analisis Baru',
+          keterangan: 'Unggah file ulasan dibuat pada tahap berikutnya.',
+        ),
+        Rute.detailAnalisis: (context) {
+          final analisis = _argumen<Analisis>(context);
+          return HalamanSementara(
+            judul: analisis.status is Selesai
+                ? 'Detail Analisis'
+                : 'Status Proses',
+            keterangan: '${analisis.nama} dibuka pada tahap berikutnya.',
+          );
+        },
       },
     );
   }

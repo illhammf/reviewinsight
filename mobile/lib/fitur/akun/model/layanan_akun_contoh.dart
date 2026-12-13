@@ -24,7 +24,7 @@ typedef _Kode = ({String isi, DateTime kedaluwarsa});
 ///
 /// Akun baru hilang ketika aplikasi ditutup. Jangan dipakai untuk rilis.
 class LayananAkunContoh implements LayananAkun, PunyaModeContoh {
-  /// Membuat layanan dengan satu akun contoh.
+  /// Membuat layanan dengan akun contoh.
   ///
   /// [jeda] meniru waktu tunggu internet. [sekarang] dapat diganti saat
   /// pengujian untuk memeriksa kode kedaluwarsa tanpa menunggu 15 menit.
@@ -48,7 +48,20 @@ class LayananAkunContoh implements LayananAkun, PunyaModeContoh {
       pengguna: const Pengguna(nama: 'Pengguna Demo', email: 'demo@contoh.com'),
       sandi: 'demo12345',
     ),
+    // Pemuatan analisis pertamanya gagal, untuk mencoba tombol "Coba lagi".
+    'gagal@contoh.com': _Akun(
+      pengguna: const Pengguna(nama: 'Pengguna Uji', email: 'gagal@contoh.com'),
+      sandi: 'demo12345',
+    ),
   };
+
+  Pengguna? _penggunaAktif;
+
+  /// Pengguna yang sedang masuk, atau `null`.
+  ///
+  /// Dipakai layanan analisis contoh untuk memilih data miliknya, seperti token
+  /// pada backend sungguhan.
+  Pengguna? get penggunaAktif => _penggunaAktif;
 
   /// Mencocokkan email dan kata sandi dengan akun di memori.
   @override
@@ -58,7 +71,7 @@ class LayananAkunContoh implements LayananAkun, PunyaModeContoh {
     if (akun == null || akun.sandi != sandi) {
       throw const GagalAkun(JenisGagalAkun.kredensialSalah);
     }
-    return akun.pengguna;
+    return _penggunaAktif = akun.pengguna;
   }
 
   /// Menambah akun ke memori jika emailnya belum dipakai.
@@ -114,9 +127,9 @@ class LayananAkunContoh implements LayananAkun, PunyaModeContoh {
     _kode.remove(kunci);
   }
 
-  /// Tidak melakukan apa-apa, karena layanan contoh tidak membuat sesi.
+  /// Melupakan pengguna aktif, sehingga datanya tidak bisa diambil lagi.
   @override
-  Future<void> keluar() async {}
+  Future<void> keluar() async => _penggunaAktif = null;
 
   /// Memperlihatkan kode karena tidak ada email yang benar-benar dikirim.
   @override

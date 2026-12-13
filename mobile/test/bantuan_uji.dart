@@ -10,6 +10,9 @@ import 'package:reviewinsight/fitur/akun/model/layanan_akun.dart';
 import 'package:reviewinsight/fitur/akun/model/layanan_akun_contoh.dart';
 import 'package:reviewinsight/fitur/akun/model/pengguna.dart';
 import 'package:reviewinsight/fitur/akun/model/penyimpanan_email.dart';
+import 'package:reviewinsight/fitur/analisis/model/analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/layanan_analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart';
 import 'package:reviewinsight/fitur/pembuka/model/penyimpanan_onboarding.dart';
 
 /// Pengganti penyimpanan HP yang hanya mencatat di memori.
@@ -149,19 +152,90 @@ class LayananAkunPalsu implements LayananAkun {
   Future<void> keluar() => _catat('keluar');
 }
 
+/// Pengguna yang sama dengan akun demo di layanan contoh.
+const penggunaDemo = Pengguna(nama: 'Pengguna Demo', email: 'demo@contoh.com');
+
+/// Membuat analisis singkat. Nomor yang lebih besar berarti lebih baru.
+Analisis buatAnalisis(
+  int id,
+  String nama,
+  StatusAnalisis status, {
+  String aplikasi = 'Aplikasi',
+}) => Analisis(
+  id: id,
+  nama: nama,
+  namaAplikasi: aplikasi,
+  dibuatPada: DateTime(2025, 6, id),
+  status: status,
+);
+
+/// Layanan analisis tiruan yang berperan seperti API sungguhan.
+///
+/// Sengaja tidak menandai dirinya sebagai data contoh. Jawabannya dapat ditahan
+/// atau digagalkan.
+class LayananAnalisisPalsu implements LayananAnalisis {
+  /// Membuat layanan yang berisi [data].
+  LayananAnalisisPalsu([List<Analisis>? data]) : data = data ?? [];
+
+  /// Analisis yang sedang tersimpan.
+  final List<Analisis> data;
+
+  /// Nomor analisis yang diminta dihapus, sesuai urutan.
+  final dihapus = <int>[];
+
+  /// Kesalahan yang dilempar oleh setiap panggilan, jika diisi.
+  Object? kesalahan;
+
+  /// Jika diisi, pemuatan menunggu sampai penahan ini dilepas.
+  Completer<void>? penahan;
+
+  /// Mengembalikan isi pada saat dipanggil, walaupun jawabannya ditahan.
+  @override
+  Future<List<Analisis>> ambilDaftar() async {
+    final jawaban = [...data];
+    await penahan?.future;
+    final kesalahan = this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+    return jawaban;
+  }
+
+  /// Mencatat permintaan, lalu menghapus data atau gagal.
+  @override
+  Future<void> hapus(int id) async {
+    dihapus.add(id);
+    await Future<void>.value();
+    final kesalahan = this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+    data.removeWhere((analisis) => analisis.id == id);
+  }
+}
+
 /// Menjalankan aplikasi dengan splash singkat sampai halaman pertama tampil.
 ///
 /// Secara bawaan onboarding dianggap selesai, sehingga langsung ke Masuk.
+/// Analisis memakai data contoh jika akunnya juga contoh.
 Future<void> bukaAplikasi(
   WidgetTester tester, {
   PenyimpananOnboarding? onboarding,
   PenyimpananEmail? email,
   LayananAkun? layanan,
-}) => tester.pumpWidget(
-  AplikasiReviewInsight(
-    penyimpanan: onboarding ?? PenyimpananPalsu(selesai: true),
-    penyimpananEmail: email ?? PenyimpananEmailPalsu(),
-    layananAkun: layanan ?? LayananAkunContoh(jeda: Duration.zero),
-    durasiSplash: const Duration(milliseconds: 100),
-  ),
-);
+  LayananAnalisis? analisis,
+}) {
+  final akun = layanan ?? LayananAkunContoh(jeda: Duration.zero);
+  return tester.pumpWidget(
+    AplikasiReviewInsight(
+      penyimpanan: onboarding ?? PenyimpananPalsu(selesai: true),
+      penyimpananEmail: email ?? PenyimpananEmailPalsu(),
+      layananAkun: akun,
+      layananAnalisis:
+          analisis ??
+          (akun is LayananAkunContoh
+              ? LayananAnalisisContoh(
+                  penggunaAktif: () => akun.penggunaAktif,
+                  jeda: Duration.zero,
+                )
+              : LayananAnalisisPalsu()),
+      durasiSplash: const Duration(milliseconds: 100),
+    ),
+  );
+}

@@ -1,4 +1,6 @@
-// Isi ketiga halaman onboarding. Teksnya sama dengan docs/design/02 sampai 04.
+// Bentuk data satu halaman onboarding.
+//
+// Teksnya ada di lib/aplikasi/konten_bawaan.dart.
 
 /// Pilihan ilustrasi onboarding.
 ///
@@ -32,28 +34,3 @@ class IsiOnboarding {
   /// Gambar yang tampil di atas judul.
   final JenisIlustrasi ilustrasi;
 }
-
-/// Halaman onboarding sesuai urutan tampil.
-const daftarIsiOnboarding = [
-  IsiOnboarding(
-    judul: 'Analisis Ulasan\ndengan AI',
-    keterangan:
-        'Ubah ribuan ulasan menjadi ringkasan sentimen dan topik yang mudah '
-        'dipahami.',
-    ilustrasi: JenisIlustrasi.daftarUlasan,
-  ),
-  IsiOnboarding(
-    judul: 'Temukan\nTopik Keluhan',
-    keterangan:
-        'Ketahui tema yang sering muncul dari ulasan pengguna, seperti '
-        'masalah login, performa, dan lainnya.',
-    ilustrasi: JenisIlustrasi.grafikTopik,
-  ),
-  IsiOnboarding(
-    judul: 'Akses di Mana Saja',
-    keterangan:
-        'Lihat hasil analisis, daftar ulasan, dan riwayat analisis kapan pun '
-        'melalui aplikasi mobile.',
-    ilustrasi: JenisIlustrasi.aksesPonsel,
-  ),
-];

@@ -28,8 +28,27 @@ ThemeData buatTema() {
       letterSpacing: 0,
       fontWeight: FontWeight.w700,
     ),
+    headlineSmall: TextStyle(
+      fontSize: 23,
+      height: 30 / 23,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+    ),
+    titleLarge: TextStyle(
+      fontSize: 22,
+      height: 28 / 22,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+    ),
+    titleMedium: TextStyle(
+      fontSize: 18,
+      height: 24 / 18,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+    ),
     bodyLarge: TextStyle(fontSize: 17, height: 26 / 17, letterSpacing: 0),
     bodyMedium: TextStyle(fontSize: 15, height: 22 / 15, letterSpacing: 0),
+    bodySmall: TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: 0),
     labelLarge: TextStyle(
       fontSize: 17,
       letterSpacing: 0,
@@ -40,6 +59,7 @@ ThemeData buatTema() {
       letterSpacing: 0,
       fontWeight: FontWeight.w600,
     ),
+    labelSmall: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0),
   );
 
   return ThemeData(
@@ -53,9 +73,35 @@ ThemeData buatTema() {
       error: Warna.kesalahan,
     ),
     scaffoldBackgroundColor: Warna.latar,
+    // Tanpa ini Material memberi dialog warna abu-abu keunguan buatannya.
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 64,
+      backgroundColor: Colors.white,
+      // Desain hanya membedakan menu aktif dengan warna, tanpa alas.
+      indicatorColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (keadaan) => IconThemeData(size: 26, color: _warnaMenu(keadaan)),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (keadaan) => TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 12,
+          letterSpacing: 0,
+          color: _warnaMenu(keadaan),
+          fontWeight: keadaan.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w400,
+        ),
+      ),
+    ),
     textTheme: teks.apply(
       bodyColor: Warna.teksJudul,
       displayColor: Warna.teksJudul,
     ),
   );
 }
+
+/// Warna ikon dan tulisan menu bawah: ungu jika aktif, abu-abu jika tidak.
+Color _warnaMenu(Set<WidgetState> keadaan) =>
+    keadaan.contains(WidgetState.selected) ? Warna.utama : Warna.teksIsi;

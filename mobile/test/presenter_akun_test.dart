@@ -1,4 +1,4 @@
-// Menguji logika keempat halaman akun dan tombol Keluar.
+// Menguji logika keempat halaman akun.
 
 import 'dart:async';
 
@@ -12,8 +12,6 @@ import 'package:reviewinsight/fitur/akun/presenter/presenter_daftar.dart';
 import 'package:reviewinsight/fitur/akun/presenter/presenter_lupa_sandi.dart';
 import 'package:reviewinsight/fitur/akun/presenter/presenter_masuk.dart';
 import 'package:reviewinsight/fitur/akun/tampilan/kontrak_akun.dart';
-import 'package:reviewinsight/fitur/beranda/presenter/presenter_beranda.dart';
-import 'package:reviewinsight/fitur/beranda/tampilan/kontrak_beranda.dart';
 
 import 'bantuan_uji.dart';
 
@@ -23,8 +21,7 @@ class _TampilanPencatat
         TampilanMasuk,
         TampilanDaftar,
         TampilanLupaSandi,
-        TampilanAturUlangSandi,
-        TampilanBeranda {
+        TampilanAturUlangSandi {
   /// Urutan perintah selain kesalahan isian dan keadaan memproses.
   final perintah = <String>[];
 
@@ -68,10 +65,6 @@ class _TampilanPencatat
   /// Mencatat formulir yang selesai.
   @override
   void selesai(String email) => perintah.add('selesai $email');
-
-  /// Mencatat kembalinya ke halaman masuk.
-  @override
-  void bukaMasuk() => perintah.add('masuk');
 }
 
 /// Mendaftarkan semua pengujian di file ini.
@@ -345,23 +338,6 @@ void main() {
 
       expect(tampilan.perintah.first, 'mode contoh tanpa kode');
       expect(tampilan.perintah, contains('mode contoh dengan kode'));
-    });
-  });
-
-  group('beranda', () {
-    test('keluar kembali ke halaman masuk', () async {
-      await PresenterBeranda(tampilan: tampilan, layanan: layanan).keluar();
-
-      expect(layanan.panggilan, ['keluar']);
-      expect(tampilan.perintah, ['masuk']);
-    });
-
-    test('tetap keluar walaupun layanan sedang gangguan', () async {
-      layanan.kesalahan = TimeoutException('server lambat');
-
-      await PresenterBeranda(tampilan: tampilan, layanan: layanan).keluar();
-
-      expect(tampilan.perintah, ['masuk']);
     });
   });
 }

@@ -13,7 +13,7 @@ Aplikasi mencatat di HP jika onboarding sudah selesai atau dilewati, sehingga ti
 
 ## Pembagian kode
 
-- [`model/`](model/README.md) menyimpan teks onboarding dan status selesai.
+- [`model/`](model/README.md) berisi bentuk data onboarding dan status selesai. Teksnya ada di [`konten_bawaan.dart`](../../aplikasi/README.md).
 - [`presenter/`](presenter/README.md) menentukan kapan dan ke mana halaman berpindah.
 - [`tampilan/`](tampilan/README.md) menggambar halaman.
 

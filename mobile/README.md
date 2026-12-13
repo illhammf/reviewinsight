@@ -2,9 +2,16 @@
 
 Aplikasi Android ini dibuat dengan Flutter dan bahasa Dart. Di sinilah pengguna nantinya mengunggah ulasan, lalu melihat sentimen dan topik keluhannya.
 
-Yang sudah jadi adalah splash, onboarding, dan halaman akun: masuk, daftar, serta lupa kata sandi. Halaman akun masih memakai data contoh karena backend belum dibuat. Beranda masih berupa penanda tempat.
+Yang sudah jadi adalah splash, onboarding, halaman akun, Beranda, dan Daftar Analisis. Akun dan analisis masih memakai data contoh karena backend belum dibuat. Profil baru berisi nama, email, dan tombol Keluar. Halaman unggah, detail analisis, dan topik masih berupa penanda.
 
-Untuk mencoba masuk, pakai email `demo@contoh.com` dan kata sandi `demo12345`.
+Untuk mencoba masuk, pakai salah satu akun berikut. Kata sandinya `demo12345`.
+
+| Email | Yang terlihat |
+|---|---|
+| `demo@contoh.com` | Enam analisis dengan semua status |
+| `gagal@contoh.com` | Pemuatan pertama gagal, untuk mencoba tombol Coba lagi |
+
+Akun yang Anda daftarkan sendiri memperlihatkan keadaan kosong.
 
 ## Menjalankan aplikasi
 

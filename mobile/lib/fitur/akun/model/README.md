@@ -19,6 +19,17 @@ periksaSandiBaru('1234567');  // 'Kata sandi minimal 8 karakter.'
 periksaSandiBaru('12345678'); // null
 ```
 
+## Pengguna yang sedang masuk
+
+`LayananAkunContoh` mencatat siapa yang sedang masuk di `penggunaAktif`. Isinya berubah pada dua saat:
+
+```dart
+await layanan.masuk(email: email, sandi: sandi); // penggunaAktif terisi
+await layanan.keluar();                          // penggunaAktif menjadi null
+```
+
+Layanan analisis contoh membaca catatan ini untuk memilih data milik pengguna tersebut. Setelah Keluar, isinya `null`, sehingga permintaan data ditolak. Pada backend sungguhan, peran ini digantikan oleh token.
+
 ## Mengganti data contoh dengan API
 
 1. Buat kelas baru, misalnya `LayananAkunApi`, yang memakai `implements LayananAkun`.

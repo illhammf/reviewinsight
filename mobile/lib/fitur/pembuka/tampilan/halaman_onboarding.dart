@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../aplikasi/konten_bawaan.dart';
 import '../../../aplikasi/rute.dart';
 import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/tombol_utama.dart';
@@ -40,7 +41,7 @@ class _HalamanOnboardingState extends State<HalamanOnboarding>
     _presenter = PresenterOnboarding(
       tampilan: this,
       penyimpanan: widget.penyimpanan,
-      jumlahHalaman: daftarIsiOnboarding.length,
+      jumlahHalaman: KontenBawaan.onboarding.length,
     );
   }
 
@@ -104,12 +105,15 @@ class _HalamanOnboardingState extends State<HalamanOnboarding>
                   controller: _pengendali,
                   onPageChanged: _presenter.halamanBerubah,
                   children: [
-                    for (final isi in daftarIsiOnboarding) _IsiHalaman(isi),
+                    for (final isi in KontenBawaan.onboarding) _IsiHalaman(isi),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              _Indikator(indeks: _indeks, jumlah: daftarIsiOnboarding.length),
+              _Indikator(
+                indeks: _indeks,
+                jumlah: KontenBawaan.onboarding.length,
+              ),
               Padding(
                 padding: EdgeInsets.fromLTRB(25, jarakBawah, 25, 0),
                 child: TombolUtama(
