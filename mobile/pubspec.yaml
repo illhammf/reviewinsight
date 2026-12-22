@@ -12,6 +12,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Membuka pemilih file bawaan Android untuk memilih CSV. Dibuat tim
+  # Flutter dan tidak memerlukan izin penyimpanan.
+  file_selector: ^1.1.0
   # Mengingat bahwa onboarding sudah dilihat.
   shared_preferences: ^2.5.6
 

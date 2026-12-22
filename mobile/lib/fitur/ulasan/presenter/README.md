@@ -17,7 +17,7 @@ Detail Ulasan tidak punya presenter. Halaman itu hanya menampilkan ulasan yang s
 | `_adaLagi` | Jawaban `adaLagi` dari halaman terakhir |
 | `_memuatBerikutnya` | Halaman berikutnya sedang diminta |
 | `_gagalBerikutnya` | Halaman berikutnya gagal dan menunggu tombol Coba lagi |
-| `_kataKunci`, `_sentimen` | Saringan yang sedang dipakai |
+| `_kataKunci`, `_sentimen`, `_topikPilihan` | Saringan yang sedang dipakai |
 | `_putaran` | Nomor untuk mengenali jawaban lama, dijelaskan di bawah |
 
 ## Halaman pertama dan halaman berikutnya
@@ -85,6 +85,29 @@ Bayangkan pengguna mengetik "otp", lalu cepat-cepat menggantinya menjadi "lambat
 4. Jawaban "otp" baru datang. Jika dipakai, layar menampilkan hasil "otp" padahal kolom cari bertuliskan "lambat".
 
 Untuk mencegahnya, `muat()` menaikkan `_putaran` setiap kali daftar dimulai lagi dari halaman pertama. Setiap permintaan mengingat nomor putarannya. Saat jawaban datang, `_basi()` memeriksa apakah nomornya masih yang terbaru. Jika tidak, jawaban itu dibuang. Halaman berikutnya yang masih dalam perjalanan saat saringan berubah juga ikut dibuang dengan cara yang sama.
+
+## Topik dan sentimen saling menyesuaikan
+
+`pilihTopik()` dan `pilihSentimen()` menjaga agar saringan tidak saling bertentangan:
+
+```dart
+Future<void> pilihTopik(int? idTopik) {
+  if (idTopik == _topikPilihan) return Future.value();  // tidak berubah
+  _topikPilihan = idTopik;
+  if (idTopik != null) _sentimen = Sentimen.negatif;    // topik hanya negatif
+  return _terapkan(sentimenBerubah: true);
+}
+
+Future<void> pilihSentimen(Sentimen? sentimen) {
+  ...
+  // Positif atau Netral tidak mungkin punya topik, jadi topik dihapus.
+  // Semua (null) dan Negatif membiarkan topik.
+  if (sentimen != null && sentimen != Sentimen.negatif) _topikPilihan = null;
+  ...
+}
+```
+
+Di halaman Ulasan Topik, `idTopik` sudah diisi dari awal dan selalu dipakai, sehingga `_topikPilihan` diabaikan. Memilih topik juga dianggap menyaring, jadi daftar kosong karena topik menampilkan "Tidak ada ulasan yang cocok", bukan "Belum ada ulasan".
 
 ## Kosong karena belum ada atau karena tidak cocok
 

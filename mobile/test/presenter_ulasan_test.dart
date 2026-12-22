@@ -439,6 +439,112 @@ void main() {
     );
   });
 
+  group('filter topik', () {
+    // Ulasan 1 sampai 45. Ulasan negatif bernomor genap masuk topik 41, yaitu
+    // 6, 12, 18, 24, 30, 36, dan 42.
+    setUp(() {
+      layanan.ulasan[4] = [
+        for (final u in buatUlasan(45))
+          Ulasan(
+            id: u.id,
+            teks: u.teks,
+            sentimen: u.sentimen,
+            idTopik: u.sentimen == Sentimen.negatif && u.id.isEven ? 41 : null,
+          ),
+      ];
+    });
+
+    test(
+      'memilih topik mengulang dari halaman pertama, chip Negatif',
+      () async {
+        final presenter = buat();
+        await presenter.muat();
+
+        await presenter.pilihTopik(41);
+
+        expect(permintaan(), ['4 "" - - h1', '4 "" negatif 41 h1']);
+        expect(presenter.topik, 41);
+        expect(presenter.sentimen, Sentimen.negatif);
+        expect(tampilan.perintah.last, 'ulasan 6-42/7 habis disaring');
+      },
+    );
+
+    test('memilih Positif atau Netral menghapus topik', () async {
+      final presenter = buat();
+      await presenter.muat();
+      await presenter.pilihTopik(41);
+
+      await presenter.pilihSentimen(Sentimen.netral);
+
+      expect(presenter.topik, isNull);
+      expect(permintaan().last, '4 "" netral - h1');
+    });
+
+    test('memilih Semua tetap memakai topik', () async {
+      final presenter = buat();
+      await presenter.muat();
+      await presenter.pilihTopik(41);
+
+      await presenter.pilihSentimen(null);
+
+      expect(presenter.topik, 41);
+      expect(permintaan().last, '4 "" - 41 h1');
+    });
+
+    test('menghapus topik memuat ulang dan chip tetap Negatif', () async {
+      final presenter = buat();
+      await presenter.muat();
+      await presenter.pilihTopik(41);
+
+      await presenter.pilihTopik(null);
+
+      expect(presenter.topik, isNull);
+      expect(permintaan().last, '4 "" negatif - h1');
+    });
+
+    test('memilih topik yang sedang dipakai tidak memuat ulang', () async {
+      final presenter = buat();
+      await presenter.muat();
+      await presenter.pilihTopik(41);
+
+      await presenter.pilihTopik(41);
+
+      expect(permintaan(), hasLength(2));
+    });
+
+    test('topik tanpa ulasan menampilkan tidak cocok', () async {
+      final presenter = buat();
+      await presenter.muat();
+
+      await presenter.pilihTopik(99);
+
+      expect(tampilan.perintah.last, 'tidak cocok');
+    });
+
+    test('topik tanpa ulasan dengan chip Semua tetap tidak cocok', () async {
+      // Topik saja, tanpa sentimen dan kata kunci, juga termasuk menyaring.
+      final presenter = buat();
+      await presenter.muat();
+      await presenter.pilihTopik(99);
+
+      await presenter.pilihSentimen(null);
+
+      expect(permintaan().last, '4 "" - 99 h1');
+      expect(tampilan.perintah.last, 'tidak cocok');
+    });
+
+    test('memilih topik saat kata kunci menunggu mengirim keduanya', () async {
+      final presenter = buat(jeda: const Duration(hours: 1));
+      await presenter.muat();
+
+      presenter.cari('Ulasan 1');
+      await presenter.pilihTopik(41);
+      await pumpEventQueue();
+
+      expect(permintaan(), ['4 "" - - h1', '4 "Ulasan 1" negatif 41 h1']);
+    });
+  });
+
   group('halaman ditutup', () {
     test('jawaban yang datang setelah ditutup diabaikan', () async {
       layanan.tahanUlasan = true;

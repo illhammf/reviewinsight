@@ -25,11 +25,17 @@ Navigator.pushNamedAndRemoveUntil(
 @override
 void didUpdateWidget(HalamanBeranda lama) {
   super.didUpdateWidget(lama);
-  if (widget.aktif && !lama.aktif) _presenter.muat();
+  final kembali = widget.versiData != lama.versiData;
+  if (widget.aktif && (!lama.aktif || kembali)) _presenter.muat();
 }
 ```
 
-Flutter menjalankan `didUpdateWidget` setiap kali halaman menerima parameter baru. Jika sebelumnya `aktif` bernilai `false` dan sekarang `true`, berarti pengguna baru saja kembali ke tab ini.
+Flutter menjalankan `didUpdateWidget` setiap kali halaman menerima parameter baru. Ada dua alasan memuat ulang:
+
+- `aktif` berubah dari `false` menjadi `true`. Pengguna baru saja pindah ke tab ini dari tab lain.
+- `versiData` berubah. Pengguna baru saja kembali dari halaman lain yang dibuka di atas menu bawah, misalnya Unggah Dataset dan Status Proses. Selama itu sebuah analisis mungkin dibuat atau dihapus. Angka ini dinaikkan oleh `KerangkaUtama`, lihat [README aplikasi](../../../aplikasi/README.md).
+
+Keduanya hanya berlaku untuk tab yang sedang aktif. Tab lain akan memuat ulang sendiri saat dibuka.
 
 Data juga dapat dimuat ulang dengan menarik halaman ke bawah, lewat `RefreshIndicator`.
 

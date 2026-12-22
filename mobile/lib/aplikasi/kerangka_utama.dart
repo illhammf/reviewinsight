@@ -9,6 +9,7 @@ import '../fitur/analisis/tampilan/halaman_daftar_analisis.dart';
 import '../fitur/beranda/tampilan/halaman_beranda.dart';
 import '../fitur/profil/tampilan/halaman_profil.dart';
 import '../fitur/topik/tampilan/halaman_topik.dart';
+import 'rute.dart';
 import 'tema/warna.dart';
 
 /// Tab pada menu bawah, berurutan dari kiri ke kanan.
@@ -63,12 +64,41 @@ class KerangkaUtama extends StatefulWidget {
 }
 
 /// Menyimpan tab yang sedang dibuka.
-class _KerangkaUtamaState extends State<KerangkaUtama> {
+///
+/// [RouteAware] membuat halaman ini diberi tahu lewat [didPopNext] setiap kali
+/// halaman di atasnya ditutup, misalnya Status Proses atau Detail Analisis.
+class _KerangkaUtamaState extends State<KerangkaUtama> with RouteAware {
   _Tab _aktif = _Tab.beranda;
+
+  /// Bertambah setiap kali pengguna kembali ke sini dari halaman lain.
+  ///
+  /// Tab yang sedang dibuka memuat ulang datanya saat angka ini berubah,
+  /// karena di halaman lain analisis bisa dibuat, selesai, atau dihapus.
+  int _versiData = 0;
 
   /// Tab yang pernah dibuka. Tab lain belum dibuat agar tidak memuat data yang
   /// mungkin tidak dilihat.
   final _pernahDibuka = {_Tab.beranda};
+
+  /// Mendaftar ke [pengamatRute] begitu halaman ini punya rute.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context) case final PageRoute<void> rute) {
+      pengamatRute.subscribe(this, rute);
+    }
+  }
+
+  /// Berhenti mendaftar saat halaman ditutup, misalnya setelah keluar.
+  @override
+  void dispose() {
+    pengamatRute.unsubscribe(this);
+    super.dispose();
+  }
+
+  /// Pengguna kembali dari halaman lain, jadi data mungkin sudah berubah.
+  @override
+  void didPopNext() => setState(() => _versiData++);
 
   /// Membuka [tab] dan menutup keyboard milik tab sebelumnya.
   void _buka(_Tab tab) {
@@ -85,15 +115,18 @@ class _KerangkaUtamaState extends State<KerangkaUtama> {
       pengguna: widget.pengguna,
       layanan: widget.layananAnalisis,
       aktif: _aktif == tab,
+      versiData: _versiData,
       bukaDaftarAnalisis: () => _buka(_Tab.analisis),
     ),
     _Tab.analisis => HalamanDaftarAnalisis(
       layanan: widget.layananAnalisis,
       aktif: _aktif == tab,
+      versiData: _versiData,
     ),
     _Tab.topik => HalamanTopik(
       layanan: widget.layananAnalisis,
       aktif: _aktif == tab,
+      versiData: _versiData,
     ),
     _Tab.profil => HalamanProfil(
       pengguna: widget.pengguna,

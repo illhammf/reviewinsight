@@ -191,14 +191,14 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | Mobile: Beranda dan Daftar Analisis | Halaman selesai, masih memakai data contoh |
 | Mobile: Profil | Baru nama, email, dan tombol Keluar |
 | Mobile: Detail Analisis (keempat tab), Detail Topik, dan menu Topik | Halaman selesai, masih memakai data contoh |
-| Mobile: daftar ulasan (cari, filter sentimen, dimuat bertahap), Ulasan Topik, dan Detail Ulasan | Halaman selesai, masih memakai data contoh |
-| Mobile: unggah dan Status Proses | Belum dikerjakan. Yang terbuka masih penanda |
+| Mobile: daftar ulasan (cari, filter sentimen dan topik, dimuat bertahap), Ulasan Topik, dan Detail Ulasan | Halaman selesai, masih memakai data contoh |
+| Mobile: Unggah Dataset dan Status Proses | Halaman selesai. File diperiksa di HP, lalu diproses oleh tiruan backend di HP. Hasil sentimen dan topiknya tebakan dari daftar kata, bukan AI, dan hilang saat aplikasi ditutup |
 | Nama, logo, onboarding, dan Tentang dari server | Belum dikerjakan. Teksnya sudah dikumpulkan di satu file |
 | Backend, API, dan AI | Belum dikerjakan |
 | Web perkenalan dan panel admin | Ditunda |
 | Docker Compose dan deployment | Belum dikerjakan |
 
-Catatan setiap tahap ada di [docs/laporan](docs/laporan).
+Catatan setiap tahap ada di [docs/laporan](docs/laporan). Contoh file CSV untuk mencoba unggah, beserta aturan membacanya untuk backend, ada di [docs/contoh_csv](docs/contoh_csv/README.md).
 
 ---
 

@@ -11,10 +11,9 @@ Isi folder ini dipakai oleh beberapa halaman. Dengan satu sumber, tampilan tombo
 | `kartu_putih.dart` | Kartu putih bersudut bulat dengan bayangan tipis |
 | `label_kecil.dart` | Tulisan singkat berlatar warna, misalnya "Selesai" atau "Data contoh" |
 | `pesan_keadaan.dart` | Ikon, judul, penjelasan, dan tombol ketika tidak ada data yang bisa ditampilkan |
-| `halaman_sementara.dart` | Penanda untuk halaman yang belum dibuat |
 | `bilah_judul.dart` | Bilah judul berisi panah kembali dan judul di tengah, untuk halaman yang dibuka di atas halaman lain |
 | `catatan_ai.dart` | Tulisan kecil "Hasil prediksi AI dapat keliru." di bawah hasil analisis (PRD 9) |
-| `format.dart` | Menulis angka dan tanggal sesuai kebiasaan Indonesia |
+| `format.dart` | Menulis angka, tanggal, dan ukuran file sesuai kebiasaan Indonesia |
 | `logo_aplikasi.dart` | Logo balon ulasan berisi grafik batang. Digambar dengan kode agar selalu tajam. `LogoBerkotak` adalah versi dengan alas ungu |
 
 Contoh memakai tombol:
@@ -68,7 +67,11 @@ Contoh memakai format. Nama bulan ditulis sendiri di `format.dart`, sehingga tid
 formatAngka(1250);                         // '1.250'
 formatTanggal(DateTime(2025, 6, 20));      // '20 Jun 2025'
 formatTanggalPendek(DateTime(2025, 6, 1)); // '1 Jun', untuk sumbu grafik
+formatUkuran(1048);                        // '2 KB'
+formatUkuran(5242881);                     // '5,1 MB'
 ```
+
+`formatUkuran` membulatkan ke atas. File 5.242.881 byte, satu byte di atas batas 5 MB, tertulis "5,1 MB". Jika dibulatkan biasa, tertulis "5,0 MB" dan pengguna bingung mengapa ditolak.
 
 Contoh memakai pesan keadaan. `teksTombol` dan `saatDitekan` diisi bersama, atau keduanya tidak diisi:
 
@@ -96,7 +99,7 @@ Scaffold(
 
 Panah kembali di `BilahJudul` bertuliskan "Kembali" untuk pembaca layar, dan judulnya mengecil jika huruf diperbesar.
 
-`HalamanSementara` dihapus pemakaiannya satu per satu setiap halaman yang sebenarnya selesai. Setelah tidak dipakai lagi, hapus filenya.
+`HalamanSementara`, penanda untuk halaman yang belum dibuat, sudah dihapus pada Tahap 6 karena semua rute sudah punya halaman sungguhan.
 
 Tambahkan widget ke sini hanya jika dipakai lebih dari satu fitur. Widget yang dipakai satu halaman saja lebih baik tetap berada di fiturnya.
 

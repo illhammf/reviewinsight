@@ -348,6 +348,172 @@ void main() {
     });
   });
 
+  group('filter topik', () {
+    /// Membuka lembar filter topik, lalu memilih [nama].
+    ///
+    /// Tombolnya dicari lewat ikon, karena keterangannya berubah setelah
+    /// topik dipilih.
+    Future<void> pilihTopik(WidgetTester tester, String nama) async {
+      await tekanSasaran(tester, find.byIcon(Icons.filter_list));
+      await tekan(tester, nama);
+    }
+
+    testWidgets('memilih topik menyaring ulasan negatif topik itu', (
+      tester,
+    ) async {
+      final semantik = tester.ensureSemantics();
+      await masuk(tester);
+      await buka(tester, 'Ulasan Gojek');
+
+      await tekanSasaran(tester, find.byTooltip('Filter topik'));
+
+      expect(find.text('Semua topik'), findsOneWidget);
+      expect(find.text('Masalah Login'), findsOneWidget);
+      expect(find.text('117'), findsOneWidget);
+      expect(find.text('Topik hanya berisi ulasan negatif.'), findsOneWidget);
+      expect(
+        tester.getSemantics(
+          find.widgetWithText(RadioListTile<int>, 'Semua topik'),
+        ),
+        isSemantics(isChecked: true),
+      );
+
+      await tekan(tester, 'Masalah Login');
+
+      // Lembar tertutup sendiri setelah topik dipilih.
+      expect(find.text('Topik hanya berisi ulasan negatif.'), findsNothing);
+      expect(find.text('Topik: Masalah Login'), findsOneWidget);
+      expect(find.text('117 ulasan ditemukan'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.widgetWithText(ChoiceChip, 'Negatif')),
+        isSemantics(isSelected: true),
+      );
+      expect(
+        find.byTooltip('Filter topik, Masalah Login dipilih'),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(KartuUlasan),
+          matching: find.text('Positif'),
+        ),
+        findsNothing,
+      );
+      semantik.dispose();
+    });
+
+    testWidgets('topik dapat dihapus lewat chip, Semua topik, atau Positif', (
+      tester,
+    ) async {
+      await masuk(tester);
+      await buka(tester, 'Ulasan Gojek');
+
+      await pilihTopik(tester, 'Masalah Login');
+      await tekanSasaran(tester, find.byTooltip('Hapus filter topik'));
+      expect(find.text('Topik: Masalah Login'), findsNothing);
+      // Chip Negatif tetap dipilih, jadi yang tampil semua ulasan negatif.
+      expect(find.text('325 ulasan ditemukan'), findsOneWidget);
+
+      await pilihTopik(tester, 'Performa Aplikasi');
+      expect(find.text('91 ulasan ditemukan'), findsOneWidget);
+      await pilihTopik(tester, 'Semua topik');
+      expect(find.text('Topik: Performa Aplikasi'), findsNothing);
+      expect(find.text('325 ulasan ditemukan'), findsOneWidget);
+
+      await pilihTopik(tester, 'Fitur Pembayaran');
+      await pilihChip(tester, 'Positif');
+      expect(find.text('Topik: Fitur Pembayaran'), findsNothing);
+      expect(find.byTooltip('Filter topik'), findsOneWidget);
+    });
+
+    testWidgets('Semua tetap memakai topik yang dipilih', (tester) async {
+      await masuk(tester);
+      await buka(tester, 'Ulasan Gojek');
+
+      await pilihTopik(tester, 'Tampilan & Desain');
+      await pilihChip(tester, 'Semua');
+
+      expect(find.text('Topik: Tampilan & Desain'), findsOneWidget);
+      expect(find.text('52 ulasan ditemukan'), findsOneWidget);
+    });
+
+    testWidgets('tombol filter tidak tampil jika topik tidak dibentuk', (
+      tester,
+    ) async {
+      await masuk(tester);
+
+      await buka(tester, 'Ulasan Flip');
+
+      expect(find.text('Cari ulasan...'), findsOneWidget);
+      expect(find.byTooltip('Filter topik'), findsNothing);
+    });
+
+    testWidgets('tombol filter tidak tampil jika daftar topik kosong', (
+      tester,
+    ) async {
+      final layanan = layananGojek(buatUlasan(3))
+        ..rincian[4] = const RincianAnalisis(
+          topik: TopikDibentuk(daftar: [], jumlahNegatif: 30),
+        );
+      await masuk(tester, analisis: layanan);
+
+      await buka(tester, 'Ulasan Gojek');
+
+      expect(find.text('3 ulasan'), findsOneWidget);
+      expect(find.byTooltip('Filter topik'), findsNothing);
+    });
+
+    testWidgets('tombol filter menunggu topik selesai dimuat', (tester) async {
+      final layanan = layananGojek(buatUlasan(3))
+        ..rincian[4] = RincianAnalisis(
+          topik: TopikDibentuk(
+            daftar: [buatTopik(41, 'Masalah Login', 2)],
+            jumlahNegatif: 2,
+          ),
+        )
+        ..penahanRincian = Completer<void>();
+      await masuk(tester, analisis: layanan);
+
+      // Putaran memuat topik terus bergerak, jadi layar tidak pernah tenang.
+      // Karena itu waktunya dimajukan sendiri, bukan dengan pumpAndSettle.
+      await tekan(tester, 'Analisis');
+      await tester.tap(find.text('Ulasan Gojek'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Ulasan'));
+      // Frame kedua menyelesaikan perpindahan tab dan membangun daftar ulasan.
+      // Frame ketiga menampilkan ulasan yang sudah datang.
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(find.text('3 ulasan'), findsOneWidget);
+      expect(find.byTooltip('Filter topik'), findsNothing);
+
+      layanan.penahanRincian!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Filter topik'), findsOneWidget);
+    });
+
+    testWidgets('tombol filter tidak tampil jika topik gagal dimuat', (
+      tester,
+    ) async {
+      final layanan = layananGojek(buatUlasan(3))
+        ..rincian[4] = RincianAnalisis(
+          topik: TopikDibentuk(
+            daftar: [buatTopik(41, 'Masalah Login', 2)],
+            jumlahNegatif: 2,
+          ),
+        )
+        ..kesalahanRincian = Exception('jaringan putus');
+      await masuk(tester, analisis: layanan);
+
+      await buka(tester, 'Ulasan Gojek');
+
+      expect(find.text('3 ulasan'), findsOneWidget);
+      expect(find.byTooltip('Filter topik'), findsNothing);
+    });
+  });
+
   group('detail ulasan', () {
     testWidgets('menampilkan semua baris dan arti keyakinan model', (
       tester,
@@ -456,6 +622,7 @@ void main() {
       expect(find.text('Data contoh'), findsOneWidget);
       expect(find.text('117 ulasan'), findsOneWidget);
       expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byTooltip('Filter topik'), findsNothing);
 
       await tester.scrollUntilVisible(
         find.text('Semua ulasan sudah ditampilkan.'),
@@ -504,7 +671,9 @@ void main() {
         await masuk(tester, ukuran: ukuran, skalaTeks: skala);
         await buka(tester, 'Ulasan Gojek');
 
-        await pilihChip(tester, 'Negatif');
+        await tekanSasaran(tester, find.byTooltip('Filter topik'));
+        await tekan(tester, 'Tampilan & Desain');
+        await lihat(tester, find.text('Topik: Tampilan & Desain'));
         await tester.scrollUntilVisible(
           find.byType(KartuUlasan).first,
           200,

@@ -9,6 +9,7 @@ Keputusan untuk Daftar Analisis dan Detail Analisis dibuat di sini. File di fold
 | `pemuat_rincian.dart` | Cara memuat satu data rincian, dipakai Detail Analisis dan Detail Topik | Aturan memuat, gagal, atau tidak ditemukan berubah |
 | `presenter_detail_analisis.dart` | Menyiapkan isi tab Ringkasan, Sentimen, dan Topik, serta memutuskan apakah tren ditampilkan | Aturan tren berubah |
 | `intisari.dart` | Menyusun kalimat intisari dari angka | Kalimat intisari berubah |
+| `kalimat_berkas.dart` | Mengubah `KeteranganBerkas` menjadi kalimat, misalnya "3 baris kosong dan 5 ulasan duplikat dilewati." Dipakai tab Ringkasan dan Status Proses | Kalimat keterangan file berubah |
 
 ## Satu dasar untuk dua presenter
 
@@ -106,6 +107,33 @@ Intisari di tab Ringkasan **tidak** dibuat oleh AI. Kalimatnya disusun dari angk
 Yang dibandingkan selalu **jumlah ulasan**, bukan persentase yang sudah dibulatkan. Contohnya 1.001 positif dan 1.000 negatif sama-sama tertulis 40%, tetapi positif tetap lebih banyak. Begitu juga 501 dari 1.000 tertulis 50%, tetapi tetap lebih dari separuh. Untuk dua sentimen yang sama banyak, kalimatnya menyebut jumlah ulasan, karena persentase hasil pembulatannya bisa berbeda satu.
 
 Kalimat kedua membahas topik keluhan terbanyak, misalnya "Keluhan yang paling sering muncul adalah Masalah Login, yaitu 36% dari ulasan negatif." Jika topik tidak dibentuk, kalimatnya menjelaskan alasannya.
+
+## Kalimat keterangan file
+
+`kalimatBerkas()` mengubah angka di `KeteranganBerkas` menjadi kalimat yang dibaca pengguna. Fungsi ini ada di presenter karena isinya keputusan: angka mana yang disebut dan bagaimana menyusunnya. Halaman tinggal menampilkan daftar kalimatnya.
+
+```dart
+kalimatBerkas(const KeteranganBerkas(
+  jumlahUlasan: 7,
+  barisKosong: 3,
+  duplikat: 5,
+  tanggalTidakSesuai: 2,
+));
+// [
+//   '7 ulasan diterima.',
+//   '3 baris kosong dan 5 ulasan duplikat dilewati.',
+//   '2 tanggal tidak sesuai dianggap kosong. Tanggal harus berbentuk
+//    YYYY-MM-DD, misalnya 2025-06-20.',
+// ]
+```
+
+Aturannya:
+
+- Angka nol tidak disebut. File yang bersih cukup bertuliskan "N ulasan diterima."
+- Baris kosong dan duplikat digabung dalam satu kalimat, karena keduanya sama-sama **dilewati**.
+- Rating dan tanggal yang tidak sesuai disertai bentuk yang benar. Ulasannya tetap dianalisis, tetapi pengguna perlu tahu cara memperbaiki file untuk unggahan berikutnya.
+
+Kalimat yang sama dipakai di Status Proses dan di tab Ringkasan, jadi keduanya selalu cocok.
 
 ## Pencarian
 

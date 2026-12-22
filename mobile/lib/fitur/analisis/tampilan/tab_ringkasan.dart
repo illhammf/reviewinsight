@@ -6,19 +6,30 @@ import '../../../aplikasi/tema/warna.dart';
 import '../../../inti/catatan_ai.dart';
 import '../model/analisis.dart';
 import '../model/ulasan.dart';
+import 'catatan_berkas.dart';
 import 'grafik_donat.dart';
 import 'tanda_warna.dart';
 
-/// Diagram donat, keterangannya, intisari, dan catatan AI.
+/// Diagram donat, keterangannya, intisari, keterangan file, dan catatan AI.
 class TabRingkasan extends StatelessWidget {
   /// Membuat tab untuk [hasil] dengan kalimat [intisari].
-  const TabRingkasan({required this.hasil, required this.intisari, super.key});
+  ///
+  /// [berkas] kosong untuk analisis contoh lama, dan catatannya tidak tampil.
+  const TabRingkasan({
+    required this.hasil,
+    required this.intisari,
+    this.berkas,
+    super.key,
+  });
 
   /// Jumlah setiap sentimen.
   final HasilSentimen hasil;
 
   /// Kalimat ringkasan buatan presenter.
   final String intisari;
+
+  /// Keterangan file yang diunggah, jika ada.
+  final KeteranganBerkas? berkas;
 
   /// Garis tengah donat, sama dengan desain 09.
   static const _diameterDonat = 180.0;
@@ -50,6 +61,10 @@ class TabRingkasan extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
+        if (berkas case final berkas?) ...[
+          CatatanBerkas(berkas),
+          const SizedBox(height: 10),
+        ],
         const CatatanAi(),
       ],
     );

@@ -2,6 +2,7 @@
 // Nama file tidak berakhiran _test.dart karena tidak berisi uji.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:reviewinsight/fitur/akun/model/layanan_akun_contoh.dart';
 import 'package:reviewinsight/fitur/akun/model/pengguna.dart';
 import 'package:reviewinsight/fitur/akun/model/penyimpanan_email.dart';
 import 'package:reviewinsight/fitur/analisis/model/analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/berkas_csv.dart';
 import 'package:reviewinsight/fitur/analisis/model/detail_topik.dart';
 import 'package:reviewinsight/fitur/analisis/model/hasil_ulasan.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis.dart';
@@ -18,6 +20,8 @@ import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart'
 import 'package:reviewinsight/fitur/analisis/model/rincian_analisis.dart';
 import 'package:reviewinsight/fitur/analisis/model/ulasan.dart';
 import 'package:reviewinsight/fitur/pembuka/model/penyimpanan_onboarding.dart';
+import 'package:reviewinsight/fitur/unggah/model/pemeriksa_berkas.dart';
+import 'package:reviewinsight/fitur/unggah/model/pemilih_berkas.dart';
 
 /// Pengganti penyimpanan HP yang hanya mencatat di memori.
 ///
@@ -277,6 +281,24 @@ class LayananAnalisisPalsu implements LayananAnalisis {
   /// Nomor analisis yang diminta dihapus, sesuai urutan.
   final dihapus = <int>[];
 
+  /// Setiap unggahan yang diterima, sesuai urutan.
+  final unggahan = <({String nama, String namaAplikasi, BerkasCsv berkas})>[];
+
+  /// Jika diisi, unggah menunggu sampai penahan ini dilepas.
+  Completer<void>? penahanUnggah;
+
+  /// Kesalahan khusus untuk unggah, jika diisi.
+  Object? kesalahanUnggah;
+
+  /// Nomor analisis yang ditanyakan lewat [ambilAnalisis], sesuai urutan.
+  final permintaanAnalisis = <int>[];
+
+  /// Jika diisi, [ambilAnalisis] menunggu sampai penahan ini dilepas.
+  Completer<void>? penahanAnalisis;
+
+  /// Kesalahan khusus untuk [ambilAnalisis], jika diisi.
+  Object? kesalahanAnalisis;
+
   /// Kesalahan yang dilempar oleh setiap panggilan, jika diisi.
   Object? kesalahan;
 
@@ -301,6 +323,47 @@ class LayananAnalisisPalsu implements LayananAnalisis {
     final kesalahan = this.kesalahan;
     if (kesalahan != null) throw kesalahan;
     data.removeWhere((analisis) => analisis.id == id);
+  }
+
+  /// Mencatat unggahan, lalu menyimpan analisis baru berstatus Menunggu di
+  /// urutan teratas.
+  ///
+  /// Nomornya 900 ditambah urutan unggahan, dan isi filenya tidak dibaca.
+  @override
+  Future<Analisis> unggah({
+    required String nama,
+    required String namaAplikasi,
+    required BerkasCsv berkas,
+  }) async {
+    unggahan.add((nama: nama, namaAplikasi: namaAplikasi, berkas: berkas));
+    await penahanUnggah?.future;
+    await Future<void>.value();
+    final kesalahan = kesalahanUnggah ?? this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+    final baru = Analisis(
+      id: 900 + unggahan.length,
+      nama: nama.trim(),
+      namaAplikasi: namaAplikasi.trim(),
+      dibuatPada: DateTime(2026, 12, 13),
+      status: const Menunggu(),
+      berkas: const KeteranganBerkas(jumlahUlasan: 3, barisKosong: 1),
+    );
+    data.insert(0, baru);
+    return baru;
+  }
+
+  /// Mencatat permintaan, lalu menjawab dengan analisis yang tersimpan saat
+  /// dipanggil, walaupun jawabannya ditahan.
+  @override
+  Future<Analisis> ambilAnalisis(int id) async {
+    permintaanAnalisis.add(id);
+    final jawaban = data.where((analisis) => analisis.id == id).firstOrNull;
+    await penahanAnalisis?.future;
+    await Future<void>.value();
+    final kesalahan = kesalahanAnalisis ?? this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+    return jawaban ??
+        (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
   }
 
   /// Mengembalikan rincian yang tersimpan, atau gagal jika tidak ada.
@@ -370,16 +433,54 @@ class LayananAnalisisPalsu implements LayananAnalisis {
   }
 }
 
+/// Membuat file CSV bernama [nama] dari [teks] yang ditulis sebagai UTF-8.
+BerkasCsv buatBerkas(String teks, {String nama = 'ulasan.csv'}) =>
+    BerkasCsv(nama: nama, isi: Uint8List.fromList(utf8.encode(teks)));
+
+/// Pemilih file tiruan, karena pemilih Android tidak bisa dibuka di pengujian.
+class PemilihBerkasPalsu implements PemilihBerkas {
+  /// Membuat pemilih yang akan memberikan [berkas].
+  PemilihBerkasPalsu([this.berkas]);
+
+  /// File yang diberikan saat dibuka. `null` meniru pengguna yang batal.
+  BerkasCsv? berkas;
+
+  /// Jika diisi, pemilih baru selesai setelah penahan ini dilepas.
+  Completer<void>? penahan;
+
+  /// Kesalahan yang dilempar saat dibuka, jika diisi.
+  Object? kesalahan;
+
+  /// Berapa kali pemilih dibuka.
+  int dibuka = 0;
+
+  /// Mencatat pembukaan, lalu memberikan [berkas] saat itu.
+  @override
+  Future<BerkasCsv?> pilih() async {
+    dibuka++;
+    await penahan?.future;
+    final kesalahan = this.kesalahan;
+    if (kesalahan != null) throw kesalahan;
+    return berkas;
+  }
+}
+
 /// Menjalankan aplikasi dengan splash singkat sampai halaman pertama tampil.
 ///
 /// Secara bawaan onboarding dianggap selesai, sehingga langsung ke Masuk.
-/// Analisis memakai data contoh jika akunnya juga contoh.
+/// Analisis memakai data contoh jika akunnya juga contoh. [sekarang] menjadi
+/// jam layanan contoh, untuk mengatur status analisis yang diunggah.
+///
+/// File diperiksa langsung, tanpa isolate, karena pesan dari isolate tidak
+/// sampai selama waktu pengujian dimajukan dengan `pump`.
 Future<void> bukaAplikasi(
   WidgetTester tester, {
   PenyimpananOnboarding? onboarding,
   PenyimpananEmail? email,
   LayananAkun? layanan,
   LayananAnalisis? analisis,
+  PemilihBerkas? pemilih,
+  DateTime Function()? sekarang,
 }) {
   final akun = layanan ?? LayananAkunContoh(jeda: Duration.zero);
   return tester.pumpWidget(
@@ -393,8 +494,11 @@ Future<void> bukaAplikasi(
               ? LayananAnalisisContoh(
                   penggunaAktif: () => akun.penggunaAktif,
                   jeda: Duration.zero,
+                  sekarang: sekarang ?? DateTime.now,
                 )
               : LayananAnalisisPalsu()),
+      pemilihBerkas: pemilih ?? PemilihBerkasPalsu(),
+      pemeriksaBerkas: (berkas) async => periksaBerkas(berkas),
       durasiSplash: const Duration(milliseconds: 100),
     ),
   );

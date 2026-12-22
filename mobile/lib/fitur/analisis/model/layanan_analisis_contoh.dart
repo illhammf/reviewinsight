@@ -4,6 +4,7 @@ import 'dart:async';
 
 import '../../akun/model/pengguna.dart';
 import 'analisis.dart';
+import 'berkas_csv.dart';
 import 'data_contoh.dart';
 import 'detail_topik.dart';
 import 'hasil_ulasan.dart';
@@ -11,22 +12,26 @@ import 'layanan_analisis.dart';
 import 'rincian_analisis.dart';
 import 'ulasan.dart';
 import 'ulasan_contoh.dart';
+import 'unggahan_contoh.dart';
 
 /// Layanan analisis tiruan yang mengikuti aturan PRD 6.3 dan 7.3 sampai 7.5.
 ///
 /// Isinya ada di `data_contoh.dart`. Angkanya hanya contoh, bukan penilaian
 /// terhadap aplikasi yang disebut. Analisis yang dihapus muncul lagi setelah
-/// aplikasi dibuka ulang.
+/// aplikasi dibuka ulang. File yang diunggah diserahkan ke [UnggahanContoh]
+/// dan juga hilang setelah aplikasi dibuka ulang.
 class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   /// Membuat layanan untuk pengguna yang ditunjuk [penggunaAktif].
   ///
   /// [penggunaAktif] berperan seperti token: ditanyakan pada setiap permintaan,
   /// sehingga data langsung tertutup setelah pengguna keluar. [jeda] meniru
-  /// waktu tunggu internet.
+  /// waktu tunggu internet. [sekarang] menentukan status unggahan, dan
+  /// pengujian mengisinya dengan jam tiruan.
   LayananAnalisisContoh({
     required this.penggunaAktif,
     this.jeda = const Duration(milliseconds: 600),
-  });
+    DateTime Function() sekarang = DateTime.now,
+  }) : _unggahan = UnggahanContoh(sekarang: sekarang);
 
   /// Mengembalikan pengguna yang sedang masuk, atau `null`.
   final Pengguna? Function() penggunaAktif;
@@ -51,6 +56,9 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   /// agar pembukaan aplikasi tidak melambat.
   final _ulasan = <int, List<Ulasan>>{};
 
+  /// Analisis dari file yang diunggah.
+  final UnggahanContoh _unggahan;
+
   /// Mengembalikan analisis milik pengguna aktif, terbaru lebih dulu.
   @override
   Future<List<Analisis>> ambilDaftar() async {
@@ -59,8 +67,36 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
     if (_akanGagal.remove(email)) {
       throw TimeoutException('Kegagalan contoh');
     }
-    return [...?_data[email]]
+    return [...?_data[email], ..._unggahan.daftar(email)]
       ..sort((a, b) => b.dibuatPada.compareTo(a.dibuatPada));
+  }
+
+  /// Mengambil satu analisis milik pengguna aktif.
+  @override
+  Future<Analisis> ambilAnalisis(int id) async {
+    final email = _emailAktif();
+    await Future<void>.delayed(jeda);
+    final contoh = _data[email]?.where((analisis) => analisis.id == id);
+    return _unggahan.cari(email, id) ??
+        contoh?.firstOrNull ??
+        (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
+  }
+
+  /// Menyerahkan file ke [UnggahanContoh], yang berperan sebagai backend.
+  @override
+  Future<Analisis> unggah({
+    required String nama,
+    required String namaAplikasi,
+    required BerkasCsv berkas,
+  }) async {
+    final email = _emailAktif();
+    await Future<void>.delayed(jeda);
+    return _unggahan.unggah(
+      email,
+      nama: nama,
+      namaAplikasi: namaAplikasi,
+      berkas: berkas,
+    );
   }
 
   /// Menghapus analisis, tetapi hanya dari daftar milik pengguna aktif.
@@ -68,6 +104,7 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   Future<void> hapus(int id) async {
     final email = _emailAktif();
     await Future<void>.delayed(jeda);
+    if (_unggahan.hapus(email, id)) return;
     final milikSendiri = _data[email] ?? [];
     final letak = milikSendiri.indexWhere((analisis) => analisis.id == id);
     if (letak < 0) {
@@ -81,7 +118,11 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   Future<RincianAnalisis> ambilRincian(int id) async {
     final email = _emailAktif();
     await Future<void>.delayed(jeda);
-    final rincian = _milikSendiri(email, id) ? rincianContoh[id] : null;
+    final rincian = UnggahanContoh.termasuk(id)
+        ? _unggahan.hasilSelesai(email, id)?.rincian
+        : _milikSendiri(email, id)
+        ? rincianContoh[id]
+        : null;
     return rincian ??
         (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
   }
@@ -95,12 +136,17 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   Future<DetailTopik> ambilDetailTopik(int idTopik) async {
     final email = _emailAktif();
     await Future<void>.delayed(jeda);
-    final topik =
-        topikContoh[idTopik] ??
+    final idAnalisis =
+        _analisisPemilikTopik(idTopik) ??
         (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
-    final semua = _ulasanMilikSendiri(email, topik.idAnalisis);
+    final semua = _ulasanMilikSendiri(email, idAnalisis);
+    final kataKunci = UnggahanContoh.termasuk(idAnalisis)
+        ? _unggahan.hasilSelesai(email, idAnalisis)!.kataKunci[idTopik]
+        : topikContoh[idTopik]!.kataKunci;
     return DetailTopik(
-      kataKunci: topik.kataKunci,
+      kataKunci:
+          kataKunci ??
+          (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan)),
       contohUlasan: semua.where((u) => u.idTopik == idTopik).take(5).toList(),
     );
   }
@@ -121,7 +167,7 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
     final email = _emailAktif();
     await Future<void>.delayed(jeda);
     final semua = _ulasanMilikSendiri(email, idAnalisis);
-    if (idTopik != null && topikContoh[idTopik]?.idAnalisis != idAnalisis) {
+    if (idTopik != null && _analisisPemilikTopik(idTopik) != idAnalisis) {
       throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan);
     }
 
@@ -147,6 +193,10 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
   /// Analisis yang belum selesai belum punya ulasan berlabel, jadi dianggap
   /// tidak ditemukan, sama seperti rinciannya.
   List<Ulasan> _ulasanMilikSendiri(String email, int id) {
+    if (UnggahanContoh.termasuk(id)) {
+      return _unggahan.hasilSelesai(email, id)?.ulasan ??
+          (throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan));
+    }
     for (final analisis in _data[email] ?? const <Analisis>[]) {
       if (analisis.status case Selesai(:final hasil) when analisis.id == id) {
         return _ulasan[id] ??= buatUlasanContoh(
@@ -163,6 +213,12 @@ class LayananAnalisisContoh implements LayananAnalisis, PunyaDataContoh {
     }
     throw const GagalAnalisis(JenisGagalAnalisis.tidakDitemukan);
   }
+
+  /// Nomor analisis pemilik topik bernomor [idTopik], atau `null` jika topik
+  /// itu tidak ada.
+  int? _analisisPemilikTopik(int idTopik) =>
+      UnggahanContoh.analisisPemilikTopik(idTopik) ??
+      topikContoh[idTopik]?.idAnalisis;
 
   /// Apakah analisis bernomor [id] ada di daftar milik [email].
   ///

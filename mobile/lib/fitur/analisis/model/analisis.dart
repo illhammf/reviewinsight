@@ -75,15 +75,54 @@ final class Gagal extends StatusAnalisis {
   final String alasan;
 }
 
+/// Keterangan file yang diunggah: ulasan yang diterima dan baris yang
+/// dilewati atau dibersihkan backend (PRD 7.2).
+///
+/// Disimpan di tabel `analisis`, sehingga tetap bisa dilihat setelah analisis
+/// selesai.
+class KeteranganBerkas {
+  /// Membuat keterangan. Jumlah yang tidak diisi berarti nol.
+  const KeteranganBerkas({
+    required this.jumlahUlasan,
+    this.barisKosong = 0,
+    this.duplikat = 0,
+    this.ratingTidakSesuai = 0,
+    this.tanggalTidakSesuai = 0,
+  });
+
+  /// Banyaknya ulasan yang diterima dan dianalisis.
+  final int jumlahUlasan;
+
+  /// Baris tanpa teks ulasan, dilewati (kolom `baris_kosong`).
+  final int barisKosong;
+
+  /// Baris yang teks ulasan, rating, dan tanggalnya sama dengan baris
+  /// sebelumnya, dilewati (kolom `ulasan_duplikat`).
+  final int duplikat;
+
+  /// Rating yang bukan angka 1 sampai 5. Nilainya dianggap kosong, tetapi
+  /// ulasannya tetap dianalisis (kolom `rating_tidak_sesuai`).
+  final int ratingTidakSesuai;
+
+  /// Tanggal yang bukan YYYY-MM-DD atau tidak ada di kalender. Nilainya
+  /// dianggap kosong, tetapi ulasannya tetap dianalisis (kolom
+  /// `tanggal_tidak_sesuai`).
+  final int tanggalTidakSesuai;
+}
+
 /// Satu analisis milik pengguna.
 class Analisis {
   /// Membuat data analisis.
+  ///
+  /// [berkas] kosong untuk analisis contoh lama yang tidak punya keterangan
+  /// file.
   const Analisis({
     required this.id,
     required this.nama,
     required this.namaAplikasi,
     required this.dibuatPada,
     required this.status,
+    this.berkas,
   });
 
   /// Nomor unik.
@@ -100,6 +139,9 @@ class Analisis {
 
   /// Status prosesnya.
   final StatusAnalisis status;
+
+  /// Keterangan file yang diunggah, jika ada.
+  final KeteranganBerkas? berkas;
 }
 
 /// Mencari analisis selesai yang terbaru di [daftar] beserta hasilnya.

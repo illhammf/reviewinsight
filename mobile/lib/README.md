@@ -9,8 +9,11 @@ main.dart
               └── fitur/akun/    masuk, daftar, lupa kata sandi
                     └── aplikasi/kerangka_utama.dart   menu bawah
                           ├── fitur/beranda/    ringkasan analisis terbaru
+                          │     └── fitur/unggah/   Analisis Baru: Unggah Dataset, lalu Status Proses
+                          │                         (juga dibuka dari Daftar Analisis)
                           ├── fitur/analisis/   daftar analisis
                           │     └── Detail Analisis, empat tab
+                          │           ├── fitur/ulasan/  tab Ulasan, Detail Ulasan
                           │           └── fitur/topik/   Detail Topik
                           ├── fitur/topik/      topik dari analisis terbaru
                           └── fitur/profil/     data akun dan Keluar
@@ -31,9 +34,11 @@ final layananAkun = LayananAkunContoh();
 final layananAnalisis = LayananAnalisisContoh(
   penggunaAktif: () => layananAkun.penggunaAktif,
 );
+...
+pemilihBerkas: const PemilihBerkasSistem(),
 ```
 
-Halaman tidak membuat layanannya sendiri, tetapi menerimanya dari sini. Saat backend siap, cukup kedua baris ini yang diganti dengan layanan yang memanggil REST API dan GraphQL API. Cara yang sama dipakai pengujian untuk memasukkan layanan tiruan.
+Halaman tidak membuat layanannya sendiri, tetapi menerimanya dari sini. Saat backend siap, cukup kedua layanan ini yang diganti dengan layanan yang memanggil REST API dan GraphQL API. Cara yang sama dipakai pengujian untuk memasukkan layanan tiruan. `PemilihBerkasSistem` membuka pemilih file Android. Pengujian menggantinya dengan pemilih tiruan, karena pemilih file sungguhan tidak bisa dibuka di pengujian.
 
 `penggunaAktif` adalah fungsi, bukan nilai. Layanan analisis memanggilnya setiap kali diminta data, sehingga jawabannya selalu sesuai dengan akun yang sedang masuk.
 

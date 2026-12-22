@@ -141,6 +141,7 @@ class _HalamanDetailAnalisisState extends State<HalamanDetailAnalisis>
                   builder: (context) => DaftarUlasan(
                     analisis: widget.analisis,
                     layanan: widget.layanan,
+                    topik: _topikUntukFilter,
                     sliverAwal: [
                       SliverOverlapInjector(
                         handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
@@ -156,6 +157,19 @@ class _HalamanDetailAnalisisState extends State<HalamanDetailAnalisis>
         ),
       ),
     );
+  }
+
+  /// Topik untuk tombol filter di tab Ulasan.
+  ///
+  /// Kosong selama topik masih dimuat, gagal dimuat, atau tidak dibentuk,
+  /// sehingga tombol filternya tidak tampil. Topik yang sudah dimuat untuk
+  /// tab Topik dipakai ulang, jadi tidak ada permintaan tambahan.
+  List<Topik> get _topikUntukFilter {
+    if (keadaan != KeadaanRincian.adaData) return const [];
+    return switch (_topik) {
+      TopikDibentuk(:final daftar) => daftar,
+      TopikTidakDibentuk() => const [],
+    };
   }
 
   /// Deretan empat tab.
@@ -224,8 +238,13 @@ class _HalamanDetailAnalisisState extends State<HalamanDetailAnalisis>
   );
 
   /// Isi tab Ringkasan.
-  Widget _isiRingkasan() =>
-      _keadaan(() => TabRingkasan(hasil: widget.hasil, intisari: _intisari));
+  Widget _isiRingkasan() => _keadaan(
+    () => TabRingkasan(
+      hasil: widget.hasil,
+      intisari: _intisari,
+      berkas: widget.analisis.berkas,
+    ),
+  );
 
   /// Isi tab Sentimen.
   Widget _isiSentimen() =>

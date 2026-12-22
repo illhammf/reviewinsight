@@ -4,7 +4,7 @@ Fitur ini menampilkan ulasan satu per satu, lengkap dengan hasil prediksi AI unt
 
 | Tempat | Isinya | Desain |
 |---|---|---|
-| Tab Ulasan di Detail Analisis | Semua ulasan satu analisis, bisa dicari dan disaring per sentimen | 12 |
+| Tab Ulasan di Detail Analisis | Semua ulasan satu analisis, bisa dicari dan disaring per sentimen dan per topik | 12, ditambah tombol filter topik |
 | Halaman Ulasan Topik | Semua ulasan satu topik keluhan, dibuka dari tombol "Lihat semua ulasan topik ini" di Detail Topik | Tidak ada di desain |
 | Halaman Detail Ulasan | Satu ulasan utuh, tanggal, topik, aplikasi, dan keyakinan model | 13 |
 
@@ -56,6 +56,32 @@ Permintaan halaman 2: server mengurutkan lagi, kali ini sedikit berbeda,
 Database tidak menjamin urutan yang sama untuk nilai yang sama. Dengan id sebagai penentu kedua, setiap ulasan punya tempat yang pasti, sehingga tidak ada ulasan ganda atau terlewat antarhalaman. Aturan ini juga berlaku untuk ulasan tanpa tanggal, yang semuanya punya "tanggal" sama, yaitu kosong.
 
 Kata kunci dan sentimen hanya **menyaring**, tidak mengubah urutan. Ulasan yang cocok tetap muncul dengan urutan yang sama seperti di daftar lengkap.
+
+## Filter topik
+
+Di tab Ulasan, di samping kolom cari ada tombol **filter topik** (ikon garis bertingkat). Tombol ini membuka lembar dari bawah berisi "Semua topik" dan setiap topik keluhan beserta jumlah ulasannya. Topik yang dipilih tampil sebagai chip "Topik: Masalah Login" yang bisa dihapus dengan tanda silang.
+
+```text
+┌──────────────────────────────┬────┐
+│ 🔍 Cari ulasan...            │ ☰  │   ← tombol filter topik
+└──────────────────────────────┴────┘
+[Semua] [Positif] [Netral] [Negatif]
+[Topik: Masalah Login ✕]
+117 ditemukan
+```
+
+Topik keluhan hanya dibentuk dari ulasan negatif (PRD 7.4). Karena itu filter topik dan chip sentimen saling menyesuaikan:
+
+| Tindakan | Akibatnya |
+|---|---|
+| Memilih topik | Chip sentimen pindah ke **Negatif** |
+| Memilih Positif atau Netral | Topik dihapus, karena tidak ada ulasan positif atau netral di topik mana pun |
+| Memilih Semua | Topik tetap. Hasilnya sama dengan Negatif, karena semua ulasan topik memang negatif |
+| Menghapus chip topik | Kembali ke semua topik. Sentimen tidak berubah |
+
+Tanpa aturan ini, pengguna bisa memilih Positif dan Masalah Login sekaligus, lalu mendapat daftar kosong tanpa tahu sebabnya.
+
+Tombol filter hanya tampil jika topik dibentuk dan sudah selesai dimuat. Analisis yang negatifnya kurang dari 20, seperti Ulasan Flip, tidak punya tombol ini. Halaman Ulasan Topik juga tidak, karena topiknya sudah pasti.
 
 ## Belum ada ulasan dan tidak cocok
 

@@ -55,4 +55,4 @@ Desain 11 memberi setiap topik ikon, misalnya gembok untuk Masalah Login. Nama t
 
 ## Menu Topik memuat ulang
 
-`HalamanTopik` memuat ulang setiap kali tab Topik dibuka lagi, lewat `didUpdateWidget`, sama seperti Beranda. Pengguna juga bisa menarik halaman ke bawah untuk memuat ulang.
+`HalamanTopik` memuat ulang setiap kali tab Topik dibuka lagi, dan setiap kali pengguna kembali dari halaman lain saat tab Topik aktif (`versiData` berubah), lewat `didUpdateWidget`, sama seperti Beranda. Pengguna juga bisa menarik halaman ke bawah untuk memuat ulang.

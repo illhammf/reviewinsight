@@ -1,0 +1,121 @@
+nama_pengguna,ulasan,rating,tanggal
+pengguna_001,Verifikasi akun error terus dari kemarin,2,2026-11-01
+pengguna_022,Sudah ganti sandi tetap tidak bisa masuk,2,2026-11-01
+pengguna_043,Topup saldo gagal terus,1,2026-11-01
+pengguna_064,"Gagal login terus, katanya sandi salah",1,2026-11-01
+pengguna_106,Biasa saja seperti aplikasi lain,3,2026-11-01
+pengguna_002,"Tampilan baru jelek, tombol susah dicari",2,2026-11-02
+pengguna_023,Loading lama dan sering macet,2,2026-11-02
+pengguna_044,Akun saya keluar sendiri dan tidak bisa login lagi,1,2026-11-02
+pengguna_065,"Setiap buka aplikasi disuruh login ulang, ribet",1,2026-11-02
+pengguna_085,Sudah ganti sandi tetap tidak bisa masuk,2,2026-11-02
+pengguna_086,"Warna desain baru bikin mata sakit, kurang nyaman",2,2026-11-02
+pengguna_107,"Mantap, transaksi cepat",5,2026-11-02
+pengguna_003,Customer servicenya ramah sekali,5,2026-11-03
+pengguna_024,Sudah ganti sandi tetap tidak bisa masuk,1,2026-11-03
+pengguna_045,Fitur lengkap dan praktis,4,2026-11-03
+pengguna_066,Apakah bisa dipakai di tablet?,3,2026-11-03
+pengguna_087,Senang pakai aplikasi ini,5,2026-11-03
+pengguna_108,Aplikasi hang waktu buka halaman riwayat,2,2026-11-03
+pengguna_004,Sering crash saat dibuka,1,2026-11-04
+pengguna_025,Lupa password tapi email reset tidak terkirim,1,2026-11-04
+pengguna_046,Aplikasi lemot sekali sejak update,1,2026-11-04
+pengguna_067,"Setiap buka aplikasi disuruh login ulang, ribet",1,2026-11-04
+pengguna_088,Tidak bisa masuk akun setelah update terbaru,1,2026-11-04
+pengguna_109,"Pelayanan ramah dan responsif, puas",5,2026-11-04
+pengguna_005,Login pakai nomor HP gagal terus,1,2026-11-05
+pengguna_026,"Refund tidak kunjung cair, kecewa",1,2026-11-05
+pengguna_047,Apakah bisa dipakai di tablet?,3,2026-11-05
+pengguna_068,"Cepat dan mudah, recommended",5,2026-11-05
+pengguna_110,Topup saldo gagal terus,2,2026-11-05
+pengguna_006,Aplikasinya bagus dan mudah dipakai,5,2026-11-06
+pengguna_027,"Sangat praktis, tidak perlu antre",4,2026-11-06
+pengguna_048,"Tampilan baru jelek, tombol susah dicari",1,2026-11-06
+pengguna_069,"Promo menarik, saya suka",4,2026-11-06
+pengguna_089,"Cepat dan mudah, recommended",5,2026-11-06
+pengguna_090,Loading lama dan sering macet,2,2026-11-06
+pengguna_111,Suka dengan fitur barunya,5,2026-11-06
+pengguna_007,"Sangat praktis, tidak perlu antre",4,2026-11-07
+pengguna_028,"Keren, tidak pernah ada masalah",5,2026-11-07
+pengguna_049,Semoga ada fitur baru bulan depan,3,2026-11-07
+pengguna_070,"Warna desain baru bikin mata sakit, kurang nyaman",1,2026-11-07
+pengguna_112,"OTP lambat sekali datangnya, kecewa",2,2026-11-07
+pengguna_008,"Oke banget, tidak ada keluhan",5,2026-11-08
+pengguna_029,"Terbaik, sudah langganan bertahun-tahun",5,2026-11-08
+pengguna_050,Saldo hilang setelah transfer,2,2026-11-08
+pengguna_071,Kode OTP tidak muncul padahal sinyal penuh,2,2026-11-08
+pengguna_091,Semoga ada fitur baru bulan depan,3,2026-11-08
+pengguna_092,Saya pakai untuk bayar listrik,3,2026-11-08
+pengguna_113,Update terakhir ukurannya besar,3,2026-11-08
+pengguna_009,"Pengirimannya cepat, mantap",5,2026-11-09
+pengguna_030,Saldo hilang setelah transfer,1,2026-11-09
+pengguna_051,Login pakai nomor HP gagal terus,2,2026-11-09
+pengguna_072,Nyaman dipakai setiap hari,5,2026-11-09
+pengguna_093,Pembayaran gagal tapi uang terpotong,1,2026-11-09
+pengguna_114,"Mantap, transaksi cepat",5,2026-11-09
+pengguna_010,"Sangat memuaskan, terima kasih",4,2026-11-10
+pengguna_031,Aplikasi hang waktu buka halaman riwayat,2,2026-11-10
+pengguna_052,Loading lama dan sering macet,1,2026-11-10
+pengguna_073,"Setiap buka aplikasi disuruh login ulang, ribet",2,2026-11-10
+pengguna_094,Sangat membantu untuk kebutuhan sehari-hari,4,2026-11-10
+pengguna_115,Fitur lengkap dan praktis,5,2026-11-10
+pengguna_011,Kode OTP tidak muncul padahal sinyal penuh,2,2026-11-11
+pengguna_032,"Aman dan terpercaya, top",5,2026-11-11
+pengguna_053,Customer service tidak membantu sama sekali,2,2026-11-11
+pengguna_074,Akun saya keluar sendiri dan tidak bisa login lagi,2,2026-11-11
+pengguna_095,Aplikasi lemot sekali sejak update,1,2026-11-11
+pengguna_116,Aplikasinya bagus dan mudah dipakai,5,2026-11-11
+pengguna_012,Kapan ada promo lagi?,3,2026-11-12
+pengguna_033,Mohon info cara ganti nomor HP,3,2026-11-12
+pengguna_054,"Gagal login terus, katanya sandi salah",2,2026-11-12
+pengguna_075,Tolong tambahkan mode gelap,3,2026-11-12
+pengguna_117,Customer servicenya ramah sekali,4,2026-11-12
+pengguna_013,"Gagal login terus, katanya sandi salah",2,2026-11-13
+pengguna_034,"Aman dan terpercaya, top",5,2026-11-13
+pengguna_055,"Keren, tidak pernah ada masalah",5,2026-11-13
+pengguna_076,Nyaman dipakai setiap hari,5,2026-11-13
+pengguna_096,Mohon info cara ganti nomor HP,3,2026-11-13
+pengguna_097,Saya baru coba hari ini,3,2026-11-13
+pengguna_118,Aplikasi hang waktu buka halaman riwayat,1,2026-11-13
+pengguna_014,"HP jadi panas, aplikasinya berat dan lag",1,2026-11-14
+pengguna_035,Sering crash saat dibuka,2,2026-11-14
+pengguna_056,Aplikasi terbaik untuk belanja online,4,2026-11-14
+pengguna_077,Update terakhir ukurannya besar,3,2026-11-14
+pengguna_098,Prosesnya lancar dan aman,4,2026-11-14
+pengguna_119,Sangat membantu untuk kebutuhan sehari-hari,5,2026-11-14
+pengguna_015,"Promo menarik, saya suka",4,2026-11-15
+pengguna_036,"OTP lambat sekali datangnya, kecewa",1,2026-11-15
+pengguna_057,"HP jadi panas, aplikasinya berat dan lag",2,2026-11-15
+pengguna_078,Saya pakai untuk bayar listrik,3,2026-11-15
+pengguna_099,Dipakai untuk kirim uang ke keluarga,3,2026-11-15
+pengguna_120,"Oke banget, tidak ada keluhan",5,2026-11-15
+pengguna_016,Biasa saja seperti aplikasi lain,3,2026-11-16
+pengguna_037,Login pakai nomor HP gagal terus,2,2026-11-16
+pengguna_058,Lupa password tapi email reset tidak terkirim,1,2026-11-16
+pengguna_079,"Refund tidak kunjung cair, kecewa",2,2026-11-16
+pengguna_100,Senang pakai aplikasi ini,5,2026-11-16
+pengguna_017,Tulisan terlalu kecil dan menu ribet,1,2026-11-17
+pengguna_038,Tidak bisa masuk akun setelah update terbaru,2,2026-11-17
+pengguna_059,"Pengirimannya cepat, mantap",5,2026-11-17
+pengguna_080,Akun saya keluar sendiri dan tidak bisa login lagi,1,2026-11-17
+pengguna_101,Tidak bisa masuk akun setelah update terbaru,1,2026-11-17
+pengguna_018,Kode OTP tidak muncul padahal sinyal penuh,2,2026-11-18
+pengguna_039,Lupa password tapi email reset tidak terkirim,1,2026-11-18
+pengguna_060,"HP jadi panas, aplikasinya berat dan lag",1,2026-11-18
+pengguna_081,Suka dengan fitur barunya,4,2026-11-18
+pengguna_102,Kapan ada promo lagi?,3,2026-11-18
+pengguna_019,"Sangat memuaskan, terima kasih",5,2026-11-19
+pengguna_040,"OTP lambat sekali datangnya, kecewa",2,2026-11-19
+pengguna_061,"Terbaik, sudah langganan bertahun-tahun",4,2026-11-19
+pengguna_082,Dipakai untuk kirim uang ke keluarga,3,2026-11-19
+pengguna_103,Pembayaran gagal tapi uang terpotong,1,2026-11-19
+pengguna_020,Saya baru coba hari ini,3,2026-11-20
+pengguna_041,Aplikasi lemot sekali sejak update,2,2026-11-20
+pengguna_062,Prosesnya lancar dan aman,5,2026-11-20
+pengguna_083,Verifikasi akun error terus dari kemarin,1,2026-11-20
+pengguna_104,Sering crash saat dibuka,1,2026-11-20
+pengguna_021,Tolong tambahkan mode gelap,3,2026-11-21
+pengguna_042,Aplikasi terbaik untuk belanja online,4,2026-11-21
+pengguna_063,"Pelayanan ramah dan responsif, puas",4,2026-11-21
+pengguna_084,Verifikasi akun error terus dari kemarin,2,2026-11-21
+pengguna_105,Kecewa dengan layanan akhir-akhir ini,2,2026-11-21

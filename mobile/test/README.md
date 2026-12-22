@@ -21,7 +21,7 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `penyimpanan_email_test.dart` | Email "Ingat saya" tersimpan, terbaca, dan terhapus |
 | `presenter_akun_test.dart` | Keputusan setiap halaman akun, termasuk ketukan ganda dan gangguan |
 | `alur_akun_test.dart` | Alur akun di layar, isi otomatis, mode contoh, layar kecil, dan keyboard |
-| `format_test.dart` | Titik ribuan, nama bulan, dan tanggal pendek untuk grafik |
+| `format_test.dart` | Titik ribuan, nama bulan, tanggal pendek untuk grafik, dan ukuran file yang dibulatkan ke atas |
 | `persentase_test.dart` | `bagiPersen()`: jumlahnya 100, atau kurang jika ada sisa yang tidak masuk topik |
 | `analisis_test.dart` | Total dan persentase sentimen, serta pemilihan analisis selesai terbaru |
 | `intisari_test.dart` | Kalimat intisari, termasuk sentimen yang sama banyak dan angka yang mirip setelah dibulatkan |
@@ -32,8 +32,17 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `presenter_topik_test.dart` | Keputusan menu Topik dan Detail Topik, termasuk analisis yang dihapus dan gagal memuat ulang |
 | `alur_analisis_test.dart` | Menu bawah, Beranda, dan Daftar Analisis di layar, termasuk layar kecil dan huruf besar |
 | `alur_detail_test.dart` | Detail Analisis, tab Ringkasan, Sentimen, dan Topik, Detail Topik, dan menu Topik di layar, termasuk layar kecil, layar mendatar, dan huruf besar |
-| `presenter_ulasan_test.dart` | Keputusan daftar ulasan: halaman pertama dan berikutnya, satu permintaan dalam satu waktu, jeda mengetik, jawaban basi, belum ada dan tidak cocok |
-| `alur_ulasan_test.dart` | Tab Ulasan, chip, pencarian, gulir sampai habis, gagal dan Coba lagi, Ulasan Topik, Detail Ulasan, layar kecil, layar mendatar, dan keyboard |
+| `presenter_ulasan_test.dart` | Keputusan daftar ulasan: halaman pertama dan berikutnya, satu permintaan dalam satu waktu, jeda mengetik, jawaban basi, belum ada dan tidak cocok, serta filter topik yang menyesuaikan sentimen |
+| `alur_ulasan_test.dart` | Tab Ulasan, chip, pencarian, filter topik, gulir sampai habis, gagal dan Coba lagi, Ulasan Topik, Detail Ulasan, layar kecil, layar mendatar, dan keyboard |
+| `pembaca_csv_test.dart` | Pembaca CSV: koma dan titik koma, BOM, tanda kutip, baris baru di dalam kutip, akhir baris Windows, dan tanda kutip yang tidak ditutup |
+| `pemeriksa_berkas_test.dart` | Urutan pemeriksaan file dan pesannya, batas tepat 5.242.880 byte dan 5.000 baris (dibuat di memori), serta pemeriksaan di isolate |
+| `validasi_unggah_test.dart` | Nama analisis dan nama aplikasi: wajib, batas panjang, dan spasi di ujung |
+| `unggahan_contoh_test.dart` | Tiruan backend unggahan: baris kosong, duplikat (teks, rating, dan tanggal), rating dan tanggal tidak sesuai, perubahan status, tebakan sentimen, topik, dan tren |
+| `kalimat_berkas_test.dart` | Kalimat keterangan file, termasuk angka nol yang tidak disebut |
+| `presenter_unggah_test.dart` | Keputusan Unggah Dataset: memilih dan batal, hasil pemeriksaan terlambat, semua kesalahan isian, penolakan backend, dan gangguan |
+| `presenter_status_proses_test.dart` | Polling Status Proses: setiap 3 detik, berhenti di Selesai atau Gagal, jeda di latar belakang, gangguan sementara, dan analisis yang dihapus |
+| `alur_unggah_test.dart` | Unggah Dataset dan Status Proses di layar, dari Analisis Baru sampai Lihat Hasil dan Unggah Ulang, termasuk layar kecil, layar mendatar, huruf besar, dan keyboard |
+| `contoh_csv_test.dart` | Setiap file di `docs/contoh_csv/` memberi hasil sesuai README folder itu |
 | `bantuan_uji.dart` | Penyimpanan dan layanan tiruan untuk file lain. Bukan pengujian |
 
 Tambahkan pengujian setiap ada fitur atau perilaku baru. Nama filenya harus berakhiran `_test.dart` agar dibaca Flutter.
@@ -101,6 +110,32 @@ await tester.pump(const Duration(milliseconds: 400)); // waktu maju 0,4 detik
 ```
 
 Pengujian presenter memakai `jedaCari` yang lebih pendek, atau `Duration.zero`.
+
+Status Proses bertanya setiap 3 detik, dan layanan contoh mengubah status menurut umur unggahan. Keduanya diuji tanpa menunggu sungguhan. Jarak bertanya dimajukan dengan `pump`, sedangkan jam layanan contoh diganti dengan variabel biasa:
+
+```dart
+var waktu = DateTime(2026, 12, 13, 10);
+await bukaAplikasi(tester, pemilih: pemilih, sekarang: () => waktu);
+// ...unggah file...
+waktu = waktu.add(const Duration(seconds: 3));        // jam layanan maju
+await tester.pump(const Duration(seconds: 3));        // pewaktu polling maju
+```
+
+## Pemilih file tiruan
+
+Pemilih file Android tidak bisa dibuka di pengujian. `PemilihBerkasPalsu` langsung mengembalikan file buatan, atau bisa diatur untuk batal, ditahan, atau gagal:
+
+```dart
+final pemilih = PemilihBerkasPalsu(buatBerkas('ulasan\nBagus\n'));
+pemilih.berkas = null;                       // pengguna batal memilih
+pemilih.kesalahan = Exception('rusak');      // pemilih gagal dibuka
+```
+
+`buatBerkas()` mengubah teks menjadi `BerkasCsv` bernama `ulasan.csv`. File besar, misalnya 5 MB lebih satu byte, juga dibuat di memori, bukan dibaca dari disk, agar pengujian tetap berjalan di komputer mana pun.
+
+## File contoh dari folder docs
+
+`contoh_csv_test.dart` membaca file sungguhan dari `../docs/contoh_csv/`. Jalurnya dimulai dengan `..` karena `flutter test` berjalan dari folder `mobile/`. Pengujian ini juga gagal jika ada file contoh baru yang belum diberi pemeriksaan, agar tabel di README folder itu tidak tertinggal.
 
 ## Mencari grafik di layar
 

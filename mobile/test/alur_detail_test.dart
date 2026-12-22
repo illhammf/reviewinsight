@@ -241,15 +241,9 @@ void main() {
       expect(find.textContaining('hanya 0'), findsNothing);
     });
 
-    testWidgets('analisis yang belum selesai membuka Status Proses', (
-      tester,
-    ) async {
-      await masuk(tester);
-
-      await bukaDetail(tester, 'Ulasan DANA');
-
-      expect(find.text('Status Proses'), findsOneWidget);
-    });
+    // Analisis yang belum selesai membuka Status Proses. Itu diuji di
+    // alur_unggah_test.dart karena putaran di halaman itu terus bergerak,
+    // sehingga pumpAndSettle di file ini tidak dapat dipakai.
 
     testWidgets('gagal memuat dapat dicoba lagi', (tester) async {
       const hasil = HasilSentimen(positif: 30, netral: 10, negatif: 20);

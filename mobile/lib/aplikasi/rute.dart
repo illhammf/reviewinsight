@@ -1,5 +1,7 @@
 // Daftar nama rute, yaitu alamat setiap halaman di dalam aplikasi.
 
+import 'package:flutter/widgets.dart';
+
 /// Nama semua rute.
 ///
 /// Dikumpulkan di satu tempat agar salah ketik langsung ketahuan saat kode
@@ -26,10 +28,12 @@ abstract final class Rute {
   /// Halaman utama dengan menu bawah. Argumennya data `Pengguna`.
   static const beranda = '/beranda';
 
-  /// Pengisian data analisis baru.
+  /// Unggah Dataset untuk analisis baru. Argumennya boleh kosong, atau
+  /// `ArgumenUnggah` untuk mengisi nama dari Unggah Ulang.
   static const unggah = '/unggah';
 
-  /// Hasil atau status satu analisis. Argumennya data `Analisis`.
+  /// Hasil satu analisis jika sudah selesai, atau Status Proses jika belum.
+  /// Argumennya data `Analisis`.
   static const detailAnalisis = '/detail-analisis';
 
   /// Kata kunci dan contoh ulasan satu topik. Argumennya
@@ -43,3 +47,11 @@ abstract final class Rute {
   /// `ArgumenDetailUlasan`.
   static const detailUlasan = '/detail-ulasan';
 }
+
+/// Pengamat perpindahan halaman, dipasang di `MaterialApp`.
+///
+/// Halaman utama memakainya untuk mengetahui kapan pengguna kembali dari
+/// halaman lain, misalnya setelah mengunggah file, lalu memuat ulang data.
+/// Hanya `PageRoute` yang diamati, sehingga dialog dan lembar bawah yang
+/// ditutup tidak ikut memicu muat ulang.
+final pengamatRute = RouteObserver<PageRoute<void>>();

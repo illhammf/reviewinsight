@@ -1,6 +1,7 @@
 // Antarmuka layanan analisis: daftar hal yang harus bisa dilakukan backend.
 
 import 'analisis.dart';
+import 'berkas_csv.dart';
 import 'detail_topik.dart';
 import 'hasil_ulasan.dart';
 import 'rincian_analisis.dart';
@@ -27,6 +28,20 @@ class GagalAnalisis implements Exception {
   final JenisGagalAnalisis jenis;
 }
 
+/// Dilempar [LayananAnalisis.unggah] jika isian atau file ditolak backend.
+///
+/// Pada layanan API, ini jawaban 422 beserta pesannya.
+class DatasetDitolak implements Exception {
+  /// Membuat penolakan karena [alasan].
+  const DatasetDitolak(this.alasan, {this.petunjuk});
+
+  /// Kesalahan yang ditemukan, misalnya "Kolom ulasan tidak ditemukan."
+  final String alasan;
+
+  /// Cara memperbaikinya, jika backend memberikannya.
+  final String? petunjuk;
+}
+
 /// Layanan analisis yang dikenal oleh presenter.
 ///
 /// Tidak ada fungsi yang menerima email atau nomor pengguna. Layananlah yang
@@ -38,6 +53,23 @@ abstract interface class LayananAnalisis {
 
   /// Menghapus analisis bernomor [id] beserta hasilnya.
   Future<void> hapus(int id);
+
+  /// Mengirim [berkas] untuk dianalisis dengan [nama] dan [namaAplikasi].
+  ///
+  /// Backend memeriksa ulang isian dan file, melewati baris kosong dan
+  /// duplikat, lalu menyimpan analisis baru berstatus Menunggu. Yang
+  /// dikembalikan adalah analisis itu beserta keterangan filenya. Melempar
+  /// [DatasetDitolak] jika isian atau file tidak lolos pemeriksaan.
+  Future<Analisis> unggah({
+    required String nama,
+    required String namaAplikasi,
+    required BerkasCsv berkas,
+  });
+
+  /// Mengambil analisis bernomor [id] dengan status terbarunya.
+  ///
+  /// Dipakai Status Proses untuk menanyakan status secara berkala.
+  Future<Analisis> ambilAnalisis(int id);
 
   /// Mengambil topik dan tren milik analisis bernomor [id].
   ///

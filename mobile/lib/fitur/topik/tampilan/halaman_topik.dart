@@ -19,13 +19,22 @@ import 'kontrak_topik.dart';
 /// keduanya memakai [DaftarTopik].
 class HalamanTopik extends StatefulWidget {
   /// Membuat halaman menu Topik.
-  const HalamanTopik({required this.layanan, required this.aktif, super.key});
+  const HalamanTopik({
+    required this.layanan,
+    required this.aktif,
+    this.versiData = 0,
+    super.key,
+  });
 
   /// Sumber data analisis dan topik.
   final LayananAnalisis layanan;
 
   /// Apakah tab ini yang sedang dibuka.
   final bool aktif;
+
+  /// Bertambah setiap kali pengguna kembali dari halaman lain. Jika berubah
+  /// saat tab ini dibuka, datanya dimuat ulang.
+  final int versiData;
 
   /// Membuat penyimpan keadaan halaman.
   @override
@@ -53,12 +62,14 @@ class _HalamanTopikState extends State<HalamanTopik>
     _presenter.muat();
   }
 
-  /// Memuat ulang setiap kali pengguna kembali ke tab ini, karena analisis
-  /// mungkin baru selesai atau dihapus.
+  /// Memuat ulang setiap kali pengguna kembali ke tab ini, atau kembali dari
+  /// halaman lain saat tab ini dibuka, karena analisis mungkin baru dibuat,
+  /// selesai, atau dihapus.
   @override
   void didUpdateWidget(HalamanTopik lama) {
     super.didUpdateWidget(lama);
-    if (widget.aktif && !lama.aktif) _presenter.muat();
+    final kembali = widget.versiData != lama.versiData;
+    if (widget.aktif && (!lama.aktif || kembali)) _presenter.muat();
   }
 
   /// Memberi tahu presenter bahwa halaman sudah ditutup.

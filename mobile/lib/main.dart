@@ -9,6 +9,7 @@ import 'fitur/akun/model/layanan_akun_contoh.dart';
 import 'fitur/akun/model/penyimpanan_email.dart';
 import 'fitur/analisis/model/layanan_analisis_contoh.dart';
 import 'fitur/pembuka/model/penyimpanan_onboarding.dart';
+import 'fitur/unggah/model/pemilih_berkas.dart';
 
 /// Menjalankan aplikasi dengan penyimpanan dan layanan yang dipilih di sini.
 ///
@@ -29,6 +30,7 @@ void main() {
       penyimpananEmail: PenyimpananEmailLokal(),
       layananAkun: layananAkun,
       layananAnalisis: layananAnalisis,
+      pemilihBerkas: const PemilihBerkasSistem(),
     ),
   );
 }

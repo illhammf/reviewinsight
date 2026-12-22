@@ -8,6 +8,7 @@ Daftar ulasan mengikuti `docs/design/12-Daftar Ulasan.png`, dan Detail Ulasan me
 | `daftar_ulasan.dart` | Kolom cari, chip, jumlah, kartu, dan bagian bawah dalam satu daftar gulir. Dipakai tab Ulasan dan Ulasan Topik | Susunan daftar atau cara memuat berikutnya berubah |
 | `kartu_ulasan.dart` | Satu kartu ulasan. Juga `LabelSentimen` dan `Bintang`, yang dipakai Detail Ulasan | Isi kartu berubah |
 | `pilihan_sentimen.dart` | Empat chip: Semua, Positif, Netral, Negatif | Pilihan saringan berubah |
+| `pilihan_topik.dart` | Tombol filter topik di samping kolom cari dan lembar pilihan topik yang muncul dari bawah | Cara memilih topik berubah |
 | `halaman_ulasan_topik.dart` | Halaman Ulasan Topik dan `ArgumenUlasanTopik` | Isi kepala halaman berubah |
 | `halaman_detail_ulasan.dart` | Halaman Detail Ulasan dan `ArgumenDetailUlasan` | Baris keterangan ulasan berubah |
 
@@ -25,6 +26,23 @@ DaftarUlasan(analisis: analisis, layanan: layanan, idTopik: 41, kepala: ...)
 ```
 
 Seluruh isinya, mulai dari kolom cari sampai catatan AI, berada dalam **satu** `CustomScrollView`. Jadi kolom cari ikut tergulir ke atas bersama ulasan, dan layar kecil tetap punya ruang untuk membaca.
+
+## Lembar pilihan topik
+
+`bukaPilihanTopik()` membuka lembar dari bawah layar dengan `showModalBottomSheet`, lalu menunggu pilihan pengguna:
+
+```dart
+final pilihan = await bukaPilihanTopik(context, topik, terpilih);
+// null       → lembar ditutup tanpa memilih, tidak ada yang berubah
+// semuaTopik → "Semua topik" (angka 0)
+// angka lain → nomor topik yang dipilih
+```
+
+Hasil `null` sudah dipakai untuk "ditutup tanpa memilih". Karena itu "Semua topik" diberi angka khusus `semuaTopik = 0`, yang tidak mungkin menjadi nomor topik sungguhan.
+
+Isinya memakai `RadioGroup` dan `RadioListTile`. Lingkaran pilihan membuat jelas bahwa hanya satu topik yang bisa dipilih. Lembar langsung tertutup begitu satu topik ditekan, jadi tidak perlu tombol Terapkan. Di bawahnya ada catatan "Topik hanya berisi ulasan negatif." agar perpindahan chip ke Negatif tidak mengejutkan.
+
+Tombol filter berwarna ungu penuh saat ada topik terpilih, dan keterangan untuk pembaca layar menyebut topiknya, misalnya "Filter topik, Masalah Login dipilih".
 
 ## Mendeteksi daftar hampir habis
 

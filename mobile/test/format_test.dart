@@ -38,4 +38,18 @@ void main() {
     expect(formatTanggalPendek(DateTime(2025, 6, 1)), '1 Jun');
     expect(formatTanggalPendek(DateTime(2025, 12, 31)), '31 Des');
   });
+
+  test('ukuran file ditulis dalam KB atau MB, dibulatkan ke atas', () {
+    expect(formatUkuran(0), '0 KB');
+    expect(formatUkuran(1), '1 KB');
+    expect(formatUkuran(1024), '1 KB');
+    expect(formatUkuran(250 * 1024 + 1), '251 KB');
+    expect(formatUkuran(1024 * 1024 - 1), '1.024 KB');
+    expect(formatUkuran(1024 * 1024), '1,0 MB');
+    expect(formatUkuran(5 * 1024 * 1024), '5,0 MB');
+    // Satu byte di atas batas tidak boleh tertulis 5,0 MB, karena pengguna
+    // akan bingung mengapa filenya ditolak.
+    expect(formatUkuran(5 * 1024 * 1024 + 1), '5,1 MB');
+    expect(formatUkuran(6501171), '6,2 MB');
+  });
 }

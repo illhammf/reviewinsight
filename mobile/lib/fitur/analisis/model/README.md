@@ -4,16 +4,19 @@ Bagian ini menyediakan data analisis. Tidak ada kode tampilan di sini.
 
 | File | Penjelasan | Diubah jika |
 |---|---|---|
-| `analisis.dart` | Bentuk data: analisis, status, dan hasil sentimen. Juga `analisisSelesaiTerbaru()`, yang dipakai Beranda dan menu Topik | Ada keterangan baru tentang analisis |
+| `analisis.dart` | Bentuk data: analisis, status, hasil sentimen, dan `KeteranganBerkas` (jumlah ulasan diterima dan baris yang dilewati). Juga `analisisSelesaiTerbaru()`, yang dipakai Beranda dan menu Topik | Ada keterangan baru tentang analisis |
 | `rincian_analisis.dart` | Topik keluhan dan tren waktu satu analisis | Detail Analisis membutuhkan data baru |
 | `detail_topik.dart` | Kata kunci dan contoh ulasan satu topik | Detail Topik membutuhkan data baru |
 | `ulasan.dart` | Satu ulasan: teks, sentimen, rating, tanggal, topik, dan keyakinan model (`skor`) | Ulasan punya keterangan baru. Nama pengulas tidak boleh ditambahkan (PRD 10) |
 | `hasil_ulasan.dart` | Satu halaman ulasan, jumlah semua yang cocok, dan tanda masih ada halaman berikutnya | Server mengirim keterangan baru tentang halaman |
 | `persentase.dart` | Fungsi `bagiPersen()` untuk membagi 100% tanpa selisih pembulatan | Jarang. Aturan pembulatannya sudah diuji |
-| `layanan_analisis.dart` | Daftar kemampuan yang harus disediakan backend | Halaman memerlukan kemampuan baru, misalnya unggah |
+| `berkas_csv.dart` | `BerkasCsv`, nama dan isi file yang dipilih pengguna | Jarang |
+| `layanan_analisis.dart` | Daftar kemampuan yang harus disediakan backend, termasuk `unggah()` dan `ambilAnalisis()`, serta kesalahan `GagalAnalisis` dan `DatasetDitolak` | Halaman memerlukan kemampuan baru |
 | `layanan_analisis_contoh.dart` | Pengganti backend untuk sementara, termasuk pencarian dan pembagian halaman ulasan | Cara memeriksa pemilik data atau menyaring ulasan berubah |
 | `data_contoh.dart` | Isi data contoh: analisis, rinciannya, bahan kalimat setiap topik (`topikContoh`), dan analisis yang ulasannya tanpa rating (`tanpaRatingContoh`) | Anda ingin menambah atau mengubah data contoh |
 | `ulasan_contoh.dart` | Membuat ribuan ulasan contoh dari potongan kalimat | Cara membuat ulasan contoh berubah |
+| `unggahan_contoh.dart` | Tiruan backend untuk file yang diunggah: memeriksa ulang, membersihkan baris, menyimpan di memori, dan mengubah status menurut waktu. **Hapus saat backend ada** | Aturan pembersihan di PRD berubah |
+| `pengolah_contoh.dart` | Tiruan model AI: menebak sentimen dari daftar kata, membentuk topik dari kamus kecil, dan menyusun tren. **Hapus saat backend ada** | Anda ingin hasil contoh yang lain |
 
 ## Status memakai sealed class
 
@@ -134,6 +137,50 @@ Layanan contoh juga memeriksa bahwa rincian, detail topik, dan ulasan yang dimin
 
 Pemeriksaan di HP saja tidak cukup. Backend tetap wajib memeriksa pemilik data pada setiap permintaan.
 
+## Unggahan contoh
+
+Selama backend belum ada, file yang diunggah di aplikasi diproses oleh dua file tiruan. Keduanya sengaja dipisah dari data contoh lain, agar mudah dihapus bersama saat backend siap.
+
+```text
+LayananAnalisisContoh.unggah()
+  └── UnggahanContoh.unggah()           unggahan_contoh.dart
+        ├── periksa nama dan file lagi   (seperti backend, tidak percaya aplikasi)
+        ├── bersihkanBaris()             baris kosong, rating, tanggal, duplikat
+        ├── tidak ada ulasan tersisa? ──> DatasetDitolak
+        └── simpan di memori, status Menunggu
+
+LayananAnalisisContoh.ambilAnalisis(id)
+  └── status dihitung dari umur unggahan
+        0–2 detik   Menunggu
+        2–6 detik   Diproses
+        6 detik ke atas, lalu olahUlasan()  pengolah_contoh.dart
+              ├── ada teks ──> Selesai, dengan sentimen, topik, dan tren
+              └── hanya emoji atau tanda baca ──> Gagal
+```
+
+Status tidak disimpan, melainkan **dihitung** setiap kali diminta, dari selisih waktu sekarang dan waktu unggah. Waktu sekarang diambil dari fungsi `sekarang` yang diberikan saat layanan dibuat. Aplikasi memakai `DateTime.now`. Pengujian memakai waktu tiruan yang bisa dimajukan sesuka hati, sehingga tidak perlu menunggu 6 detik sungguhan:
+
+```dart
+var waktu = DateTime(2026, 12, 13, 10);
+final layanan = LayananAnalisisContoh(sekarang: () => waktu, ...);
+// unggah...
+waktu = waktu.add(const Duration(seconds: 7));   // langsung Selesai
+```
+
+Hasil olahan dibuat sekali saja, saat pertama kali dibutuhkan, dengan `late final`:
+
+```dart
+late final HasilOlahan? olahan = olahUlasan(id, ulasan);
+```
+
+`late final` dengan nilai awal berarti nilainya baru dihitung saat pertama dibaca, lalu disimpan. Pembacaan berikutnya memakai hasil yang sama, termasuk jika hasilnya `null`.
+
+Aturan pembersihan baris di `bersihkanBaris()` adalah aturan backend menurut PRD 7.2, dan ditulis lengkap di [`docs/contoh_csv/README.md`](../../../../../docs/contoh_csv/README.md). Duplikat berarti teks ulasan, rating, **dan** tanggal sama, sehingga "bagus" dengan rating atau tanggal berbeda tetap diterima.
+
+`pengolah_contoh.dart` hanya meniru AI. Sentimen ditebak dari daftar kata seperti "bagus" dan "lemot", dengan kata penyangkal seperti "tidak" membalik artinya. Topik hanya dibentuk jika ulasan negatif minimal 20 (PRD 7.4), dari kamus empat topik: Masalah Login, Performa Aplikasi, Pembayaran, dan Tampilan. Tren dikelompokkan per hari jika rentangnya paling lama 31 hari, per minggu jika paling lama 26 minggu, dan per bulan jika lebih lama. Hasilnya cukup untuk mencoba alur aplikasi, tetapi jauh dari model AI sungguhan.
+
+Nomor unggahan dimulai dari 100, agar tidak bertabrakan dengan analisis contoh bawaan. Nomor ulasan dan topiknya dibuat dari nomor analisis (`id × 10.000` untuk ulasan dan `id × 100` untuk topik), sehingga dari nomor topik saja layanan bisa tahu analisis pemiliknya.
+
 ## Mengganti data contoh dengan API
 
 1. Buat kelas `LayananAnalisisApi` yang memakai `implements LayananAnalisis`.
@@ -141,6 +188,8 @@ Pemeriksaan di HP saja tidak cukup. Backend tetap wajib memeriksa pemilik data p
 3. Panggil GraphQL API di `ambilRincian()` dan `ambilDetailTopik()`, sesuai pembagian di PRD 5.5.3. Urutkan topik dari yang paling banyak.
 4. Panggil REST API `/api/v1/reviews` di `ambilUlasan()`. PRD 5.5.1 belum menulis parameternya. Usulannya `analysis_id`, `q`, `sentiment`, `topic_id`, dan `page`, dengan urutan seperti di atas. Ubah jawaban server menjadi `HasilUlasan`.
 5. Jika server menjawab bahwa analisis atau topik tidak ada, lempar `GagalAnalisis(JenisGagalAnalisis.tidakDitemukan)`.
-6. Ganti `LayananAnalisisContoh(...)` di `lib/main.dart` dengan kelas tersebut.
+6. Kirim file di `unggah()` ke `POST /api/v1/datasets` sebagai `multipart/form-data` berisi `nama`, `nama_aplikasi`, dan `file`. Jawaban 201 diubah menjadi `Analisis` dengan `KeteranganBerkas` dari `jumlah_ulasan`, `baris_kosong`, `ulasan_duplikat`, `rating_tidak_sesuai`, dan `tanggal_tidak_sesuai`. Jawaban 422 diubah menjadi `DatasetDitolak(pesan, petunjuk: petunjuk)`. Bentuk lengkapnya ada di [`docs/contoh_csv/README.md`](../../../../../docs/contoh_csv/README.md).
+7. Panggil `GET /api/v1/analyses/{id}` di `ambilAnalisis()`. Status Proses memanggilnya setiap 3 detik.
+8. Ganti `LayananAnalisisContoh(...)` di `lib/main.dart` dengan kelas tersebut, lalu hapus `unggahan_contoh.dart`, `pengolah_contoh.dart`, dan file data contoh lain beserta pengujiannya.
 
 Presenter dan halaman tidak perlu diubah. Label "Data contoh" hilang dengan sendirinya, karena hanya muncul untuk layanan yang memakai `PunyaDataContoh`. Jangan memakai antarmuka itu pada layanan API.

@@ -9,7 +9,8 @@ Setiap fitur punya folder sendiri, sehingga kode yang saling berkaitan mudah dit
 | [`beranda/`](beranda/README.md) | Ringkasan analisis selesai yang terbaru |
 | [`analisis/`](analisis/README.md) | Daftar analisis, pencarian, hapus, dan Detail Analisis |
 | [`topik/`](topik/README.md) | Daftar topik keluhan, menu Topik, dan Detail Topik |
-| [`ulasan/`](ulasan/README.md) | Daftar ulasan yang bisa dicari dan dimuat bertahap, Ulasan Topik, dan Detail Ulasan |
+| [`ulasan/`](ulasan/README.md) | Daftar ulasan yang bisa dicari, disaring per sentimen dan topik, dan dimuat bertahap. Juga Ulasan Topik dan Detail Ulasan |
+| [`unggah/`](unggah/README.md) | Unggah Dataset (memilih dan memeriksa file CSV) dan Status Proses |
 | [`profil/`](profil/README.md) | Data akun dan tombol Keluar (sementara) |
 
 ## Pola Model-View-Presenter
@@ -52,7 +53,7 @@ Beranda meringkas data analisis, jadi ia mengambil model dari folder `analisis/`
 Buat folder dengan susunan berikut, lalu tambahkan README di setiap foldernya:
 
 ```text
-fitur/unggah/
+fitur/<nama>/
   model/
   tampilan/
   presenter/
@@ -60,4 +61,4 @@ fitur/unggah/
 
 Folder `model/` boleh tidak dibuat jika datanya sudah ada di fitur lain, seperti `topik/` dan `ulasan/`.
 
-Contoh paling sederhana ada di [`pembuka/`](pembuka/README.md). Contoh yang memuat data ada di [`analisis/`](analisis/README.md).
+Contoh paling sederhana ada di [`pembuka/`](pembuka/README.md). Contoh yang memuat data ada di [`analisis/`](analisis/README.md). Contoh yang bekerja dengan file dan waktu, yaitu memeriksa file di latar dan bertanya status berkala, ada di [`unggah/`](unggah/README.md).

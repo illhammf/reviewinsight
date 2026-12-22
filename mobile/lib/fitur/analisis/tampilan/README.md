@@ -6,14 +6,15 @@ Halaman Detail Analisis mengikuti desain 09, 10, dan 11. Perbedaannya dengan des
 
 | File | Penjelasan | Diubah jika |
 |---|---|---|
-| `halaman_daftar_analisis.dart` | Judul, kolom cari, daftar kartu, dan pertanyaan sebelum menghapus | Susunan halaman berubah |
+| `halaman_daftar_analisis.dart` | Judul, kolom cari, daftar kartu, dan pertanyaan sebelum menghapus. Memuat ulang saat tab dibuka dan saat pengguna kembali dari halaman lain (`aktif` dan `versiData`, sama seperti [Beranda](../../beranda/tampilan/README.md)) | Susunan halaman berubah |
 | `kartu_analisis.dart` | Satu kartu, beserta baris "Gojek • 1.250 ulasan • 20 Jun 2025" | Isi kartu berubah |
 | `label_status.dart` | Tulisan dan warna setiap status | Warna atau nama status berubah |
 | `keadaan_muat.dart` | Tampilan memuat, kosong, dan gagal | Kalimat atau tombolnya berubah |
 | `kontrak_analisis.dart` | Perintah yang boleh diberikan presenter | Presenter memerlukan perintah baru |
-| `halaman_detail_analisis.dart` | Bilah judul, kepala analisis, empat tab, dan isi setiap tab. Isi tab Ulasan adalah `DaftarUlasan` dari [tampilan ulasan](../../ulasan/tampilan/README.md) | Tab ditambah atau dikurangi |
+| `halaman_detail_analisis.dart` | Bilah judul, kepala analisis, empat tab, dan isi setiap tab. Isi tab Ulasan adalah `DaftarUlasan` dari [tampilan ulasan](../../ulasan/tampilan/README.md), yang juga menerima daftar topik untuk tombol filter topik | Tab ditambah atau dikurangi |
 | `kepala_analisis.dart` | Logo, nama, dan keterangan analisis di atas tab | Isi bagian atas berubah |
-| `tab_ringkasan.dart` | Donat, keterangan warnanya, kotak intisari, dan catatan AI | Isi tab Ringkasan berubah |
+| `tab_ringkasan.dart` | Donat, keterangan warnanya, kotak intisari, keterangan file, dan catatan AI | Isi tab Ringkasan berubah |
+| `catatan_berkas.dart` | Ikon dan kalimat keterangan file hasil unggahan, dari `kalimatBerkas()` | Tampilan keterangan file berubah |
 | `tab_sentimen.dart` | Grafik batang, keterangan warna, grafik tren atau penjelasannya | Isi tab Sentimen berubah |
 | `grafik_donat.dart` | Diagram donat yang digambar sendiri | Bentuk donat berubah |
 | `grafik_batang.dart` | Tiga batang dari `Container` biasa | Bentuk batang berubah |

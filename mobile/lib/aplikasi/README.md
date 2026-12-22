@@ -5,7 +5,7 @@ Folder ini menyatukan bagian-bagian aplikasi. Perubahan di sini terasa di semua 
 | File atau folder | Penjelasan |
 |---|---|
 | `aplikasi.dart` | Widget paling luar. Memasang tema dan menghubungkan nama rute dengan halamannya |
-| `rute.dart` | Daftar nama rute, yaitu alamat setiap halaman |
+| `rute.dart` | Daftar nama rute, yaitu alamat setiap halaman, dan `pengamatRute` |
 | `kerangka_utama.dart` | Halaman setelah masuk: menu bawah dan keempat tabnya |
 | `konten_bawaan.dart` | Nama aplikasi, tagline, dan isi onboarding |
 | `lisensi_font.dart` | Menyertakan lisensi font Inter di dalam aplikasi, karena diwajibkan oleh lisensinya |
@@ -54,6 +54,32 @@ Tiga hal yang perlu dipahami di file ini:
 
 Setiap tab juga menerima `aktif`. Ketika nilainya berubah menjadi `true`, halaman memuat ulang datanya. Karena itu angka di Beranda langsung benar setelah sebuah analisis dihapus.
 
+### Memuat ulang setelah kembali dari halaman lain
+
+Berpindah tab bukan satu-satunya saat data bisa berubah. Contohnya:
+
+```text
+Beranda ──Analisis Baru──> Unggah Dataset ──> Status Proses ──kembali──> Beranda
+```
+
+Selama pengguna di halaman lain, sebuah analisis baru dibuat. Saat kembali, Beranda tetap aktif, jadi `aktif` tidak berubah dan datanya tidak dimuat ulang. Analisis baru tidak muncul.
+
+Untuk mengatasinya, `KerangkaUtama` memakai **`RouteObserver`**, yaitu pengamat yang dipasang di `MaterialApp` dan mencatat setiap halaman yang dibuka dan ditutup:
+
+```dart
+// rute.dart
+final pengamatRute = RouteObserver<PageRoute<void>>();
+
+// aplikasi.dart
+MaterialApp(navigatorObservers: [pengamatRute], ...)
+```
+
+`KerangkaUtama` memakai `with RouteAware` dan mendaftar ke pengamat itu. Setiap kali halaman di atasnya ditutup dan `KerangkaUtama` terlihat lagi, pengamat memanggil `didPopNext()`. Di sana `_versiData` dinaikkan satu dan diteruskan ke Beranda, Daftar Analisis, dan Topik. Tab yang sedang aktif dan melihat `versiData` berubah akan memuat ulang datanya.
+
+Jenis `PageRoute` dipilih agar hanya halaman penuh yang dihitung. Dialog konfirmasi hapus atau lembar pilihan topik yang ditutup tidak membuat data dimuat ulang.
+
+Pendaftaran dilakukan di `didChangeDependencies()`, karena di `initState()` rute halaman belum bisa dibaca. Pendaftaran dilepas di `dispose()`.
+
 ## Menambah halaman baru
 
 Halaman yang bukan tab dibuka lewat rute. Tambahkan namanya di `rute.dart`:
@@ -75,16 +101,18 @@ Setelah itu halaman dapat dibuka dari mana saja:
 Navigator.pushNamed(context, Rute.privasi);
 ```
 
-Rute `unggah` masih membuka `HalamanSementara`. Rute `detailAnalisis` membuka Detail Analisis jika analisisnya selesai, dan masih membuka `HalamanSementara` berjudul "Status Proses" jika belum. Pemilihannya memakai `switch` pada status:
+Rute `detailAnalisis` membuka Detail Analisis jika analisisnya selesai, dan Status Proses jika belum. Analisis yang gagal juga membuka Status Proses, agar alasan gagalnya terbaca dan tombol Unggah Ulang tersedia. Pemilihannya memakai `switch` pada status:
 
 ```dart
 return switch (analisis.status) {
   Selesai(:final hasil) => HalamanDetailAnalisis(...),
-  _ => HalamanSementara(judul: 'Status Proses', ...),
+  _ => HalamanStatusProses(...),
 };
 ```
 
-`_` berarti "status lainnya". Saat halaman Status Proses selesai, cukup ganti baris itu.
+`_` berarti "status lainnya", yaitu Menunggu, Diproses, dan Gagal.
+
+Semua rute sekarang punya halaman sungguhan. `HalamanSementara` sudah dihapus.
 
 ## Mengirim data ke halaman lain
 
@@ -98,9 +126,10 @@ Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jika 
 
 | Rute | Argumen | Isinya |
 |---|---|---|
+| `unggah` | `ArgumenUnggah`, boleh tidak ada | Nama dan nama aplikasi yang sudah terisi, dipakai tombol Unggah Ulang |
 | `detailAnalisis` | `Analisis` | Analisis yang dibuka |
 | `detailTopik` | `ArgumenDetailTopik` | Topik, persentasenya, dan analisis pemiliknya |
 | `ulasanTopik` | `ArgumenUlasanTopik` | Topik dan analisis pemiliknya |
 | `detailUlasan` | `ArgumenDetailUlasan` | Ulasan, nama aplikasinya, dan apakah datanya contoh |
 
-Halaman yang membutuhkan layanan, seperti Ulasan Topik, juga menerima layanan dari `aplikasi.dart`, bukan membuatnya sendiri. Dengan begitu pengujian bisa memberi layanan palsu.
+Halaman yang membutuhkan layanan, seperti Ulasan Topik, juga menerima layanan dari `aplikasi.dart`, bukan membuatnya sendiri. Dengan begitu pengujian bisa memberi layanan palsu. Hal yang sama berlaku untuk Unggah Dataset, yang menerima `pemilihBerkas` dan `pemeriksaBerkas`. Aplikasi memakai pemilih file Android dan pemeriksaan di isolate. Pengujian memakai pemilih tiruan dan pemeriksaan yang langsung selesai.

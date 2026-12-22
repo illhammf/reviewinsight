@@ -11,6 +11,7 @@ import '../../../inti/label_kecil.dart';
 import '../../../inti/pesan_keadaan.dart';
 import '../../analisis/model/analisis.dart';
 import '../../analisis/model/layanan_analisis.dart';
+import '../../analisis/model/rincian_analisis.dart';
 import '../../analisis/model/ulasan.dart';
 import '../../analisis/tampilan/keadaan_rincian.dart';
 import '../presenter/presenter_daftar_ulasan.dart';
@@ -18,6 +19,7 @@ import 'halaman_detail_ulasan.dart';
 import 'kartu_ulasan.dart';
 import 'kontrak_ulasan.dart';
 import 'pilihan_sentimen.dart';
+import 'pilihan_topik.dart';
 
 /// Alasan daftar kosong.
 enum _Kosong {
@@ -42,6 +44,7 @@ class DaftarUlasan extends StatefulWidget {
     required this.analisis,
     required this.layanan,
     this.idTopik,
+    this.topik = const [],
     this.sliverAwal = const [],
     this.kepala,
     super.key,
@@ -53,8 +56,15 @@ class DaftarUlasan extends StatefulWidget {
   /// Sumber ulasan.
   final LayananAnalisis layanan;
 
-  /// Nomor topik, atau `null` untuk semua ulasan analisis.
+  /// Nomor topik yang tetap, atau `null` untuk semua ulasan analisis.
   final int? idTopik;
+
+  /// Topik yang bisa dipilih lewat tombol filter.
+  ///
+  /// Tombol filter hanya tampil jika daftar ini tidak kosong dan [idTopik]
+  /// kosong. Detail Analisis mengisinya setelah topik selesai dimuat, jadi
+  /// selama topik masih dimuat atau gagal dimuat, tombolnya belum ada.
+  final List<Topik> topik;
 
   /// Sliver yang diletakkan paling atas.
   ///
@@ -186,6 +196,28 @@ class _DaftarUlasanState extends State<DaftarUlasan>
     if (ukuran.extentAfter < _sisaSebelumMuat) _presenter.muatBerikutnya();
   }
 
+  /// Nama topik yang sedang dipilih, atau `null` jika belum ada.
+  String? get _namaTopik {
+    final id = _presenter.topik;
+    if (id == null) return null;
+    for (final topik in widget.topik) {
+      if (topik.id == id) return topik.nama;
+    }
+    return null;
+  }
+
+  /// Membuka lembar pilihan topik, lalu memakai topik yang dipilih.
+  Future<void> _bukaFilterTopik() async {
+    final dipilih = await bukaPilihanTopik(
+      context,
+      daftar: widget.topik,
+      terpilih: _presenter.topik,
+    );
+    // null berarti lembar ditutup tanpa memilih, jadi tidak ada yang berubah.
+    if (dipilih == null || !mounted) return;
+    await _presenter.pilihTopik(dipilih == semuaTopik ? null : dipilih);
+  }
+
   /// Membuka Detail Ulasan untuk [ulasan].
   void _buka(Ulasan ulasan) => Navigator.pushNamed(
     context,
@@ -263,6 +295,8 @@ class _DaftarUlasanState extends State<DaftarUlasan>
   Widget _bagianAtas() {
     final teks = Theme.of(context).textTheme;
     final bisaDicari = keadaan != KeadaanRincian.tidakDitemukan;
+    final bisaPilihTopik = widget.idTopik == null && widget.topik.isNotEmpty;
+    final namaTopik = _namaTopik;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -278,17 +312,50 @@ class _DaftarUlasanState extends State<DaftarUlasan>
           const SizedBox(height: 22),
         ],
         if (bisaDicari) ...[
-          KolomCari(
-            pengendali: _kataCari,
-            petunjuk: 'Cari ulasan...',
-            saatBerubah: _presenter.cari,
-            saatSelesai: _presenter.cariSekarang,
+          Row(
+            children: [
+              Expanded(
+                child: KolomCari(
+                  pengendali: _kataCari,
+                  petunjuk: 'Cari ulasan...',
+                  saatBerubah: _presenter.cari,
+                  saatSelesai: _presenter.cariSekarang,
+                ),
+              ),
+              if (bisaPilihTopik) ...[
+                const SizedBox(width: 12),
+                TombolFilterTopik(
+                  namaTerpilih: namaTopik,
+                  saatDitekan: _bukaFilterTopik,
+                ),
+              ],
+            ],
           ),
           if (widget.idTopik == null) ...[
             const SizedBox(height: 16),
             PilihanSentimen(
               terpilih: _presenter.sentimen,
               saatDipilih: _presenter.pilihSentimen,
+            ),
+          ],
+          if (bisaPilihTopik && namaTopik != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                label: Text('Topik: $namaTopik'),
+                onDeleted: () => _presenter.pilihTopik(null),
+                deleteButtonTooltipMessage: 'Hapus filter topik',
+                backgroundColor: Warna.utamaPucat,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
+                labelStyle: teks.labelMedium?.copyWith(
+                  fontSize: 14,
+                  color: Warna.utamaTua,
+                  fontWeight: FontWeight.w600,
+                ),
+                deleteIconColor: Warna.utamaTua,
+              ),
             ),
           ],
           const SizedBox(height: 18),

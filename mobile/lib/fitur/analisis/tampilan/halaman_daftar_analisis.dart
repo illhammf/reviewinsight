@@ -20,6 +20,7 @@ class HalamanDaftarAnalisis extends StatefulWidget {
   const HalamanDaftarAnalisis({
     required this.layanan,
     required this.aktif,
+    this.versiData = 0,
     super.key,
   });
 
@@ -28,6 +29,10 @@ class HalamanDaftarAnalisis extends StatefulWidget {
 
   /// Apakah tab ini yang sedang dibuka.
   final bool aktif;
+
+  /// Bertambah setiap kali pengguna kembali dari halaman lain. Jika berubah
+  /// saat tab ini dibuka, datanya dimuat ulang.
+  final int versiData;
 
   /// Membuat penyimpan keadaan halaman.
   @override
@@ -57,11 +62,14 @@ class _HalamanDaftarAnalisisState extends State<HalamanDaftarAnalisis>
     _presenter.muat();
   }
 
-  /// Memuat ulang setiap kali pengguna kembali ke tab ini.
+  /// Memuat ulang setiap kali pengguna kembali ke tab ini, atau kembali dari
+  /// halaman lain saat tab ini dibuka, karena analisis mungkin baru dibuat,
+  /// selesai, atau dihapus.
   @override
   void didUpdateWidget(HalamanDaftarAnalisis lama) {
     super.didUpdateWidget(lama);
-    if (widget.aktif && !lama.aktif) _presenter.muat();
+    final kembali = widget.versiData != lama.versiData;
+    if (widget.aktif && (!lama.aktif || kembali)) _presenter.muat();
   }
 
   /// Melepas presenter dan kolom cari ketika halaman ditutup.

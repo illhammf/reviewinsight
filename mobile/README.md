@@ -68,3 +68,4 @@ Folder `.idea/` dan file `reviewinsight.iml` yang mungkin ada di komputer Anda a
 | Package | Alasan dipakai |
 |---|---|
 | `shared_preferences` | Mengingat bahwa onboarding sudah dilihat dan menyimpan email untuk "Ingat saya". Kata sandi tidak disimpan |
+| `file_selector` | Membuka pemilih file bawaan Android untuk memilih CSV di Unggah Dataset. Dibuat tim Flutter, dan tidak memerlukan izin membaca penyimpanan karena Android sendiri yang menampilkan file |

@@ -1,8 +1,12 @@
 // Menguji data contoh analisis: kepemilikan, hapus, dan aturan angka PRD.
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reviewinsight/fitur/akun/model/layanan_akun_contoh.dart';
 import 'package:reviewinsight/fitur/analisis/model/analisis.dart';
+import 'package:reviewinsight/fitur/analisis/model/berkas_csv.dart';
 import 'package:reviewinsight/fitur/analisis/model/hasil_ulasan.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis.dart';
 import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart';
@@ -17,12 +21,15 @@ Matcher gagalKarena(JenisGagalAnalisis jenis) =>
 void main() {
   late LayananAkunContoh akun;
   late LayananAnalisisContoh layanan;
+  late DateTime waktu;
 
   setUp(() {
     akun = LayananAkunContoh(jeda: Duration.zero);
+    waktu = DateTime(2026, 12, 13, 10);
     layanan = LayananAnalisisContoh(
       penggunaAktif: () => akun.penggunaAktif,
       jeda: Duration.zero,
+      sekarang: () => waktu,
     );
   });
 
@@ -767,6 +774,196 @@ void main() {
       await akun.keluar();
       await expectLater(
         layanan.ambilUlasan(1),
+        gagalKarena(JenisGagalAnalisis.belumMasuk),
+      );
+    });
+  });
+
+  group('unggah', () {
+    /// Isi file contoh: 25 keluhan login, 5 ulasan positif bertanggal, satu
+    /// baris kosong, dan satu duplikat.
+    final isiContoh = StringBuffer('ulasan,rating,tanggal\n')
+      ..writeAll([
+        for (var i = 1; i <= 25; i++)
+          'Gagal login hari ke-$i,1,2026-11-${'$i'.padLeft(2, '0')}\n',
+        for (var i = 1; i <= 5; i++) 'Mantap $i,5,2026-12-0$i\n',
+        ',,\n',
+        'Mantap 1,5,2026-12-01\n',
+      ]);
+
+    /// Mengunggah [teks], atau isi contoh jika kosong.
+    Future<Analisis> unggah([String? teks]) => layanan.unggah(
+      nama: 'Ulasan Gojek Juli',
+      namaAplikasi: 'Gojek',
+      berkas: BerkasCsv(
+        nama: 'ulasan.csv',
+        isi: Uint8List.fromList(utf8.encode(teks ?? '$isiContoh')),
+      ),
+    );
+
+    test('analisis baru muncul paling atas dan statusnya berubah', () async {
+      await masuk();
+
+      final baru = await unggah();
+
+      expect(baru.status, isA<Menunggu>());
+      expect(baru.berkas!.jumlahUlasan, 30);
+      expect(baru.berkas!.barisKosong, 1);
+      expect(baru.berkas!.duplikat, 1);
+      final daftar = await layanan.ambilDaftar();
+      expect(daftar.first.id, baru.id);
+      expect(daftar, hasLength(8));
+
+      waktu = waktu.add(const Duration(seconds: 2));
+      expect((await layanan.ambilAnalisis(baru.id)).status, isA<Diproses>());
+      waktu = waktu.add(const Duration(seconds: 4));
+      final selesai = await layanan.ambilAnalisis(baru.id);
+      expect(selesai.status, isA<Selesai>());
+      expect(selesai.berkas!.jumlahUlasan, 30);
+    });
+
+    test('hasil analisis baru mematuhi aturan PRD 11 nomor 4 dan 5', () async {
+      await masuk();
+      final baru = await unggah();
+      waktu = waktu.add(const Duration(seconds: 6));
+
+      final hasil =
+          ((await layanan.ambilAnalisis(baru.id)).status as Selesai).hasil;
+      final rincian = await layanan.ambilRincian(baru.id);
+      final topik = rincian.topik as TopikDibentuk;
+      final semua = await layanan.ambilUlasan(baru.id);
+
+      expect(hasil.total, 30);
+      expect(semua.total, 30);
+      expect((hasil.positif, hasil.negatif), (5, 25));
+      expect(topik.daftar.single.nama, 'Masalah Login');
+      expect(topik.daftar.single.jumlah, lessThanOrEqualTo(hasil.negatif));
+      expect(rincian.tren!.jumlahBertanggal, 30);
+
+      final idTopik = topik.daftar.single.id;
+      final ulasanTopik = await layanan.ambilUlasan(baru.id, idTopik: idTopik);
+      expect(ulasanTopik.total, 25);
+      final detail = await layanan.ambilDetailTopik(idTopik);
+      expect(detail.kataKunci, ['login']);
+      expect(detail.contohUlasan, hasLength(5));
+      expect(detail.contohUlasan.first.teks, 'Gagal login hari ke-25');
+    });
+
+    test(
+      'analisis baru belum punya rincian dan ulasan sebelum selesai',
+      () async {
+        await masuk();
+        final baru = await unggah();
+
+        expect(
+          () => layanan.ambilRincian(baru.id),
+          gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+        );
+        expect(
+          () => layanan.ambilUlasan(baru.id),
+          gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+        );
+      },
+    );
+
+    test(
+      'akun lain tidak bisa melihat analisis baru (PRD 11 nomor 6)',
+      () async {
+        await masuk();
+        final baru = await unggah();
+        waktu = waktu.add(const Duration(seconds: 6));
+        final idTopik =
+            ((await layanan.ambilRincian(baru.id)).topik as TopikDibentuk)
+                .daftar
+                .single
+                .id;
+        await akun.keluar();
+        await masuk('gagal@contoh.com');
+
+        for (final permintaan in <Future<Object?> Function()>[
+          () => layanan.ambilAnalisis(baru.id),
+          () => layanan.ambilRincian(baru.id),
+          () => layanan.ambilUlasan(baru.id),
+          () => layanan.ambilDetailTopik(idTopik),
+          () => layanan.hapus(baru.id),
+        ]) {
+          await expectLater(
+            permintaan,
+            gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+          );
+        }
+      },
+    );
+
+    test(
+      'topik analisis baru tidak bisa dipakai untuk analisis lain',
+      () async {
+        await masuk();
+        final baru = await unggah();
+        waktu = waktu.add(const Duration(seconds: 6));
+        final idTopik =
+            ((await layanan.ambilRincian(baru.id)).topik as TopikDibentuk)
+                .daftar
+                .single
+                .id;
+
+        expect(
+          () => layanan.ambilUlasan(4, idTopik: idTopik),
+          gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+        );
+        expect(
+          () => layanan.ambilUlasan(baru.id, idTopik: 41),
+          gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+        );
+        // Nomor topik yang tidak dibentuk, walaupun analisisnya ada.
+        expect(
+          () => layanan.ambilDetailTopik(baru.id * 100 + 4),
+          gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+        );
+      },
+    );
+
+    test('analisis baru dapat dihapus', () async {
+      await masuk();
+      final baru = await unggah();
+
+      await layanan.hapus(baru.id);
+
+      expect(
+        (await layanan.ambilDaftar()).map((a) => a.id),
+        isNot(contains(baru.id)),
+      );
+      expect(
+        () => layanan.ambilAnalisis(baru.id),
+        gagalKarena(JenisGagalAnalisis.tidakDitemukan),
+      );
+    });
+
+    test('analisis contoh lama juga dapat diambil satu per satu', () async {
+      await masuk();
+
+      final dana = await layanan.ambilAnalisis(5);
+
+      expect(dana.nama, 'Ulasan DANA');
+      expect(dana.status, isA<Diproses>());
+      expect(dana.berkas, isNull);
+    });
+
+    test('file yang ditolak tidak membuat analisis', () async {
+      await masuk();
+
+      await expectLater(unggah('ulasan\n\n\n'), throwsA(isA<DatasetDitolak>()));
+      expect(await layanan.ambilDaftar(), hasLength(7));
+    });
+
+    test('unggah dan status tidak bisa dipakai setelah keluar', () async {
+      await masuk();
+      final baru = await unggah();
+      await akun.keluar();
+
+      expect(unggah, gagalKarena(JenisGagalAnalisis.belumMasuk));
+      expect(
+        () => layanan.ambilAnalisis(baru.id),
         gagalKarena(JenisGagalAnalisis.belumMasuk),
       );
     });

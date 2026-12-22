@@ -1,0 +1,7 @@
+ulasan,rating,tanggal
+"Bagus, cepat, dan murah",5,2026-11-01
+"Kata CS-nya ""sabar ya kak"", tapi tidak ada kabar",1,2026-11-02
+"Baris pertama ulasan.
+Baris kedua ulasan, masih ulasan yang sama.",4,2026-11-03
+Tanpa tanda kutip,3,2026-11-04
+"""Mantap"" kata adik saya",5,2026-11-05

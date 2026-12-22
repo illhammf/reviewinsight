@@ -273,16 +273,8 @@ void main() {
   });
 
   group('menu bawah', () {
-    testWidgets('halaman yang belum dibuat berupa penanda', (tester) async {
-      await bukaBeranda(tester);
-      await tekan(tester, 'Analisis Baru');
-      expect(find.textContaining('tahap berikutnya'), findsOneWidget);
-      await tester.tap(find.byTooltip('Kembali'));
-      await tester.pumpAndSettle();
-
-      // Menu Topik dan Detail Analisis sudah dibuat, dan diuji di
-      // alur_detail_test.dart.
-    });
+    // Semua menu sudah punya halaman sungguhan. Topik dan Detail Analisis
+    // diuji di alur_detail_test.dart, Analisis Baru di alur_unggah_test.dart.
 
     testWidgets('tombol kembali membuka Beranda sebelum menutup aplikasi', (
       tester,

@@ -35,7 +35,8 @@ class PresenterDaftarUlasan {
   /// Nomor analisis pemilik ulasan.
   final int idAnalisis;
 
-  /// Nomor topik, atau `null` untuk semua ulasan analisis.
+  /// Nomor topik yang tetap, untuk halaman Ulasan Topik, atau `null` untuk
+  /// tab Ulasan yang topiknya bisa dipilih dengan [pilihTopik].
   final int? idTopik;
 
   /// Lama menunggu setelah ketikan terakhir sebelum kata kunci dikirim.
@@ -43,6 +44,7 @@ class PresenterDaftarUlasan {
 
   String _kataKunci = '';
   Sentimen? _sentimen;
+  int? _topikPilihan;
 
   // Kata kunci yang sudah diketik tetapi belum dikirim karena masih dalam
   // jeda, beserta penghitung waktunya.
@@ -68,8 +70,12 @@ class PresenterDaftarUlasan {
   /// Sentimen yang sedang dipilih, atau `null` untuk semua.
   Sentimen? get sentimen => _sentimen;
 
-  /// Apakah pengguna sedang menyaring dengan kata kunci atau sentimen.
-  bool get _disaring => _kataKunci.isNotEmpty || _sentimen != null;
+  /// Nomor topik yang dipilih lewat tombol filter, atau `null` untuk semua.
+  int? get topik => _topikPilihan;
+
+  /// Apakah pengguna sedang menyaring dengan kata kunci, sentimen, atau topik.
+  bool get _disaring =>
+      _kataKunci.isNotEmpty || _sentimen != null || _topikPilihan != null;
 
   /// Menandai halaman sudah ditutup agar tidak diperintah lagi.
   void tutup() {
@@ -164,16 +170,34 @@ class PresenterDaftarUlasan {
   }
 
   /// Memakai [sentimen] sebagai saringan. `null` berarti semua sentimen.
+  ///
+  /// Topik hanya berisi ulasan negatif, jadi memilih Positif atau Netral
+  /// sekaligus menghapus topik yang dipilih. Tanpa aturan ini, hasilnya pasti
+  /// kosong.
   Future<void> pilihSentimen(Sentimen? sentimen) {
     if (sentimen == _sentimen) return Future.value();
     _sentimen = sentimen;
+    if (sentimen != null && sentimen != Sentimen.negatif) _topikPilihan = null;
     return _terapkan(sentimenBerubah: true);
   }
 
-  /// Memuat ulang jika kata kunci atau sentimen benar-benar berubah.
+  /// Memakai topik bernomor [idTopik] sebagai saringan. `null` berarti semua
+  /// topik.
+  ///
+  /// Memilih topik memindahkan sentimen ke negatif, karena topik keluhan
+  /// hanya dibentuk dari ulasan negatif (PRD 7.4).
+  Future<void> pilihTopik(int? idTopik) {
+    if (idTopik == _topikPilihan) return Future.value();
+    _topikPilihan = idTopik;
+    if (idTopik != null) _sentimen = Sentimen.negatif;
+    return _terapkan(sentimenBerubah: true);
+  }
+
+  /// Memuat ulang jika kata kunci atau saringan lain benar-benar berubah.
   ///
   /// Kata kunci yang masih menunggu jeda ikut dipakai sekarang, sehingga
-  /// memilih sentimen sambil mengetik tetap menjadi satu permintaan saja.
+  /// memilih sentimen atau topik sambil mengetik tetap menjadi satu
+  /// permintaan saja. [sentimenBerubah] berarti sentimen atau topik berubah.
   Future<void> _terapkan({required bool sentimenBerubah}) {
     _penunda?.cancel();
     final kata = _kataTertunda?.trim() ?? _kataKunci;
@@ -189,7 +213,7 @@ class PresenterDaftarUlasan {
     idAnalisis,
     kataKunci: _kataKunci,
     sentimen: _sentimen,
-    idTopik: idTopik,
+    idTopik: idTopik ?? _topikPilihan,
     halaman: halaman,
   );
 
