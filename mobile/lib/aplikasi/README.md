@@ -6,12 +6,13 @@ Folder ini menyatukan bagian-bagian aplikasi. Perubahan di sini terasa di semua 
 |---|---|
 | `aplikasi.dart` | Widget paling luar. Memasang tema dan menghubungkan nama rute dengan halamannya |
 | `rute.dart` | Daftar nama rute, yaitu alamat setiap halaman, dan `pengamatRute` |
-| `kerangka_utama.dart` | Halaman setelah masuk: menu bawah dan keempat tabnya |
-| `konten_bawaan.dart` | Nama aplikasi, tagline, dan isi onboarding |
+| `kerangka_utama.dart` | Halaman setelah masuk: menu bawah, keempat tabnya, dan data pengguna yang sedang masuk |
+| `konten_bawaan.dart` | Nama aplikasi, tagline, isi onboarding, dan semua teks halaman Tentang Aplikasi |
+| `versi_aplikasi.dart` | Versi aplikasi untuk halaman Tentang. Harus sama dengan `version:` di `pubspec.yaml`, dan pengujian gagal jika berbeda |
 | `lisensi_font.dart` | Menyertakan lisensi font Inter di dalam aplikasi, karena diwajibkan oleh lisensinya |
 | [`tema/`](tema/README.md) | Warna, font, dan ukuran teks |
 
-## Mengganti nama, tagline, dan onboarding
+## Mengganti nama, tagline, onboarding, dan isi Tentang
 
 Teks tersebut hanya ditulis di `konten_bawaan.dart`. Halaman lain mengambilnya dari sana:
 
@@ -27,7 +28,23 @@ Menurut PRD 7.7, admin nantinya mengubah konten ini lewat panel admin dan aplika
 |---|---|
 | Nama, tagline, dan onboarding | `konten_bawaan.dart` |
 | Logo | `lib/inti/logo_aplikasi.dart`, digambar dengan kode |
-| Isi halaman Tentang | Belum ada. Tambahkan ke `konten_bawaan.dart` saat halamannya dibuat |
+| Isi halaman Tentang | `konten_bawaan.dart`, di `KontenBawaan.tentang` |
+| Teks tetap halaman Tentang (kotak Mode contoh dan catatan AI) | `konten_bawaan.dart`, di `TeksTetapTentang`. Tidak diambil dari server |
+
+`KontenBawaan.tentang` adalah teks biasa yang paragrafnya dipisah satu baris kosong (`\n\n`). Bentuk ini sama dengan kolom `pengaturan_aplikasi.tentang` di PRD 8, sehingga nanti teks dari server bisa langsung menggantikannya.
+
+Isi Tentang hanya boleh memuat hal yang dapat dibuktikan. Bukti setiap kalimatnya ditulis di `docs/laporan/016-profil.md`. Jika teksnya diubah, perbarui juga daftar bukti itu.
+
+## Versi aplikasi
+
+Flutter tidak dapat membaca `pubspec.yaml` saat aplikasi berjalan tanpa package tambahan. Karena itu versinya ditulis ulang di `versi_aplikasi.dart`:
+
+```dart
+const versiAplikasi = '0.1.0+1'; // sama persis dengan baris version: di pubspec.yaml
+versiTerbaca();                  // '0.1.0 (1)', yang tampil di Tentang
+```
+
+Saat menaikkan versi, ubah keduanya. Jika lupa, `test/versi_aplikasi_test.dart` gagal dan memberi tahu file mana yang harus disamakan.
 
 Nama di menu HP, ikon aplikasi, dan layar awal Android diatur di folder `android/`. Ketiganya ikut terpasang bersama APK, jadi tidak bisa diubah dari server.
 
@@ -44,7 +61,11 @@ _Tab.topik => HalamanTopik(
 ),
 ```
 
-Tab Profil masih berupa halaman sementara berisi data akun dan tombol Keluar.
+### Data pengguna yang sedang masuk
+
+`KerangkaUtama` menerima `Pengguna` dari halaman Masuk, lalu menyimpannya sebagai `_pengguna`. Beranda (untuk sapaan "Halo, ...!") dan Profil memakai data ini.
+
+Saat nama diubah di Edit Profil, Profil memanggil `saatPenggunaBerubah`, dan `KerangkaUtama` menjalankan `setState(() => _pengguna = baru)`. Kedua tab dibangun ulang dengan nama baru. Data yang dipakai beberapa halaman disimpan di induk bersama mereka, sehingga cukup diubah di satu tempat.
 
 Tiga hal yang perlu dipahami di file ini:
 
@@ -131,5 +152,10 @@ Di `aplikasi.dart`, data itu diambil dengan `_argumen<Pengguna>(context)`. Jika 
 | `detailTopik` | `ArgumenDetailTopik` | Topik, persentasenya, dan analisis pemiliknya |
 | `ulasanTopik` | `ArgumenUlasanTopik` | Topik dan analisis pemiliknya |
 | `detailUlasan` | `ArgumenDetailUlasan` | Ulasan, nama aplikasinya, dan apakah datanya contoh |
+| `editProfil` | `Pengguna` | Nama dan email saat halaman dibuka |
+
+`ubahSandi` dan `tentang` tidak memerlukan argumen. Halaman Tentang menerima dua tanda dari `aplikasi.dart`, yaitu apakah layanan akun dan layanan analisis masih contoh, agar kotak "Mode contoh" hanya muncul jika benar.
+
+Beberapa halaman juga mengirim hasil balik saat ditutup, lewat `Navigator.pop(context, hasil)`. `editProfil` mengembalikan `Pengguna` yang baru, dan `ubahSandi` mengembalikan `true` jika berhasil. Halaman yang membukanya menunggu hasil itu dengan `await Navigator.pushNamed(...)`.
 
 Halaman yang membutuhkan layanan, seperti Ulasan Topik, juga menerima layanan dari `aplikasi.dart`, bukan membuatnya sendiri. Dengan begitu pengujian bisa memberi layanan palsu. Hal yang sama berlaku untuk Unggah Dataset, yang menerima `pemilihBerkas` dan `pemeriksaBerkas`. Aplikasi memakai pemilih file Android dan pemeriksaan di isolate. Pengujian memakai pemilih tiruan dan pemeriksaan yang langsung selesai.

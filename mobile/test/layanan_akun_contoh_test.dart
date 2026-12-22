@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reviewinsight/fitur/akun/model/layanan_akun.dart';
 import 'package:reviewinsight/fitur/akun/model/layanan_akun_contoh.dart';
+import 'package:reviewinsight/fitur/analisis/model/layanan_analisis_contoh.dart';
 
 /// Mencocokkan kegagalan akun dengan [jenis] tertentu.
 Matcher gagalKarena(JenisGagalAkun jenis) =>
@@ -121,6 +122,96 @@ void main() {
       await expectLater(layanan.mintaKode(email: 'lain@contoh.com'), completes);
 
       expect(layanan.kodeContoh('lain@contoh.com'), isNull);
+    });
+  });
+
+  group('ubah nama dan kata sandi', () {
+    const sandiBaru = 'sandi-baru-1';
+
+    setUp(() => layanan.masuk(email: email, sandi: sandi));
+
+    test('nama baru dipakai sekarang dan saat masuk lagi', () async {
+      final baru = await layanan.ubahNama('Ilham Baru');
+
+      expect((baru.nama, baru.email), ('Ilham Baru', email));
+      expect(layanan.penggunaAktif?.nama, 'Ilham Baru');
+      await layanan.keluar();
+      final masukLagi = await layanan.masuk(email: email, sandi: sandi);
+      expect(masukLagi.nama, 'Ilham Baru');
+    });
+
+    test('akun lain tidak ikut berganti nama', () async {
+      await layanan.ubahNama('Ilham Baru');
+      await layanan.keluar();
+
+      final demo = await layanan.masuk(
+        email: 'demo@contoh.com',
+        sandi: 'demo12345',
+      );
+      expect(demo.nama, 'Pengguna Demo');
+    });
+
+    test('analisis tetap milik akun yang sama setelah nama diubah', () async {
+      final analisis = LayananAnalisisContoh(
+        penggunaAktif: () => layanan.penggunaAktif,
+        jeda: Duration.zero,
+      );
+      await layanan.keluar();
+      await layanan.masuk(email: 'demo@contoh.com', sandi: 'demo12345');
+      final sebelum = [for (final a in await analisis.ambilDaftar()) a.id];
+
+      await layanan.ubahNama('Nama Lain');
+
+      final sesudah = [for (final a in await analisis.ambilDaftar()) a.id];
+      expect(sebelum, isNotEmpty);
+      expect(sesudah, sebelum);
+    });
+
+    test('kata sandi lama salah ditolak dan tidak ada yang berubah', () async {
+      await expectLater(
+        layanan.ubahSandi(sandiLama: 'bukan-ini', sandiBaru: sandiBaru),
+        gagalKarena(JenisGagalAkun.sandiLamaSalah),
+      );
+
+      await layanan.keluar();
+      await expectLater(
+        layanan.masuk(email: email, sandi: sandiBaru),
+        gagalKarena(JenisGagalAkun.kredensialSalah),
+      );
+      await expectLater(layanan.masuk(email: email, sandi: sandi), completes);
+    });
+
+    test('kata sandi baru berlaku, yang lama ditolak', () async {
+      await layanan.ubahSandi(sandiLama: sandi, sandiBaru: sandiBaru);
+
+      await layanan.keluar();
+      await expectLater(
+        layanan.masuk(email: email, sandi: sandi),
+        gagalKarena(JenisGagalAkun.kredensialSalah),
+      );
+      await expectLater(
+        layanan.masuk(email: email, sandi: sandiBaru),
+        completes,
+      );
+    });
+
+    test('pengguna tetap masuk setelah kata sandi diubah', () async {
+      await layanan.ubahSandi(sandiLama: sandi, sandiBaru: sandiBaru);
+
+      expect(layanan.penggunaAktif?.email, email);
+    });
+
+    test('tanpa sesi, nama dan kata sandi tidak bisa diubah', () async {
+      await layanan.keluar();
+
+      await expectLater(
+        layanan.ubahNama('Orang Lain'),
+        gagalKarena(JenisGagalAkun.belumMasuk),
+      );
+      await expectLater(
+        layanan.ubahSandi(sandiLama: sandi, sandiBaru: sandiBaru),
+        gagalKarena(JenisGagalAkun.belumMasuk),
+      );
     });
   });
 }

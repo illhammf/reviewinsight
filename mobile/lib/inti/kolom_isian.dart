@@ -17,6 +17,7 @@ class KolomIsian extends StatefulWidget {
     this.saatBerubah,
     this.saatSelesai,
     this.rahasia = false,
+    this.hanyaDibaca = false,
     this.papanTombol = TextInputType.text,
     this.hurufBesar = TextCapitalization.none,
     this.penyaring,
@@ -48,6 +49,10 @@ class KolomIsian extends StatefulWidget {
 
   /// Jika `true`, isinya disamarkan dan tombol mata ditampilkan.
   final bool rahasia;
+
+  /// Jika `true`, isinya hanya ditampilkan dan tidak bisa diubah, misalnya
+  /// email di Edit Profil. Latarnya abu-abu agar terlihat berbeda.
+  final bool hanyaDibaca;
 
   /// Jenis keyboard.
   final TextInputType papanTombol;
@@ -97,7 +102,10 @@ class _KolomIsianState extends State<KolomIsian> {
           ),
           child: TextField(
             controller: widget.pengendali,
-            style: teks,
+            readOnly: widget.hanyaDibaca,
+            style: widget.hanyaDibaca
+                ? teks?.copyWith(color: Warna.teksIsi)
+                : teks,
             obscureText: widget.rahasia && !_terlihat,
             // Jenis keyboard ini membuat keyboard tidak mempelajari kata
             // sandi, termasuk ketika isinya sedang diperlihatkan.
@@ -118,7 +126,7 @@ class _KolomIsianState extends State<KolomIsian> {
               labelText: widget.label,
               labelStyle: teks?.copyWith(color: Warna.teksIsi),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: widget.hanyaDibaca ? Warna.latarNetral : Colors.white,
               // Jarak kiri menjauhkan label yang mengecil dari sudut kolom.
               contentPadding: const EdgeInsets.fromLTRB(16, 19.5, 0, 19.5),
               prefixIcon: Icon(widget.ikon, size: 24, color: Warna.teksIsi),
@@ -130,10 +138,14 @@ class _KolomIsianState extends State<KolomIsian> {
               enabledBorder: _tepi(
                 adaKesalahan ? Warna.kesalahan : Warna.garisTepi,
               ),
-              focusedBorder: _tepi(
-                adaKesalahan ? Warna.kesalahan : Warna.utama,
-                tebal: 2,
-              ),
+              // Kolom yang tidak bisa diubah tidak diberi garis ungu, agar
+              // tidak tampak seperti sedang menunggu ketikan.
+              focusedBorder: widget.hanyaDibaca
+                  ? _tepi(Warna.garisTepi)
+                  : _tepi(
+                      adaKesalahan ? Warna.kesalahan : Warna.utama,
+                      tebal: 2,
+                    ),
             ),
           ),
         ),

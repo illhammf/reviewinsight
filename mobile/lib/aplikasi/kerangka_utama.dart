@@ -23,7 +23,7 @@ enum _Tab {
   /// Topik keluhan dari analisis terbaru.
   topik('Topik', Icons.category_outlined, Icons.category),
 
-  /// Data akun dan tombol Keluar.
+  /// Data akun, menu pengaturan akun, dan tombol Keluar.
   profil('Profil', Icons.person_outline, Icons.person);
 
   /// Menentukan tulisan dan ikon sebuah tab.
@@ -49,10 +49,10 @@ class KerangkaUtama extends StatefulWidget {
     super.key,
   });
 
-  /// Pengguna yang sedang masuk.
+  /// Pengguna yang sedang masuk, saat halaman ini dibuka.
   final Pengguna pengguna;
 
-  /// Layanan untuk keluar dari akun.
+  /// Layanan untuk keluar dari akun dan mengubah profil.
   final LayananAkun layananAkun;
 
   /// Sumber data analisis.
@@ -69,6 +69,12 @@ class KerangkaUtama extends StatefulWidget {
 /// halaman di atasnya ditutup, misalnya Status Proses atau Detail Analisis.
 class _KerangkaUtamaState extends State<KerangkaUtama> with RouteAware {
   _Tab _aktif = _Tab.beranda;
+
+  /// Pengguna yang sedang masuk, termasuk nama yang diubah di Edit Profil.
+  ///
+  /// Disimpan di sini karena Beranda dan Profil sama-sama menampilkan nama.
+  /// Saat nama diubah, keduanya dibangun ulang dengan data ini.
+  late Pengguna _pengguna = widget.pengguna;
 
   /// Bertambah setiap kali pengguna kembali ke sini dari halaman lain.
   ///
@@ -112,7 +118,7 @@ class _KerangkaUtamaState extends State<KerangkaUtama> with RouteAware {
   /// Membuat halaman untuk [tab].
   Widget _halaman(_Tab tab) => switch (tab) {
     _Tab.beranda => HalamanBeranda(
-      pengguna: widget.pengguna,
+      pengguna: _pengguna,
       layanan: widget.layananAnalisis,
       aktif: _aktif == tab,
       versiData: _versiData,
@@ -129,8 +135,9 @@ class _KerangkaUtamaState extends State<KerangkaUtama> with RouteAware {
       versiData: _versiData,
     ),
     _Tab.profil => HalamanProfil(
-      pengguna: widget.pengguna,
+      pengguna: _pengguna,
       layanan: widget.layananAkun,
+      saatPenggunaBerubah: (baru) => setState(() => _pengguna = baru),
     ),
   };
 

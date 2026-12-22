@@ -59,6 +59,12 @@ abstract final class Warna {
   /// Garis tepi kolom isian dan tombol putih.
   static const garisTepi = Color(0xFFE7E4F0);
 
+  /// Latar lingkaran foto di Profil, karena pengguna belum bisa memasang foto.
+  static const latarFoto = Color(0xFFE3E5ED);
+
+  /// Gambar orang di dalam lingkaran foto Profil.
+  static const gambarFoto = Color(0xFF9DA1AF);
+
   /// Latar label status selesai.
   static const latarSelesai = Color(0xFFEAF7ED);
 

@@ -29,4 +29,6 @@ kirim(
 );
 ```
 
+`PresenterFormulir` juga dipakai oleh Edit Profil dan Ubah Kata Sandi di [fitur profil](../../profil/presenter/README.md), karena keduanya juga formulir.
+
 Jangan menulis isi kesalahan ke log. Isinya bisa memuat data yang dikirim, termasuk kata sandi. Cukup tulis jenisnya dengan `runtimeType`.

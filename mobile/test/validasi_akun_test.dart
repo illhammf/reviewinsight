@@ -33,9 +33,50 @@ void main() {
     });
   });
 
-  test('nama yang hanya berisi spasi ditolak', () {
-    expect(periksaNama('   '), isNotNull);
-    expect(periksaNama('Ilham'), isNull);
+  group('nama', () {
+    test('nama yang hanya berisi spasi ditolak', () {
+      expect(periksaNama('   '), isNotNull);
+      expect(periksaNama('Ilham'), isNull);
+    });
+
+    test('paling banyak 100 karakter', () {
+      expect(periksaNama('a' * 100), isNull);
+      expect(
+        periksaNama('a' * 101),
+        'Nama lengkap paling banyak 100 karakter.',
+      );
+    });
+
+    test('emoji dihitung satu karakter', () {
+      // "😀" memakai dua satuan kode UTF-16, jadi `length` menghitungnya dua.
+      expect(periksaNama('😀' * 100), isNull);
+      expect(periksaNama('😀' * 101), isNotNull);
+    });
+
+    test('spasi di ujung tidak ikut dihitung', () {
+      expect(periksaNama('  ${'a' * 100}  '), isNull);
+    });
+  });
+
+  group('ubah kata sandi', () {
+    test('kata sandi lama wajib diisi', () {
+      expect(periksaSandiLama(''), 'Kata sandi lama wajib diisi.');
+      expect(periksaSandiLama('x'), isNull);
+    });
+
+    test('kata sandi baru minimal 8 karakter', () {
+      expect(periksaSandiPengganti('lama12345', '1234567'), isNotNull);
+      expect(periksaSandiPengganti('lama12345', '12345678'), isNull);
+    });
+
+    test('kata sandi baru harus berbeda dari yang lama', () {
+      expect(
+        periksaSandiPengganti('rahasia123', 'rahasia123'),
+        'Kata sandi baru harus berbeda dari kata sandi lama.',
+      );
+      // Huruf besar dianggap berbeda, sama seperti saat masuk.
+      expect(periksaSandiPengganti('rahasia123', 'Rahasia123'), isNull);
+    });
   });
 
   test('kata sandi baru diterima mulai dari 8 karakter', () {

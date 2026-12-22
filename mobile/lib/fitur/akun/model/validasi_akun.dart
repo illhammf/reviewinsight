@@ -13,6 +13,9 @@ enum KolomAkun {
   /// Kode 6 digit.
   kode,
 
+  /// Kata sandi lama di halaman Ubah Kata Sandi.
+  sandiLama,
+
   /// Kata sandi atau kata sandi baru.
   sandi,
 
@@ -22,6 +25,9 @@ enum KolomAkun {
 
 /// Panjang minimal kata sandi menurut PRD.
 const panjangSandiMinimal = 8;
+
+/// Panjang nama lengkap paling banyak, dalam karakter (usulan laporan 015).
+const panjangNamaMaksimal = 100;
 
 /// Banyaknya angka pada kode atur ulang.
 const panjangKode = 6;
@@ -36,9 +42,19 @@ final _polaKode = RegExp('^[0-9]{$panjangKode}\$');
 /// Menyamakan penulisan email agar "Nama@Contoh.com " dianggap sama.
 String rapikanEmail(String email) => email.trim().toLowerCase();
 
-/// Memeriksa nama lengkap.
-String? periksaNama(String nama) =>
-    nama.trim().isEmpty ? 'Nama lengkap wajib diisi.' : null;
+/// Memeriksa nama lengkap di halaman Daftar dan Edit Profil.
+///
+/// Spasi di ujung dibuang dulu, karena tidak ikut disimpan. Panjangnya dihitung
+/// per karakter Unicode (`runes`), sama seperti nama analisis, sehingga "😀"
+/// dihitung satu walaupun `length` menghitungnya dua.
+String? periksaNama(String nama) {
+  final bersih = nama.trim();
+  if (bersih.isEmpty) return 'Nama lengkap wajib diisi.';
+  if (bersih.runes.length > panjangNamaMaksimal) {
+    return 'Nama lengkap paling banyak $panjangNamaMaksimal karakter.';
+  }
+  return null;
+}
 
 /// Memeriksa format email.
 String? periksaEmail(String email) => _polaEmail.hasMatch(email.trim())
@@ -56,6 +72,22 @@ String? periksaSandiMasuk(String sandi) =>
 String? periksaSandiBaru(String sandi) => sandi.length < panjangSandiMinimal
     ? 'Kata sandi minimal $panjangSandiMinimal karakter.'
     : null;
+
+/// Memeriksa kata sandi lama di halaman Ubah Kata Sandi.
+///
+/// Seperti saat masuk, hanya wajib terisi. Benar tidaknya diperiksa backend.
+String? periksaSandiLama(String sandi) =>
+    sandi.isEmpty ? 'Kata sandi lama wajib diisi.' : null;
+
+/// Memeriksa kata sandi [baru] yang akan menggantikan kata sandi [lama].
+///
+/// Kata sandi yang sama ditolak, karena mengganti dengan isi yang sama tidak
+/// mengubah apa pun dan biasanya berarti salah ketik kolom.
+String? periksaSandiPengganti(String lama, String baru) =>
+    periksaSandiBaru(baru) ??
+    (baru == lama
+        ? 'Kata sandi baru harus berbeda dari kata sandi lama.'
+        : null);
 
 /// Memeriksa pengulangan kata sandi.
 String? periksaKonfirmasi(String sandi, String konfirmasi) {

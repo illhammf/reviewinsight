@@ -39,7 +39,7 @@ Hasilnya dilihat melalui aplikasi Android. Web dipakai sebagai halaman perkenala
 
 Project ini dikembangkan sebagai **tugas akhir mata kuliah Pemrograman Mobile (CIE 511)** pada Program Studi Teknik Informatika, Fakultas Ilmu Komputer, Universitas Esa Unggul.
 
-> **Status:** masih dalam pengembangan. Saat ini yang sudah dapat dijalankan adalah aplikasi mobile sampai Beranda dan Daftar Analisis, dengan data contoh.
+> **Status:** masih dalam pengembangan. Saat ini yang sudah dapat dijalankan hanya aplikasi mobile: akun, Beranda, Daftar dan Detail Analisis, ulasan, topik, Unggah Dataset, Status Proses, dan Profil. Semuanya masih memakai layanan contoh di HP. Backend, AI, web, dan masuk dengan Google belum dikerjakan.
 
 ---
 
@@ -189,7 +189,7 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | Mobile: masuk, daftar, dan lupa kata sandi | Halaman selesai, masih memakai data contoh |
 | Mobile: masuk dengan Google | Tombol sudah ada, fungsinya belum |
 | Mobile: Beranda dan Daftar Analisis | Halaman selesai, masih memakai data contoh |
-| Mobile: Profil | Baru nama, email, dan tombol Keluar |
+| Mobile: Profil, Edit Profil, Ubah Kata Sandi, Tentang Aplikasi, dan Keluar | Halaman selesai, masih memakai layanan contoh. Nama dan kata sandi yang diubah hilang saat aplikasi ditutup |
 | Mobile: Detail Analisis (keempat tab), Detail Topik, dan menu Topik | Halaman selesai, masih memakai data contoh |
 | Mobile: daftar ulasan (cari, filter sentimen dan topik, dimuat bertahap), Ulasan Topik, dan Detail Ulasan | Halaman selesai, masih memakai data contoh |
 | Mobile: Unggah Dataset dan Status Proses | Halaman selesai. File diperiksa di HP, lalu diproses oleh tiruan backend di HP. Hasil sentimen dan topiknya tebakan dari daftar kata, bukan AI, dan hilang saat aplikasi ditutup |

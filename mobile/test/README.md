@@ -16,8 +16,8 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `presenter_onboarding_test.dart` | Tombol Lanjut, Lewati, dan Mulai, termasuk ketukan ganda |
 | `penyimpanan_onboarding_test.dart` | Status onboarding tersimpan dan terbaca kembali |
 | `alur_pembuka_test.dart` | Alur dari splash sampai halaman masuk, pada beberapa ukuran layar dan huruf |
-| `validasi_akun_test.dart` | Aturan email, kata sandi, konfirmasi, dan kode |
-| `layanan_akun_contoh_test.dart` | Masuk, daftar, dan aturan kode: 15 menit, sekali pakai, kode lama batal |
+| `validasi_akun_test.dart` | Aturan email, nama (wajib, paling banyak 100 karakter, emoji dihitung satu), kata sandi, konfirmasi, kode, dan kata sandi baru yang harus berbeda dari yang lama |
+| `layanan_akun_contoh_test.dart` | Masuk, daftar, dan aturan kode: 15 menit, sekali pakai, kode lama batal. Juga ubah nama dan ubah kata sandi: sesi tetap berjalan, kata sandi lama yang salah ditolak, dan permintaan tanpa sesi ditolak |
 | `penyimpanan_email_test.dart` | Email "Ingat saya" tersimpan, terbaca, dan terhapus |
 | `presenter_akun_test.dart` | Keputusan setiap halaman akun, termasuk ketukan ganda dan gangguan |
 | `alur_akun_test.dart` | Alur akun di layar, isi otomatis, mode contoh, layar kecil, dan keyboard |
@@ -27,7 +27,11 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `intisari_test.dart` | Kalimat intisari, termasuk sentimen yang sama banyak dan angka yang mirip setelah dibulatkan |
 | `layanan_analisis_contoh_test.dart` | Data contoh memenuhi aturan PRD, dan data akun lain tidak bisa dilihat, dihapus, atau dibuka rinciannya. Juga ulasan contoh: jumlahnya cocok dengan tab lain, urutannya, pembagian halaman, dan pencariannya |
 | `presenter_analisis_test.dart` | Keputusan Beranda dan Daftar Analisis: memuat, kosong, gagal, cari, dan hapus |
-| `presenter_profil_test.dart` | Tombol Keluar, termasuk saat layanan bermasalah |
+| `presenter_profil_test.dart` | Keluar dengan konfirmasi: Batal tidak mengeluarkan, ketukan ganda hanya bertanya sekali, dan layanan bermasalah tetap membuka halaman Masuk |
+| `presenter_edit_profil_test.dart` | Keputusan Edit Profil: nama dirapikan, nama sama tidak dikirim, nama kosong atau terlalu panjang ditolak, dan gangguan layanan |
+| `presenter_ubah_sandi_test.dart` | Keputusan Ubah Kata Sandi: semua isian diperiksa sekaligus, kata sandi lama salah tampil di kolomnya, dan kata sandi tidak ikut tampil di pesan |
+| `alur_profil_test.dart` | Profil, Edit Profil, Ubah Kata Sandi, Tentang Aplikasi, dan Keluar di layar. Termasuk nama baru yang langsung tampil di Beranda, kotak Mode contoh yang hanya muncul saat memakai layanan contoh, layar kecil, layar mendatar, huruf besar, dan keyboard |
+| `versi_aplikasi_test.dart` | Versi di `versi_aplikasi.dart` sama dengan baris `version:` di `pubspec.yaml` |
 | `presenter_detail_analisis_test.dart` | Keputusan Detail Analisis: memuat, gagal, tidak ditemukan, jawaban basi, dan kapan tren ditampilkan |
 | `presenter_topik_test.dart` | Keputusan menu Topik dan Detail Topik, termasuk analisis yang dihapus dan gagal memuat ulang |
 | `alur_analisis_test.dart` | Menu bawah, Beranda, dan Daftar Analisis di layar, termasuk layar kecil dan huruf besar |
@@ -43,7 +47,7 @@ Jika semuanya benar, baris terakhir berbunyi `All tests passed!`.
 | `presenter_status_proses_test.dart` | Polling Status Proses: setiap 3 detik, berhenti di Selesai atau Gagal, jeda di latar belakang, gangguan sementara, dan analisis yang dihapus |
 | `alur_unggah_test.dart` | Unggah Dataset dan Status Proses di layar, dari Analisis Baru sampai Lihat Hasil dan Unggah Ulang, termasuk layar kecil, layar mendatar, huruf besar, dan keyboard |
 | `contoh_csv_test.dart` | Setiap file di `docs/contoh_csv/` memberi hasil sesuai README folder itu |
-| `bantuan_uji.dart` | Penyimpanan dan layanan tiruan untuk file lain. Bukan pengujian |
+| `bantuan_uji.dart` | Penyimpanan dan layanan tiruan untuk file lain, serta langkah bersama seperti `keluarDariAkun()`. Bukan pengujian |
 
 Tambahkan pengujian setiap ada fitur atau perilaku baru. Nama filenya harus berakhiran `_test.dart` agar dibaca Flutter.
 
@@ -151,6 +155,27 @@ semantik.dispose();
 ```
 
 `ensureSemantics()` menyalakan pembaca layar tiruan selama pengujian. Dengan cara ini, pengujian sekaligus memastikan grafiknya dapat dibacakan.
+
+## Langkah bersama: keluar dari akun
+
+Banyak pengujian perlu keluar dari akun lalu masuk lagi, misalnya untuk memastikan data akun lain tidak terlihat. Sejak Tahap 7, Keluar ada di bagian bawah menu Profil dan meminta konfirmasi. Agar langkahnya tidak ditulis ulang di setiap file, `bantuan_uji.dart` menyediakan:
+
+```dart
+await keluarDariAkun(tester);
+```
+
+Fungsi ini membuka tab Profil, menggulir sampai baris Keluar terlihat, mengetuknya, lalu memilih Keluar di kotak konfirmasi. Ada dua hal yang mungkin tidak langsung terlihat:
+
+- Daftar menu Profil dibangun sedikit demi sedikit saat digulir. Di layar mendatar, baris Keluar belum ada di pohon widget sebelum digulir, sehingga `find.text('Keluar')` tidak menemukannya. Karena itu dipakai `scrollUntilVisible`.
+- Pesan singkat di bawah layar (SnackBar), misalnya "Analisis dihapus.", bisa menutupi baris Keluar saat huruf diperbesar. Fungsi ini menunggu 5 detik waktu tiruan sampai pesan itu hilang, sama seperti pengguna yang menunggu sebentar.
+
+## Menekan tombol di keyboard
+
+Kadang tombol di halaman tidak bisa diketuk dalam pengujian karena keyboard menutupi layar. Contohnya Edit Profil di layar kecil dengan keyboard terbuka. Untuk kasus seperti ini, pengujian menekan tombol Selesai di keyboard, sama seperti pengguna mengirim formulir dari keyboard:
+
+```dart
+await tester.testTextInput.receiveAction(TextInputAction.done);
+```
 
 ## Menjalankan sebagian pengujian
 

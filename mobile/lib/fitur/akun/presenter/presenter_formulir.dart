@@ -80,5 +80,11 @@ abstract class PresenterFormulir<T extends TampilanFormulir> {
     JenisGagalAkun.kodeTidakBerlaku => tampilan.tampilkanKesalahan({
       KolomAkun.kode: 'Kode tidak berlaku. Minta kode baru.',
     }),
+    JenisGagalAkun.sandiLamaSalah => tampilan.tampilkanKesalahan({
+      KolomAkun.sandiLama: 'Kata sandi lama salah.',
+    }),
+    JenisGagalAkun.belumMasuk => tampilan.tampilkanPesan(
+      'Sesi Anda sudah berakhir. Silakan keluar, lalu masuk lagi.',
+    ),
   };
 }

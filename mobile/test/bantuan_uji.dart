@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reviewinsight/aplikasi/aplikasi.dart';
@@ -155,9 +156,61 @@ class LayananAkunPalsu implements LayananAkun {
     required String sandiBaru,
   }) => _catat('atur $email $kode $sandiBaru');
 
+  /// Meniru penggantian nama. Email tetap seperti saat masuk.
+  @override
+  Future<Pengguna> ubahNama(String nama) async {
+    await _catat('nama $nama');
+    return Pengguna(nama: nama, email: 'ilham@contoh.com');
+  }
+
+  /// Meniru penggantian kata sandi.
+  @override
+  Future<void> ubahSandi({
+    required String sandiLama,
+    required String sandiBaru,
+  }) => _catat('ubah sandi $sandiLama $sandiBaru');
+
   /// Meniru keluar dari akun.
   @override
   Future<void> keluar() => _catat('keluar');
+}
+
+/// Keluar lewat tab Profil: menekan Keluar, lalu menyetujui pertanyaannya.
+///
+/// Tombol tab dan tombol dialog dicari di tempatnya masing-masing, karena
+/// tulisan "Profil" dan "Keluar" masing-masing bisa muncul dua kali di layar.
+/// Tab lain yang tersembunyi tidak ikut dicari, karena berada di luar
+/// panggung (offstage).
+Future<void> keluarDariAkun(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Profil'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  // Pesan singkat di bawah layar, misalnya "Analisis dihapus.", dapat menutupi
+  // baris Keluar di layar pendek. Tunggu sampai hilang, seperti pengguna.
+  await tester.pump(const Duration(seconds: 5));
+  await tester.pumpAndSettle();
+  // ListView hanya membangun baris yang dekat dengan layar. Di layar pendek
+  // baris Keluar baru ada setelah digulir.
+  final menuKeluar = find.text('Keluar');
+  await tester.scrollUntilVisible(
+    menuKeluar,
+    100,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(menuKeluar);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text('Keluar'),
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 /// Pengguna yang sama dengan akun demo di layanan contoh.

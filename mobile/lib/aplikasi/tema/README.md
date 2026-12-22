@@ -35,6 +35,8 @@ Untuk pesan kesalahan, pakai `Warna.kesalahan`. `Warna.negatif` khusus untuk sen
 
 Warna sentimen di grafik adalah `Warna.positif`, `Warna.netral`, dan `Warna.negatif`. Batang di tab Sentimen memakai gradasi `gradasiPositif`, `gradasiNetral`, dan `gradasiNegatif`, dari warna muda di atas ke warna penuh di bawah. Bintang rating memakai `Warna.bintang`.
 
+Lingkaran foto di Profil memakai `Warna.latarFoto` dengan gambar orang `Warna.gambarFoto`, diambil dari desain 14.
+
 Warna status selalu berpasangan, misalnya `Warna.teksSelesai` di atas `Warna.latarSelesai`. Pakai keduanya bersama agar tulisannya tetap mudah dibaca. Label sentimen Netral memakai pasangan `teksNetral` dan `latarNetral`.
 
 ## Gaya deretan tab

@@ -12,6 +12,17 @@ enum JenisGagalAkun {
 
   /// Kode salah, kedaluwarsa, atau sudah dipakai.
   kodeTidakBerlaku,
+
+  /// Kata sandi lama yang diisi di Ubah Kata Sandi tidak cocok.
+  ///
+  /// Boleh disebut terang-terangan, karena pengguna sudah masuk dan emailnya
+  /// sudah diketahui. Tidak ada yang bisa ditebak dari pesan ini.
+  sandiLamaSalah,
+
+  /// Tidak ada pengguna yang sedang masuk, misalnya karena sesinya berakhir.
+  ///
+  /// Pada backend sungguhan ini adalah jawaban 401.
+  belumMasuk,
 }
 
 /// Dilempar oleh [LayananAkun] ketika permintaan ditolak.
@@ -48,6 +59,22 @@ abstract interface class LayananAkun {
   Future<void> aturUlangSandi({
     required String email,
     required String kode,
+    required String sandiBaru,
+  });
+
+  /// Mengganti nama pengguna yang sedang masuk, lalu mengembalikan datanya
+  /// yang terbaru.
+  ///
+  /// Email tidak dikirim, karena server mengenali pengguna dari tokennya.
+  /// Email sendiri tidak dapat diubah (alasannya di laporan 015).
+  Future<Pengguna> ubahNama(String nama);
+
+  /// Mengganti kata sandi pengguna yang sedang masuk.
+  ///
+  /// Melempar [GagalAkun] berjenis [JenisGagalAkun.sandiLamaSalah] jika
+  /// [sandiLama] tidak cocok. Sesi di HP ini tetap berjalan setelah berhasil.
+  Future<void> ubahSandi({
+    required String sandiLama,
     required String sandiBaru,
   });
 

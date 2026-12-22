@@ -10,8 +10,8 @@ class _Akun {
   /// Membuat akun contoh.
   _Akun({required this.pengguna, required this.sandi});
 
-  /// Data yang boleh dilihat halaman lain.
-  final Pengguna pengguna;
+  /// Data yang boleh dilihat halaman lain. Diganti saat nama diubah.
+  Pengguna pengguna;
 
   /// Kata sandi. Tidak pernah ditulis ke penyimpanan HP.
   String sandi;
@@ -125,6 +125,41 @@ class LayananAkunContoh implements LayananAkun, PunyaModeContoh {
     }
     _akun[kunci]!.sandi = sandiBaru;
     _kode.remove(kunci);
+  }
+
+  /// Mengganti nama akun yang sedang masuk. Email tetap sama.
+  @override
+  Future<Pengguna> ubahNama(String nama) async {
+    await Future<void>.delayed(jeda);
+    final akun = _akunAktif();
+    final baru = Pengguna(nama: nama, email: akun.pengguna.email);
+    akun.pengguna = baru;
+    return _penggunaAktif = baru;
+  }
+
+  /// Mengganti kata sandi jika kata sandi lamanya cocok.
+  ///
+  /// Pengguna aktif tidak diubah, jadi sesi di HP ini tetap berjalan.
+  @override
+  Future<void> ubahSandi({
+    required String sandiLama,
+    required String sandiBaru,
+  }) async {
+    await Future<void>.delayed(jeda);
+    final akun = _akunAktif();
+    if (akun.sandi != sandiLama) {
+      throw const GagalAkun(JenisGagalAkun.sandiLamaSalah);
+    }
+    akun.sandi = sandiBaru;
+  }
+
+  /// Akun milik pengguna yang sedang masuk. Ditolak jika belum ada.
+  ///
+  /// Seperti backend yang mengenali pemilik token, bukan email kiriman HP.
+  _Akun _akunAktif() {
+    final email = _penggunaAktif?.email;
+    if (email == null) throw const GagalAkun(JenisGagalAkun.belumMasuk);
+    return _akun[email]!;
   }
 
   /// Melupakan pengguna aktif, sehingga datanya tidak bisa diambil lagi.

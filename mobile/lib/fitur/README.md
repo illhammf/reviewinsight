@@ -11,7 +11,7 @@ Setiap fitur punya folder sendiri, sehingga kode yang saling berkaitan mudah dit
 | [`topik/`](topik/README.md) | Daftar topik keluhan, menu Topik, dan Detail Topik |
 | [`ulasan/`](ulasan/README.md) | Daftar ulasan yang bisa dicari, disaring per sentimen dan topik, dan dimuat bertahap. Juga Ulasan Topik dan Detail Ulasan |
 | [`unggah/`](unggah/README.md) | Unggah Dataset (memilih dan memeriksa file CSV) dan Status Proses |
-| [`profil/`](profil/README.md) | Data akun dan tombol Keluar (sementara) |
+| [`profil/`](profil/README.md) | Profil, Edit Profil (nama), Ubah Kata Sandi, Tentang Aplikasi, dan Keluar |
 
 ## Pola Model-View-Presenter
 
@@ -46,7 +46,7 @@ Setelah itu buka `test/presenter_analisis_test.dart`. Setiap pengujian di sana a
 
 ## Memakai kode dari fitur lain
 
-Beranda meringkas data analisis, jadi ia mengambil model dari folder `analisis/`. Fitur topik dan ulasan juga begitu: topik dan ulasan adalah bagian dari hasil analisis, jadi `topik/` dan `ulasan/` tidak punya folder `model/` sendiri. Fitur yang membutuhkan data lain boleh mengambil `model/` milik fitur tersebut. Widget umum yang dipakai beberapa fitur dipindahkan ke `inti/`. Contohnya kolom cari, yang dipakai Daftar Analisis dan daftar ulasan, ada di `inti/kolom_cari.dart`. Widget yang khusus untuk satu jenis data tetap di fitur pemiliknya, walaupun dipakai fitur lain. Contohnya `KartuUlasan` ada di `ulasan/tampilan/`, dan Detail Topik mengimpornya dari sana.
+Beranda meringkas data analisis, jadi ia mengambil model dari folder `analisis/`. Profil juga begitu: datanya milik fitur akun, jadi `profil/` memakai `akun/model/` dan dasar formulir dari `akun/presenter/`. Fitur topik dan ulasan juga begitu: topik dan ulasan adalah bagian dari hasil analisis, jadi `topik/` dan `ulasan/` tidak punya folder `model/` sendiri. Fitur yang membutuhkan data lain boleh mengambil `model/` milik fitur tersebut. Widget umum yang dipakai beberapa fitur dipindahkan ke `inti/`. Contohnya kolom cari, yang dipakai Daftar Analisis dan daftar ulasan, ada di `inti/kolom_cari.dart`. Widget yang khusus untuk satu jenis data tetap di fitur pemiliknya, walaupun dipakai fitur lain. Contohnya `KartuUlasan` ada di `ulasan/tampilan/`, dan Detail Topik mengimpornya dari sana.
 
 ## Membuat fitur baru
 

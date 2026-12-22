@@ -1,6 +1,6 @@
 # Fitur Akun
 
-Fitur ini menangani masuk, daftar, dan lupa kata sandi. Datanya masih contoh karena backend belum dibuat. Tombol "Masuk dengan Google" sudah tampil, tetapi baru memberi pesan bahwa fiturnya belum tersedia.
+Fitur ini menangani masuk, daftar, dan lupa kata sandi. Datanya masih contoh karena backend belum dibuat. Ubah nama, ubah kata sandi, dan keluar ada di [fitur profil](../profil/README.md), tetapi memakai layanan dan aturan isian dari fitur ini. Tombol "Masuk dengan Google" sudah tampil, tetapi baru memberi pesan bahwa fiturnya belum tersedia.
 
 ```text
 Masuk ──> Beranda

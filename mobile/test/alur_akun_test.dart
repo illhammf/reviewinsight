@@ -66,8 +66,7 @@ void main() {
       false,
     );
 
-    await tekan(tester, 'Profil');
-    await tekan(tester, 'Keluar');
+    await keluarDariAkun(tester);
     expect(find.text('Masuk ke akun Anda'), findsOneWidget);
   });
 
@@ -211,8 +210,7 @@ void main() {
     final semuaNilai = [for (final k in data.getKeys()) '${data.get(k)}'];
     expect(semuaNilai, ['demo@contoh.com']);
 
-    await tekan(tester, 'Profil');
-    await tekan(tester, 'Keluar');
+    await keluarDariAkun(tester);
     expect(find.text('demo@contoh.com'), findsOneWidget);
     expect(find.text('demo12345'), findsNothing);
   });

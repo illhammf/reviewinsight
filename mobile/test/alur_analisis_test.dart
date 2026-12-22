@@ -312,7 +312,7 @@ void main() {
       await bukaBeranda(tester);
       await tekan(tester, 'Profil');
       expect(find.text('demo@contoh.com'), findsOneWidget);
-      await tekan(tester, 'Keluar');
+      await keluarDariAkun(tester);
 
       await masuk(tester, 'gagal@contoh.com');
       await tekan(tester, 'Coba lagi');
@@ -352,8 +352,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tekan(tester, 'Topik');
-      await tekan(tester, 'Profil');
-      await tekan(tester, 'Keluar');
+      await keluarDariAkun(tester);
       expect(find.text('Masuk ke akun Anda'), findsOneWidget);
     });
   }

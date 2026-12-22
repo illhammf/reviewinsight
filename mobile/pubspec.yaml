@@ -2,7 +2,7 @@
 # Setelah mengubah file ini, jalankan: flutter pub get
 
 name: reviewinsight
-description: "A new Flutter project."
+description: "Aplikasi Android ReviewInsight."
 publish_to: 'none'
 version: 0.1.0+1
 

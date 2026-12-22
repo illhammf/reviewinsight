@@ -17,6 +17,9 @@ import '../fitur/pembuka/model/penyimpanan_onboarding.dart';
 import '../fitur/pembuka/presenter/presenter_splash.dart';
 import '../fitur/pembuka/tampilan/halaman_onboarding.dart';
 import '../fitur/pembuka/tampilan/halaman_splash.dart';
+import '../fitur/profil/tampilan/halaman_edit_profil.dart';
+import '../fitur/profil/tampilan/halaman_tentang.dart';
+import '../fitur/profil/tampilan/halaman_ubah_sandi.dart';
 import '../fitur/topik/tampilan/halaman_detail_topik.dart';
 import '../fitur/ulasan/tampilan/halaman_detail_ulasan.dart';
 import '../fitur/ulasan/tampilan/halaman_ulasan_topik.dart';
@@ -49,7 +52,7 @@ class AplikasiReviewInsight extends StatelessWidget {
   /// Tempat mencatat email untuk pilihan "Ingat saya".
   final PenyimpananEmail penyimpananEmail;
 
-  /// Layanan yang menangani masuk, daftar, dan lupa kata sandi.
+  /// Layanan yang menangani masuk, daftar, lupa kata sandi, dan profil.
   final LayananAkun layananAkun;
 
   /// Layanan yang menyediakan, menerima, dan menghapus analisis.
@@ -125,6 +128,17 @@ class AplikasiReviewInsight extends StatelessWidget {
         ),
         Rute.detailUlasan: (context) => HalamanDetailUlasan(
           argumen: _argumen<ArgumenDetailUlasan>(context),
+        ),
+        Rute.editProfil: (context) => HalamanEditProfil(
+          layanan: layananAkun,
+          pengguna: _argumen<Pengguna>(context),
+        ),
+        Rute.ubahSandi: (_) => HalamanUbahSandi(layanan: layananAkun),
+        // Kotak "Mode contoh" hilang sendiri saat layanan API dipasang,
+        // karena layanan API tidak memakai kedua penanda ini.
+        Rute.tentang: (_) => HalamanTentang(
+          akunContoh: layananAkun is PunyaModeContoh,
+          analisisContoh: layananAnalisis is PunyaDataContoh,
         ),
       },
     );

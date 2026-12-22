@@ -2,7 +2,7 @@
 
 Aplikasi Android ini dibuat dengan Flutter dan bahasa Dart. Di sinilah pengguna nantinya mengunggah ulasan, lalu melihat sentimen dan topik keluhannya.
 
-Yang sudah jadi adalah splash, onboarding, halaman akun, Beranda, Daftar Analisis, Detail Analisis dengan keempat tabnya, Detail Topik, menu Topik, daftar ulasan, Ulasan Topik, dan Detail Ulasan. Akun, analisis, dan ulasan masih memakai data contoh karena backend belum dibuat. Profil baru berisi nama, email, dan tombol Keluar. Halaman unggah dan Status Proses masih berupa penanda.
+Yang sudah jadi adalah splash, onboarding, halaman akun, Beranda, Daftar Analisis, Detail Analisis dengan keempat tabnya, Detail Topik, menu Topik, daftar ulasan, Ulasan Topik, Detail Ulasan, Unggah Dataset, Status Proses, serta Profil dengan Edit Profil, Ubah Kata Sandi, Tentang Aplikasi, dan Keluar. Semuanya masih memakai layanan contoh di HP karena backend belum dibuat. Akibatnya, akun baru, nama dan kata sandi yang diubah, serta analisis yang diunggah hilang saat aplikasi ditutup. Tombol masuk dengan Google sudah tampil, tetapi belum berfungsi.
 
 Untuk mencoba masuk, pakai salah satu akun berikut. Kata sandinya `demo12345`.
 
@@ -51,7 +51,7 @@ APK tersimpan di `build/app/outputs/flutter-apk/app-debug.apk`.
 
 | File | Penjelasan |
 |---|---|
-| `pubspec.yaml` | Nama, versi, package, dan font. Diubah saat menambah salah satunya, lalu jalankan `flutter pub get` |
+| `pubspec.yaml` | Nama, versi, package, dan font. Diubah saat menambah salah satunya, lalu jalankan `flutter pub get`. Jika baris `version:` diubah, ubah juga `lib/aplikasi/versi_aplikasi.dart`, karena angka itulah yang tampil di Tentang Aplikasi. Pengujian `versi_aplikasi_test.dart` gagal jika keduanya berbeda |
 | `pubspec.lock` | Versi pasti setiap package, agar semua komputer memakai versi yang sama. Diisi otomatis |
 | `analysis_options.yaml` | Aturan yang dipakai `flutter analyze` |
 | `.gitignore` | Daftar file yang tidak dikirim ke GitHub |

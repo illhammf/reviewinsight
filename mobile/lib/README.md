@@ -16,7 +16,8 @@ main.dart
                           │           ├── fitur/ulasan/  tab Ulasan, Detail Ulasan
                           │           └── fitur/topik/   Detail Topik
                           ├── fitur/topik/      topik dari analisis terbaru
-                          └── fitur/profil/     data akun dan Keluar
+                          └── fitur/profil/     data akun dan menu Profil
+                                └── Edit Profil, Ubah Kata Sandi, Tentang Aplikasi, Keluar
 ```
 
 ## Pembagian folder

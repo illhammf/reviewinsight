@@ -46,6 +46,16 @@ abstract final class Rute {
   /// Teks lengkap dan keterangan satu ulasan. Argumennya
   /// `ArgumenDetailUlasan`.
   static const detailUlasan = '/detail-ulasan';
+
+  /// Pengubahan nama. Argumennya data `Pengguna`. Saat ditutup, halaman ini
+  /// mengembalikan `Pengguna` yang baru, atau `null` jika tidak ada perubahan.
+  static const editProfil = '/edit-profil';
+
+  /// Penggantian kata sandi. Mengembalikan `true` jika berhasil.
+  static const ubahSandi = '/ubah-sandi';
+
+  /// Keterangan aplikasi, versi, dan lisensi.
+  static const tentang = '/tentang';
 }
 
 /// Pengamat perpindahan halaman, dipasang di `MaterialApp`.
