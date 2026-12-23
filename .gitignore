@@ -2,3 +2,11 @@
 
 # Aturan kerja asisten AI, hanya dipakai di komputer ini.
 CLAUDE.md
+
+# Dataset mentah dan hasil olahannya. Berkasnya besar, sebagian memuat nama
+# pengulas, dan lisensinya belum diperiksa. Skrip di data/skrip/ tetap masuk Git.
+/data/mentah/
+/data/olahan/
+
+# Berkas sementara Python yang dibuat otomatis saat skrip dijalankan.
+__pycache__/
