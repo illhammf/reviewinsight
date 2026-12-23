@@ -1,14 +1,15 @@
 # Data Ulasan
 
-Folder ini menyimpan dataset ulasan yang akan dipakai untuk melatih dan menguji model AI, beserta skrip untuk memeriksanya. Belum ada backend atau model di sini. Tahap ini baru mengenali isi setiap dataset dan menyiapkan berkas contoh untuk diunggah di aplikasi.
+Folder ini menyimpan dataset ulasan yang akan dipakai untuk melatih dan menguji model AI, beserta skrip untuk memeriksanya. Belum ada backend atau model di sini. Tahap ini baru mengenali isi setiap dataset, menyiapkan berkas contoh untuk diunggah di aplikasi, dan menyiapkan data latih, validasi, dan uji untuk model nanti.
 
 ## Isi folder
 
 | Folder | Isinya | Masuk Git |
 |---|---|---|
 | `mentah/` | Dataset asli, apa adanya. Jangan diubah | Tidak |
-| `olahan/` | Hasil skrip: profil dataset, berkas contoh unggahan, dan daftar baris yang gagal dikonversi | Tidak |
-| `skrip/` | Skrip Python untuk membuat profil dan mengonversi dataset, beserta pengujiannya | Ya |
+| `olahan/` | Hasil skrip: profil dataset, berkas contoh unggahan, daftar baris yang gagal dikonversi, dan data latih di `olahan/siap/` | Tidak |
+| `skrip/` | Skrip Python untuk membuat profil, mengonversi, dan menyiapkan dataset, beserta pengujiannya | Ya |
+| `pengaturan_dataset.toml` | Satu-satunya tempat nama berkas dan nama kolom dataset latih ditulis | Ya |
 
 `mentah/` dan `olahan/` diabaikan Git lewat `.gitignore` di root. Ada tiga alasan:
 
@@ -38,11 +39,12 @@ Hal yang perlu diingat:
 
 ## Menjalankan skrip
 
-Semua skrip hanya memakai modul bawaan Python 3.10 ke atas. Tidak perlu `pip install`. Jalankan dari folder root project:
+Semua skrip hanya memakai modul bawaan Python 3.11 ke atas (`tomllib` baru ada sejak 3.11). Tidak perlu `pip install`. Jalankan dari folder root project:
 
 ```bash
 python3 data/skrip/profil_dataset.py        # profil semua berkas di mentah/
 python3 data/skrip/konversi_unggahan.py     # berkas contoh unggahan
+python3 data/skrip/siapkan_data.py          # data latih, validasi, uji
 python3 -m unittest discover -s data/skrip  # pengujian skrip
 ```
 
@@ -55,8 +57,10 @@ Hasilnya ditulis ke `data/olahan/`. Menjalankan ulang akan menimpa hasil lama de
 | `pembaca.py` | Membaca CSV, TSV, dan XLSX. Pembatas kolom dan cara membaca tanda kutip dipilih dari isi berkas, bukan dari akhiran namanya |
 | `profil_dataset.py` | Menghitung jumlah baris, kolom, pembatas, pengodean, sebaran label, baris kosong, duplikat, panjang teks, dan 10 contoh acak per label. Hasilnya `olahan/profil_dataset.md` |
 | `konversi_unggahan.py` | Mengubah PRDECT-ID dan Edelweiss menjadi CSV berkolom `ulasan,rating,tanggal`. Hasilnya `olahan/prdect_id_1.csv`, `prdect_id_2.csv`, `edelweiss.csv`, `gagal_konversi.csv`, dan `ringkasan_konversi.json` |
+| `siapkan_data.py` | Membaca kolom teks dan label sesuai `pengaturan_dataset.toml`, memetakan label, membuang teks kosong, duplikat, dan label yang bertentangan, lalu membagi data. Hasilnya `olahan/siap/latih.csv`, `validasi.csv`, `uji.csv`, dan `ringkasan.json` |
 | `test_pembaca.py` | Pengujian pembaca berkas |
 | `test_konversi.py` | Pengujian aturan konversi |
+| `test_siapkan_data.py` | Pengujian alur data latih |
 
 ### Membaca berkas tanpa menebak dari namanya
 
@@ -110,10 +114,51 @@ Kata penjualnya ""ditunggu ulasannya"", oke deh.",4,
 
 Baris baru di dalam ulasan dipertahankan, dan sel dibungkus tanda kutip karena berisi koma, tanda kutip, dan baris baru. Di dalamnya, `""` berarti satu tanda kutip. Aplikasi membacanya kembali menjadi dua baris teks yang utuh.
 
+### Alur data latih yang hanya bergantung pada dua kolom
+
+Setiap dataset menamai kolomnya sendiri-sendiri. Multilabel memakai `content` dan `Sentiment`, PRDECT-ID memakai `Customer Review` dan `Sentiment`, dan berkas SmSA tidak punya judul kolom sama sekali. Jika nama-nama itu ditulis di banyak tempat dalam kode, mengganti dataset berarti mencari dan mengubah semuanya.
+
+Karena itu, nama berkas dan nama kolom hanya ditulis di `pengaturan_dataset.toml`. `siapkan_data.py` membaca dua kolom itu saja, lalu menulis hasil dengan nama kolom tetap `teks,label`. Langkah berikutnya, misalnya pelatihan model, cukup membaca `teks` dan `label`, sehingga tidak ikut berubah saat dataset diganti.
+
+```text
+pengaturan_dataset.toml ─┐
+dataset di mentah/ ──────┴→ siapkan_data.py → olahan/siap/latih.csv     (teks,label)
+                                             olahan/siap/validasi.csv
+                                             olahan/siap/uji.csv
+                                             olahan/siap/ringkasan.json
+```
+
+Isi berkas pengaturan dibagi tiga bagian:
+
+- **`[dataset]`** berisi jalur berkas (dihitung dari folder `data/`), `kolom_teks`, dan `kolom_label`. Untuk berkas tanpa judul, isi `ada_judul = false` dan pakai nama `"kolom 1"`, `"kolom 2"`, dan seterusnya. Untuk XLSX, isi juga `lembar`.
+- **`[label]`** memetakan label di berkas ke label aplikasi (`positif`, `netral`, `negatif`). Huruf besar dan kecil tidak dibedakan, jadi `Negative` dan `negative` sama. Label yang tidak tercantum dibuang dan dihitung, bukan ditebak.
+- **`[pembagian]`** berisi perbandingan latih, validasi, dan uji (jumlahnya harus 1), serta benih acak supaya hasilnya selalu sama.
+
+Contoh mengganti ke SmSA, yang tidak punya baris judul:
+
+```toml
+[dataset]
+berkas = "mentah/train_preprocess.tsv"
+kolom_teks = "kolom 1"
+kolom_label = "kolom 2"
+ada_judul = false
+```
+
+Jika nama kolom salah, skrip berhenti dan menyebutkan kolom yang tersedia, misalnya `Kolom 'ulasan' tidak ada di PRDECT-ID Dataset.csv. Kolom yang tersedia: ['Category', ..., 'Customer Review', 'Sentiment', 'Emotion']`.
+
+Pembersihan yang dilakukan:
+
+- **Duplikat** adalah teks yang sama setelah diubah ke huruf kecil dan spasi berlebihnya dirapikan, cara yang sama dengan aplikasi. Bedanya, aplikasi juga membandingkan rating dan tanggal (PRD 7.2), sedangkan data latih hanya punya teks. Kemunculan pertama disimpan.
+- **Label bertentangan**, yaitu teks yang sama tetapi berlabel berbeda, dibuang semua kemunculannya, karena tidak diketahui label mana yang benar.
+- **Pembagian** dilakukan per label, supaya perbandingan positif, netral, dan negatif di ketiga bagian sama dengan keseluruhan data.
+
+Jumlah baris yang dibuang dan sebaran label setiap bagian dicatat di `olahan/siap/ringkasan.json`.
+
 ## Kapan diubah
 
 - **Dataset baru** ditaruh di `mentah/`, lalu ditambahkan ke `SUMBER` di `profil_dataset.py` beserta nama kolom teks dan labelnya.
 - **Dataset baru yang perlu dijadikan berkas unggahan** ditambahkan ke `SUMBER` di `konversi_unggahan.py`.
+- **Dataset latih diganti**: ubah `pengaturan_dataset.toml` saja. Periksa dulu lisensinya di bagian [Sumber data](#sumber-data).
 - **Aturan unggahan di PRD berubah**: ubah `BATAS_BARIS`, `BATAS_BYTE`, atau `rapikan_rating()`, lalu sesuaikan pengujiannya.
 
-Hasil profil terakhir dan pembahasannya ada di [`docs/laporan/017-profil-dataset.md`](../docs/laporan/017-profil-dataset.md).
+Hasil profil terakhir dan pembahasannya ada di [`docs/laporan/017-profil-dataset.md`](../docs/laporan/017-profil-dataset.md). Hasil alur data latih ada di [`docs/laporan/018-alur-data-latih.md`](../docs/laporan/018-alur-data-latih.md).

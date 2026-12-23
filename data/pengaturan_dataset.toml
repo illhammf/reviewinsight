@@ -1,0 +1,39 @@
+# Pengaturan dataset untuk data/skrip/siapkan_data.py.
+#
+# Hanya berkas ini yang menyebut nama berkas dan nama kolom dataset. Untuk
+# mengganti dataset, ubah bagian [dataset] dan [label] di sini. Kode tidak
+# perlu diubah. Hasilnya selalu berkolom `teks,label`.
+#
+# Dataset yang dipilih sekarang: Multilabel Sentiment and Emotion Dataset
+# from Indonesian Mobile Application Review.
+# Status lisensi: lisensi data belum dipastikan. Artikel Data in Brief
+# menyebut data ini untuk riset nirlaba dan tidak boleh diperjualbelikan.
+# Lisensi CC BY pada artikel hanya berlaku untuk artikelnya, bukan datanya.
+# Pilihan ini untuk mencoba alur data saja dan belum berarti data boleh
+# dipakai. Lihat data/README.md bagian "Sumber data".
+
+[dataset]
+# Jalur dihitung dari folder berkas ini (data/).
+berkas = "mentah/Multilabel Sentiment and Emotion Dataset from Indonesian Mobile Application Review.csv"
+kolom_teks = "content"
+kolom_label = "Sentiment"
+# Isi false jika baris pertama berkas sudah berisi data. Kolomnya lalu
+# bernama "kolom 1", "kolom 2", dan seterusnya.
+ada_judul = true
+# Hanya untuk XLSX: nama lembar yang dibaca.
+# lembar = "CLEAN"
+
+[label]
+# Kiri: label di berkas (huruf besar/kecil tidak dibedakan).
+# Kanan: label yang dipakai aplikasi (PRD). Label yang tidak tercantum di
+# sini dibuang dan dihitung di ringkasan.json.
+positive = "positif"
+neutral = "netral"
+negative = "negatif"
+
+[pembagian]
+# Benih acak, supaya pembagian selalu sama setiap kali dijalankan.
+benih = 17
+latih = 0.8
+validasi = 0.1
+uji = 0.1
