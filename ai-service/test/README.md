@@ -10,6 +10,12 @@ Folder ini berisi pengujian otomatis untuk modul di `ai-service/`. Pengujiannya 
 | `test_metrik.py` | Akurasi, precision, recall, macro-F1, dan confusion matrix (angka harapan dihitung tangan); bootstrap yang bisa diulang; aturan netral untuk set lintas domain |
 | `test_latih_baseline.py` | Aturan memilih kombinasi saat skor seri; aturan memilih lengan dari bootstrap; pelatihan yang **tidak membutuhkan `uji.csv`**; penolakan kamus yang berubah |
 | `test_evaluasi_baseline.py` | Data uji hanya bisa dibuka sekali, pembukaan ulang wajib memakai alasan, dan hasil uji serta lintas domain ditulis lengkap |
+| `test_alat_indobert.py` | Aturan panjang token maksimum, urutan batch yang bisa diulang, jadwal laju belajar, format berkas prediksi, manifest SHA-256, ambang CPU, dan pengaturan sesuai laporan 022 |
+| `test_buat_paket_colab.py` | Paket fase 1 tanpa data uji; paket fase 2 hanya setelah konfigurasi dipilih, berisi teks tanpa label; manifest cocok |
+| `test_latih_indobert_colab.py` | Bagian skrip Colab yang **tidak** butuh torch: bisa diimpor tanpa torch, urutan run (indobert-base-p1 lebih dulu), pembacaan paket dan penolakan data atau kode yang berubah, pengemasan hasil tanpa bobot model |
+| `test_evaluasi_indobert.py` | Pemilihan konfigurasi dari validasi dan aturan seri; benih median; aturan keputusan (selisih minimal 0,02 dan batas bawah di atas nol); data uji hanya setelah keputusan dan hanya sekali. Hasil Colab di sini dipalsukan |
+| `test_simpan_prediksi_baseline.py` | Prediksi baseline disimpan sekali, pembukaan ulang tercatat dengan alasannya, model yang berubah ditolak, dan matriks hasilnya sama dengan evaluasi sebelumnya |
+| `test_ukur_kecepatan_cpu.py` | Syarat sebelum pengukuran CPU: harus lolos aturan validasi, minimal 3 pengulangan, folder model ada. Pengukurannya sendiri butuh torch dan tidak diuji |
 | `data_karangan.py` | Bukan pengujian, tetapi pembantu: membuat folder data karangan berbentuk sama dengan `data/olahan/siap/` |
 
 ## Menjalankan
@@ -26,7 +32,9 @@ Untuk menjadikan peringatan, misalnya parameter scikit-learn yang usang, sebagai
 ai-service/.venv/bin/python -W error -m unittest discover -s ai-service/test
 ```
 
-Setiap berkas pengujian menambahkan folder `ai-service/` ke `sys.path` di bagian atasnya, supaya modul seperti `prapemrosesan` bisa diimpor dari folder ini.
+Setiap berkas pengujian menambahkan folder `ai-service/` (dan `ai-service/indobert/` untuk pengujian IndoBERT) ke `sys.path` di bagian atasnya, supaya modul seperti `prapemrosesan` bisa diimpor dari folder ini.
+
+Bagian yang membutuhkan `torch` dan `transformers` (pelatihan, tokenisasi, prediksi IndoBERT, dan pengukuran CPU) **tidak diuji di sini**, karena kedua pustaka itu tidak dipasang di laptop. Bagian itu diperiksa dengan `--uji-asap` di Colab.
 
 ## Kapan diubah
 

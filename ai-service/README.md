@@ -1,11 +1,11 @@
 # Layanan AI
 
-Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya baru **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Model ini masih eksperimen dan belum menjadi model final.
+Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Skripnya sudah siap, tetapi pelatihannya belum dijalankan. Model mana pun di sini masih eksperimen dan belum menjadi model final.
 
 Yang belum dikerjakan:
 
 - pengelompokan topik keluhan (K-Means);
-- perbandingan dengan IndoBERT;
+- pelatihan IndoBERT di Colab dan perbandingannya dengan baseline (skrip sudah ada di `indobert/`, belum dijalankan);
 - penggabungan ke backend FastAPI dan Docker Compose (Iterasi 3).
 
 ## Isi folder
@@ -17,8 +17,10 @@ Yang belum dikerjakan:
 | `latih_baseline.py` | Mencari hyperparameter di data validasi, memilih lengan prapemrosesan, lalu menyimpan model | Ya |
 | `evaluasi_baseline.py` | Membuka data uji **sekali**, lalu menguji model pada set lintas domain | Ya |
 | `requirements.txt` | Daftar package dan versinya, hasil `pip freeze` | Ya |
-| `test/` | Pengujian untuk keempat modul di atas | Ya |
+| `indobert/` | Eksperimen IndoBERT: paket data untuk Colab, skrip pelatihan Colab, evaluasi di laptop, prediksi baseline per baris, dan pengukuran CPU. Lihat [`indobert/README.md`](indobert/README.md) | Ya |
+| `test/` | Pengujian untuk modul di atas dan di `indobert/` | Ya |
 | `.venv/` | Virtual environment Python, tempat package dipasang | Tidak |
+| `.venv-indobert/` | Virtual environment terpisah untuk mengukur IndoBERT di CPU (`torch` dan `transformers`). **Belum dibuat**; menunggu persetujuan | Tidak |
 | `keluaran/` | Model hasil latih dan berkas hasil evaluasi | Tidak |
 
 ## Menyiapkan lingkungan
@@ -30,7 +32,7 @@ python3 -m venv ai-service/.venv
 ai-service/.venv/bin/pip install -r ai-service/requirements.txt
 ```
 
-Package yang dipasang langsung hanya `scikit-learn`. Baris lain di `requirements.txt` adalah dependensinya. `torch` dan `transformers` sengaja belum dipasang.
+Package yang dipasang langsung hanya `scikit-learn`. Baris lain di `requirements.txt` adalah dependensinya. `torch` dan `transformers` sengaja tidak dipasang di sini. Pelatihan IndoBERT berjalan di Google Colab, dan pengukuran CPU nanti memakai venv terpisah `.venv-indobert/` dengan daftar package sendiri.
 
 ## Menjalankan
 
@@ -106,10 +108,12 @@ Model dilatih dengan ulasan aplikasi. Model itu lalu diuji pada ulasan produk (P
 |---|---|
 | `model_baseline.joblib` | Model akhir, pembanding `most_frequent`, lengan, kombinasi, dan sidik data |
 | `pencarian_validasi.json` | Skor validasi semua kombinasi untuk kedua lengan, hasil bootstrap, dan keputusan |
-| `uji_sudah_dibuka.json` | Catatan setiap kali data uji dibuka |
+| `uji_sudah_dibuka.json` | Catatan setiap kali data uji baseline dibuka. Saat ini dua kali: evaluasi pertama, lalu penyimpanan prediksi per baris (laporan 022) |
 | `metrik_uji.json` | Metrik di data uji untuk model dan pembanding |
 | `lintas_domain.json` | Metrik setiap set lintas domain |
-| `log_latih.txt`, `log_evaluasi.txt` | Keluaran layar saat skrip dijalankan |
+| `log_latih.txt`, `log_evaluasi.txt`, `log_prediksi_baseline.txt` | Keluaran layar saat skrip dijalankan |
+| `prediksi_baseline/` | Prediksi per baris model baseline yang dibekukan (validasi, uji, lintas domain), untuk perbandingan berpasangan dengan IndoBERT. Dibuat oleh `indobert/simpan_prediksi_baseline.py` |
+| `indobert/` | Paket Colab, hasil Colab yang diunduh, dan hasil evaluasi IndoBERT. Lihat `indobert/README.md` |
 
 Berkas `.joblib` dapat menjalankan kode saat dibuka. Karena itu, hanya buka berkas yang dibuat sendiri oleh `latih_baseline.py`.
 
@@ -119,4 +123,4 @@ Berkas `.joblib` dapat menjalankan kode saat dibuka. Karena itu, hanya buka berk
 - **Grid diubah** di `GRID` pada `latih_baseline.py`: latih ulang. Data uji tidak perlu dibuka ulang, kecuali model akhirnya berubah. Jika dibuka ulang, wajib memakai `--ulang "<alasan>"`.
 - **Package baru** dipasang: perbarui `requirements.txt` dengan `ai-service/.venv/bin/pip freeze`.
 
-Hasil terakhir dibahas di [`docs/laporan/020-baseline-sentimen.md`](../docs/laporan/020-baseline-sentimen.md).
+Hasil terakhir baseline dibahas di [`docs/laporan/020-baseline-sentimen.md`](../docs/laporan/020-baseline-sentimen.md). Persiapan IndoBERT ada di [`docs/laporan/022-persiapan-indobert.md`](../docs/laporan/022-persiapan-indobert.md).

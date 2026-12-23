@@ -15,3 +15,5 @@ __pycache__/
 # ai-service/requirements.txt; model dan metrik dibuat ulang oleh skripnya.
 /ai-service/.venv/
 /ai-service/keluaran/
+# venv terpisah untuk mengukur IndoBERT di CPU (torch dan transformers), belum dipasang.
+/ai-service/.venv-indobert/
