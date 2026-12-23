@@ -26,7 +26,7 @@ Diperiksa pada 23 Desember 2026, dengan membaca halaman sumbernya. Tidak ada ber
 | Berkas di `mentah/` | Nama dataset | Halaman sumber | Lisensi | Kecocokan dengan berkas lokal |
 |---|---|---|---|---|
 | `PRDECT-ID Dataset.csv` | Product Reviews Dataset for Emotions Classification Tasks - Indonesian (PRDECT-ID) Dataset, versi 1 | [Mendeley Data, DOI 10.17632/574v66hf2v.1](https://data.mendeley.com/datasets/574v66hf2v/1) | CC BY 4.0 | Nama berkas sama. Halaman tidak menampilkan ukuran berkas, jadi ukurannya belum bisa dibandingkan |
-| `Edelweiss Hospital Google Maps Reviews .xlsx` | Edelweiss Hospital Google Review Dataset, versi 1 | [Mendeley Data, DOI 10.17632/6r3m2r8m65.1](https://data.mendeley.com/datasets/6r3m2r8m65/1) | CC BY 4.0 | Halaman menyebut data RAW dan CLEAN dalam bentuk CSV, serta 1.445 ulasan. Berkas lokal berbentuk XLSX dengan lembar `RAW` dan `CLEAN`, dan lembar RAW berisi 1.445 baris berteks. Ukuran belum bisa dibandingkan |
+| `Edelweiss Hospital Google Maps Reviews .xlsx` | Edelweiss Hospital Google Review Dataset, versi 1 | [Mendeley Data, DOI 10.17632/6r3m2r8m65.1](https://data.mendeley.com/datasets/6r3m2r8m65/1) | CC BY 4.0 | Deskripsi menyebut data RAW dan CLEAN dalam bentuk CSV, serta 1.445 ulasan. Namun daftar berkas di API Mendeley (`public-api/datasets/6r3m2r8m65`) hanya berisi satu berkas, `Edelweiss Hospital Google Maps Reviews .xlsx` berukuran 369.912 byte, sama persis dengan berkas lokal. Lembar RAW berisi 1.445 baris berteks. Asal label lembar CLEAN tidak dinyatakan (lihat laporan 021) |
 | `Multilabel Sentiment and Emotion Dataset from Indonesian Mobile Application Review.csv` | Multilabel multiclass sentiment and emotion dataset from Indonesian mobile application review | Artikel [Data in Brief, DOI 10.1016/j.dib.2023.109576](https://doi.org/10.1016/j.dib.2023.109576). Repository yang disebut artikel: [Zenodo, DOI 10.5281/zenodo.8268213](https://doi.org/10.5281/zenodo.8268213) | **Belum diperiksa.** Lisensi CC BY di artikel hanya berlaku untuk artikelnya. Rekaman Zenodo berlisensi "Other (Open)", tetapi isinya kode, bukan CSV dataset. Artikel menyatakan data hanya untuk penelitian nirlaba dan tidak boleh diperjualbelikan | Nama berkas sama dengan judul repository. Dari mana tepatnya CSV ini diambil belum diketahui |
 | `Example Dataset For Review (Indo-English).csv` | Belum diketahui | Belum diperiksa. Pencarian dengan nama berkas ini tidak menemukan sumbernya | Belum diperiksa | 268 dari 300 teksnya juga ada di berkas Multilabel (lihat laporan 017) |
 | `train_preprocess.tsv`, `valid_preprocess.tsv`, `test_preprocess.tsv`, `test_preprocess_masked_label.tsv`, `vocab.txt`, `vocab_uncased.txt` | SmSA dari IndoNLU, folder `dataset/smsa_doc-sentiment-prosa` | [github.com/IndoNLP/indonlu](https://github.com/IndoNLP/indonlu) | **Belum diperiksa untuk datasetnya.** GitHub mencatat lisensi repository sebagai Apache License 2.0. README repository belum terbaca, jadi belum diketahui apakah ada ketentuan lain untuk dataset | Keenam nama berkas dan ukurannya dalam byte sama persis dengan isi folder itu |
@@ -72,6 +72,12 @@ sha256sum data/olahan/kamus/indocollex/*   # harus sama dengan tabel di atas
 ```
 
 `siapkan_data.py` mencatat SHA-256 kamus di `ringkasan.json`. `ai-service/latih_baseline.py` menolak berjalan jika kamusnya berbeda.
+
+**Pembagian data bergantung pada kamus ini.** Kunci ulasan (`[kunci_ulasan]`) memakai kamus untuk menentukan teks mana yang dianggap sama. Kunci itu menentukan duplikat yang dibuang, label yang dianggap bertentangan, dan isi `latih.csv`, `validasi.csv`, `uji.csv`, serta set lintas domain. Akibatnya:
+
+- Lisensi kamus belum pasti. Jika ternyata kamus tidak boleh dipakai, `kamus` harus dihapus dari `[kunci_ulasan]` dan `siapkan_data.py` dijalankan ulang. Isi ketiga bagian akan berubah, jadi semua model harus dilatih ulang dan dinilai ulang. Angka di laporan 020 dan sesudahnya tidak berlaku lagi.
+- Hal yang sama terjadi jika berkas kamus diganti versinya, walaupun hanya satu baris.
+- Orang lain yang mengambil repository ini hanya bisa mendapat pembagian yang sama persis jika mengunduh kamus dari commit yang sama, dengan SHA-256 yang sama seperti di tabel di atas.
 
 ## Menjalankan skrip
 
