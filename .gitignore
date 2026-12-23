@@ -10,3 +10,8 @@ CLAUDE.md
 
 # Berkas sementara Python yang dibuat otomatis saat skrip dijalankan.
 __pycache__/
+
+# Lingkungan Python dan hasil latih layanan AI. venv dibuat ulang dari
+# ai-service/requirements.txt; model dan metrik dibuat ulang oleh skripnya.
+/ai-service/.venv/
+/ai-service/keluaran/

@@ -194,8 +194,9 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | Mobile: daftar ulasan (cari, filter sentimen dan topik, dimuat bertahap), Ulasan Topik, dan Detail Ulasan | Halaman selesai, masih memakai data contoh |
 | Mobile: Unggah Dataset dan Status Proses | Halaman selesai. File diperiksa di HP, lalu diproses oleh tiruan backend di HP. Hasil sentimen dan topiknya tebakan dari daftar kata, bukan AI, dan hilang saat aplikasi ditutup |
 | Nama, logo, onboarding, dan Tentang dari server | Belum dikerjakan. Teksnya sudah dikumpulkan di satu file |
-| Data: profil dataset, berkas contoh unggahan, dan alur data latih | Profil 10 berkas di `data/mentah/` selesai, dan PRDECT-ID serta Edelweiss sudah diubah ke format unggahan. Alur data latih (`data/skrip/siapkan_data.py`) hanya membaca kolom teks dan label yang ditulis di `data/pengaturan_dataset.toml`. Lisensi sebagian dataset belum dipastikan, jadi dataset final belum dipilih. Model belum dilatih |
-| Backend, API, dan AI | Belum dikerjakan |
+| Data: profil dataset, berkas contoh unggahan, dan alur data latih | Profil 10 berkas di `data/mentah/` selesai, dan PRDECT-ID serta Edelweiss sudah diubah ke format unggahan. Alur data latih (`data/skrip/siapkan_data.py`) hanya membaca kolom teks dan label yang ditulis di `data/pengaturan_dataset.toml`. Lisensi sebagian dataset belum dipastikan, jadi dataset final belum dipilih |
+| AI: baseline sentimen | TF-IDF + Logistic Regression sudah dilatih dan diuji sekali pada data Multilabel (macro-F1 uji 0,78) serta diuji lintas domain pada PRDECT-ID dan Edelweiss. Masih eksperimen: lisensi data Multilabel dan kamus IndoCollex belum terpastikan. IndoBERT, pengelompokan topik, dan penggabungan ke backend belum dikerjakan. Lihat [laporan 020](docs/laporan/020-baseline-sentimen.md) |
+| Backend dan API | Belum dikerjakan |
 | Web perkenalan dan panel admin | Ditunda |
 | Docker Compose dan deployment | Belum dikerjakan |
 
@@ -209,9 +210,10 @@ Catatan setiap tahap ada di [docs/laporan](docs/laporan). Contoh file CSV untuk 
 |---|---|
 | [`mobile/`](mobile) | Aplikasi Android dengan Flutter |
 | [`docs/`](docs) | PRD, BRD, desain, dan laporan pengerjaan |
-| [`data/`](data/README.md) | Skrip untuk memeriksa dataset ulasan dan membuat berkas contoh unggahan. Datasetnya sendiri tidak masuk Git |
+| [`data/`](data/README.md) | Skrip untuk memeriksa dataset ulasan, membuat berkas contoh unggahan, dan menyiapkan data latih. Dataset dan kamusnya sendiri tidak masuk Git |
+| [`ai-service/`](ai-service/README.md) | Baseline analisis sentimen (TF-IDF + Logistic Regression): prapemrosesan, pelatihan, dan evaluasi. Model hasil latih dan virtual environment-nya tidak masuk Git |
 
-Folder backend, web, dan AI akan muncul di repository setelah mulai dikerjakan.
+Folder backend dan web akan muncul di repository setelah mulai dikerjakan.
 
 ---
 

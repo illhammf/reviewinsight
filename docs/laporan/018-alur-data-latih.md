@@ -31,16 +31,30 @@ Laporan ini **tidak** menyimpulkan bahwa data Multilabel bebas dipakai. Multilab
 
 ## Hasil dengan pengaturan sekarang (Multilabel)
 
-Angka dari `data/olahan/siap/ringkasan.json`:
+> **Diperbarui pada tahap 020.** Sejak laporan 020, duplikat dibandingkan dengan kunci terkuat, yaitu teks setelah pembersihan dan normalisasi kamus IndoCollex (`[kunci_ulasan]` di `data/pengaturan_dataset.toml`). Akibatnya, angka berubah. Angka semula tahap 018 tetap dicatat di bawah sebagai riwayat.
 
-| Tahap | Jumlah baris |
-|---|---|
-| Baris di berkas sumber | 21.697 |
-| Dibuang: label tidak dikenal | 0 |
-| Dibuang: teks kosong | 0 |
-| Dibuang: duplikat | 254 |
-| Dibuang: label bertentangan | 67 |
-| **Dipakai** | **21.376** |
+Angka dari `data/olahan/siap/ringkasan.json` (dijalankan ulang pada tahap 020):
+
+| Tahap | Aturan sekarang (020) | Semula (018) |
+|---|---|---|
+| Baris di berkas sumber | 21.697 | 21.697 |
+| Dibuang: label tidak dikenal | 0 | 0 |
+| Dibuang: teks kosong | 0 | 0 |
+| Dibuang: kosong setelah dibersihkan | 18 | – |
+| Dibuang: duplikat | 614 | 254 |
+| Dibuang: label bertentangan | 251 | 67 |
+| **Dipakai** | **20.814** | **21.376** |
+
+Sekarang:
+
+| Bagian | Jumlah | negatif | netral | positif |
+|---|---|---|---|---|
+| Latih | 16.652 | 6.092 | 5.676 | 4.884 |
+| Validasi | 2.081 | 761 | 709 | 611 |
+| Uji | 2.081 | 761 | 709 | 611 |
+| **Total** | **20.814** | **7.614** | **7.094** | **6.106** |
+
+Semula (018):
 
 | Bagian | Jumlah | negatif | netral | positif |
 |---|---|---|---|---|
@@ -53,6 +67,8 @@ Label `negative` (huruf kecil, 6 baris menurut laporan 017) ikut terpetakan ke `
 
 ### Selisih dengan angka di laporan 017
 
+Bagian ini menjelaskan angka semula tahap 018. Selisih antara aturan 018 dan aturan 020 dibahas di laporan 020.
+
 Laporan 017 mencatat 97 duplikat teks dan 10 teks dengan label bertentangan untuk Multilabel. Di sini jumlahnya lebih besar karena cara membandingkannya berbeda:
 
 | Cara membandingkan teks | Baris berulang | Teks bertentangan | Baris di teks bertentangan |
@@ -64,7 +80,7 @@ Dari 291 baris berulang, 37 berada di teks yang labelnya bertentangan dan ikut t
 
 ## Uji mengganti dataset tanpa mengubah kode
 
-Tiga berkas pengaturan sementara dibuat di luar repository. Kode tidak diubah.
+Tiga berkas pengaturan sementara dibuat di luar repository. Kode tidak diubah. Berkas-berkas ini tidak berisi `[kunci_ulasan]`, sehingga angkanya memakai aturan 018 dan tidak berubah oleh tahap 020.
 
 | Pengaturan | Kolom | Hasil |
 |---|---|---|

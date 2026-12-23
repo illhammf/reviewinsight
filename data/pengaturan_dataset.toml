@@ -37,3 +37,31 @@ benih = 17
 latih = 0.8
 validasi = 0.1
 uji = 0.1
+
+[kunci_ulasan]
+# Cara membandingkan duplikat. Teks yang sama setelah pembersihan dan
+# normalisasi kamus dihitung satu ulasan, supaya satu ulasan tidak terpecah ke
+# latih dan uji. Hapus bagian ini untuk kembali ke aturan 018 (huruf kecil
+# dan spasi saja).
+pembersihan = true
+# Kamus IndoCollex (Wibowo et al., 2021), diunduh ke data/olahan/ dan tidak
+# masuk Git. Status lisensinya belum terpastikan: lihat data/README.md
+# bagian "Kamus normalisasi".
+kamus = "olahan/kamus/indocollex/inforformal-formal-Indonesian-dictionary.tsv"
+
+# Set lintas domain: hanya untuk menguji model, tidak dibagi dan tidak dilatih.
+# Label dipetakan dengan [label] di atas. Teks yang kuncinya sama dengan teks
+# latih dikeluarkan. Label diambil dari kolom sentimen, bukan rating (PRD 7.3).
+
+[[lintas_domain]]
+nama = "prdect_id"
+berkas = "mentah/PRDECT-ID Dataset.csv"
+kolom_teks = "Customer Review"
+kolom_label = "Sentiment"
+
+[[lintas_domain]]
+nama = "edelweiss"
+berkas = "mentah/Edelweiss Hospital Google Maps Reviews .xlsx"
+lembar = "CLEAN"
+kolom_teks = "text"
+kolom_label = "sentiment_label"

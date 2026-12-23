@@ -7,7 +7,7 @@ Folder ini menyimpan dataset ulasan yang akan dipakai untuk melatih dan menguji 
 | Folder | Isinya | Masuk Git |
 |---|---|---|
 | `mentah/` | Dataset asli, apa adanya. Jangan diubah | Tidak |
-| `olahan/` | Hasil skrip: profil dataset, berkas contoh unggahan, daftar baris yang gagal dikonversi, dan data latih di `olahan/siap/` | Tidak |
+| `olahan/` | Hasil skrip: profil dataset, berkas contoh unggahan, daftar baris yang gagal dikonversi, data latih di `olahan/siap/`, dan kamus normalisasi unduhan di `olahan/kamus/` | Tidak |
 | `skrip/` | Skrip Python untuk membuat profil, mengonversi, dan menyiapkan dataset, beserta pengujiannya | Ya |
 | `pengaturan_dataset.toml` | Satu-satunya tempat nama berkas dan nama kolom dataset latih ditulis | Ya |
 
@@ -21,7 +21,7 @@ Akibatnya, orang lain yang mengambil repository ini tidak mendapat datasetnya. M
 
 ## Sumber data
 
-Diperiksa pada 23 Desember 2026, dengan membaca halaman sumbernya. Tidak ada berkas yang diunduh. Lisensi ditulis persis seperti yang tertera di sumber. Jika sumber tidak menyebutkannya, ditulis "belum diperiksa".
+Diperiksa pada 23 Desember 2026, dengan membaca halaman sumbernya. Tidak ada berkas dataset yang diunduh. Yang diunduh hanya kamus normalisasi (lihat [Kamus normalisasi](#kamus-normalisasi)). Lisensi ditulis persis seperti yang tertera di sumber. Jika sumber tidak menyebutkannya, ditulis "belum diperiksa".
 
 | Berkas di `mentah/` | Nama dataset | Halaman sumber | Lisensi | Kecocokan dengan berkas lokal |
 |---|---|---|---|---|
@@ -37,9 +37,45 @@ Hal yang perlu diingat:
 - **Multilabel** belum boleh dianggap bebas dipakai. Lisensi datanya belum ditemukan, dan artikelnya membatasi penggunaan untuk penelitian nirlaba.
 - **Sebelum dataset dipilih** (PRD 5.2, Iterasi 1), baris yang masih "belum diperiksa" perlu dipastikan dulu dari pemiliknya atau dari README repository-nya.
 
+### Kamus normalisasi
+
+Normalisasi kata tidak baku (PRD 9) memakai kamus dari IndoCollex. Kamus ini **diunduh** ke `olahan/kamus/indocollex/`, sehingga tidak masuk Git, dan tidak di-commit. Isi folder `dict/` diambil dari commit yang dikunci, supaya isinya selalu sama.
+
+| Hal | Isi |
+|---|---|
+| Repository | [github.com/haryoa/indo-collex](https://github.com/haryoa/indo-collex), folder `dict/` |
+| Commit | `df626e812cd5924794fabf40003368a69f4e953c` (10 Agustus 2021, commit terakhir cabang `main` saat diunduh pada 23 Desember 2026) |
+| `inforformal-formal-Indonesian-dictionary.tsv` | 39.167 byte, SHA-256 `62fbe4d1aeb191736b7a6811058e26db443ee6ea86a1ec489e1a3847b7983951` |
+| `README.md` (milik folder `dict/`) | 235 byte, SHA-256 `c61057a247b2f8d7d711cc39b57167583626a304b541a64ad46e98556e01bd8a` |
+| Isi | 2.623 baris berjudul `informal` dan `formal`. Menurut README-nya, kamus disusun dengan menganotasi kata tidak baku yang paling sering muncul di Twitter |
+
+Hash blob Git kedua berkas sama dengan yang dicatat GitHub API untuk commit itu, jadi isinya tidak berubah saat diunduh.
+
+**Status lisensi: belum terpastikan.** Dua temuan dicatat apa adanya:
+
+1. **Repository penulis** menampilkan lisensi **MIT** (berkas `LICENSE`, "Copyright (c) 2021 Haryo Akbarianto Wibowo"). Halaman repository tidak menjelaskan apakah MIT itu hanya untuk kode atau juga untuk data dan kamusnya.
+2. **Katalog SEACrowd** mencatat dataset yang sama dengan lisensi **CC BY-SA 4.0** (`_LICENSE = "CC BY-SA 4.0"` di `seacrowd/sea_datasets/indocollex/indocollex.py`, repository [SEACrowd/seacrowd-datahub](https://github.com/SEACrowd/seacrowd-datahub), commit terakhir berkas itu `2e7509b8ff3a338d06682a8b91f4200a62765ab6`). Alamat data di berkas itu menunjuk ke folder `data/` IndoCollex. Folder `dict/` tidak disebut.
+
+Karena kedua catatan itu berbeda, kamus ini belum boleh dianggap bebas dipakai dan dibagikan. Selama belum dipastikan ke penulis, kamus hanya dipakai untuk eksperimen, tidak disebarkan, dan selalu disitasi:
+
+> Haryo Akbarianto Wibowo, Made Nindyatama Nityasya, Afra Feyza Akyürek, Suci Fitriany, Alham Fikri Aji, Radityo Eko Prasojo, dan Derry Tanti Wijaya. 2021. IndoCollex: A Testbed for Morphological Transformation of Indonesian Word Colloquialism. *Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021*, hlm. 3170–3183. DOI [10.18653/v1/2021.findings-acl.280](https://doi.org/10.18653/v1/2021.findings-acl.280).
+
+Cara mengunduh ulang dari folder root project:
+
+```bash
+mkdir -p data/olahan/kamus/indocollex
+for f in README.md inforformal-formal-Indonesian-dictionary.tsv; do
+  curl -sSf -o "data/olahan/kamus/indocollex/$f" \
+    "https://raw.githubusercontent.com/haryoa/indo-collex/df626e812cd5924794fabf40003368a69f4e953c/dict/$f"
+done
+sha256sum data/olahan/kamus/indocollex/*   # harus sama dengan tabel di atas
+```
+
+`siapkan_data.py` mencatat SHA-256 kamus di `ringkasan.json`. `ai-service/latih_baseline.py` menolak berjalan jika kamusnya berbeda.
+
 ## Menjalankan skrip
 
-Semua skrip hanya memakai modul bawaan Python 3.11 ke atas (`tomllib` baru ada sejak 3.11). Tidak perlu `pip install`. Jalankan dari folder root project:
+Semua skrip hanya memakai modul bawaan Python 3.11 ke atas (`tomllib` baru ada sejak 3.11). Tidak perlu `pip install`. `siapkan_data.py` juga memakai `ai-service/prapemrosesan.py`, yang hanya memakai modul bawaan, dan membutuhkan kamus di `olahan/kamus/` (lihat [Kamus normalisasi](#kamus-normalisasi)). Jalankan dari folder root project:
 
 ```bash
 python3 data/skrip/profil_dataset.py        # profil semua berkas di mentah/
@@ -57,7 +93,7 @@ Hasilnya ditulis ke `data/olahan/`. Menjalankan ulang akan menimpa hasil lama de
 | `pembaca.py` | Membaca CSV, TSV, dan XLSX. Pembatas kolom dan cara membaca tanda kutip dipilih dari isi berkas, bukan dari akhiran namanya |
 | `profil_dataset.py` | Menghitung jumlah baris, kolom, pembatas, pengodean, sebaran label, baris kosong, duplikat, panjang teks, dan 10 contoh acak per label. Hasilnya `olahan/profil_dataset.md` |
 | `konversi_unggahan.py` | Mengubah PRDECT-ID dan Edelweiss menjadi CSV berkolom `ulasan,rating,tanggal`. Hasilnya `olahan/prdect_id_1.csv`, `prdect_id_2.csv`, `edelweiss.csv`, `gagal_konversi.csv`, dan `ringkasan_konversi.json` |
-| `siapkan_data.py` | Membaca kolom teks dan label sesuai `pengaturan_dataset.toml`, memetakan label, membuang teks kosong, duplikat, dan label yang bertentangan, lalu membagi data. Hasilnya `olahan/siap/latih.csv`, `validasi.csv`, `uji.csv`, dan `ringkasan.json` |
+| `siapkan_data.py` | Membaca kolom teks dan label sesuai `pengaturan_dataset.toml`, memetakan label, membuang teks kosong, duplikat, dan label yang bertentangan, lalu membagi data sekali. Set lintas domain ditulis tanpa dibagi. Hasilnya `olahan/siap/latih.csv`, `validasi.csv`, `uji.csv`, `lintas_<nama>.csv`, dan `ringkasan.json` |
 | `test_pembaca.py` | Pengujian pembaca berkas |
 | `test_konversi.py` | Pengujian aturan konversi |
 | `test_siapkan_data.py` | Pengujian alur data latih |
@@ -122,17 +158,20 @@ Karena itu, nama berkas dan nama kolom hanya ditulis di `pengaturan_dataset.toml
 
 ```text
 pengaturan_dataset.toml ─┐
-dataset di mentah/ ──────┴→ siapkan_data.py → olahan/siap/latih.csv     (teks,label)
-                                             olahan/siap/validasi.csv
+dataset di mentah/ ──────┼→ siapkan_data.py → olahan/siap/latih.csv     (teks,label)
+kamus di olahan/kamus/ ──┘                    olahan/siap/validasi.csv
                                              olahan/siap/uji.csv
+                                             olahan/siap/lintas_<nama>.csv
                                              olahan/siap/ringkasan.json
 ```
 
-Isi berkas pengaturan dibagi tiga bagian:
+Isi berkas pengaturan dibagi lima bagian:
 
 - **`[dataset]`** berisi jalur berkas (dihitung dari folder `data/`), `kolom_teks`, dan `kolom_label`. Untuk berkas tanpa judul, isi `ada_judul = false` dan pakai nama `"kolom 1"`, `"kolom 2"`, dan seterusnya. Untuk XLSX, isi juga `lembar`.
 - **`[label]`** memetakan label di berkas ke label aplikasi (`positif`, `netral`, `negatif`). Huruf besar dan kecil tidak dibedakan, jadi `Negative` dan `negative` sama. Label yang tidak tercantum dibuang dan dihitung, bukan ditebak.
 - **`[pembagian]`** berisi perbandingan latih, validasi, dan uji (jumlahnya harus 1), serta benih acak supaya hasilnya selalu sama.
+- **`[kunci_ulasan]`** menentukan kapan dua teks dianggap ulasan yang sama. `pembersihan = true` dan `kamus = "..."` berarti teks dibandingkan setelah pembersihan dan normalisasi kamus. Jika bagian ini dihapus, aturannya kembali seperti laporan 018 (huruf kecil dan spasi saja).
+- **`[[lintas_domain]]`** boleh lebih dari satu. Setiap entri berisi `nama`, `berkas`, `kolom_teks`, `kolom_label`, serta `lembar` atau `ada_judul` jika perlu. Labelnya dipetakan dengan `[label]` yang sama.
 
 Contoh mengganti ke SmSA, yang tidak punya baris judul:
 
@@ -148,17 +187,36 @@ Jika nama kolom salah, skrip berhenti dan menyebutkan kolom yang tersedia, misal
 
 Pembersihan yang dilakukan:
 
-- **Duplikat** adalah teks yang sama setelah diubah ke huruf kecil dan spasi berlebihnya dirapikan, cara yang sama dengan aplikasi. Bedanya, aplikasi juga membandingkan rating dan tanggal (PRD 7.2), sedangkan data latih hanya punya teks. Kemunculan pertama disimpan.
-- **Label bertentangan**, yaitu teks yang sama tetapi berlabel berbeda, dibuang semua kemunculannya, karena tidak diketahui label mana yang benar.
-- **Pembagian** dilakukan per label, supaya perbandingan positif, netral, dan negatif di ketiga bagian sama dengan keseluruhan data.
+- **Kunci ulasan.** Setiap teks diberi kunci, yaitu teks yang sudah dibersihkan dan dinormalkan dengan kamus. Ini kunci terkuat, sama dengan masukan model yang memakai kamus. Contoh karangan: `Gak BAGUS!!` dan `tidak bagus` mendapat kunci yang sama, `tidak bagus`, jadi dihitung satu ulasan. Teks yang disimpan di CSV tetap teks aslinya.
+- **Kosong setelah dibersihkan**, misalnya teks yang hanya berisi angka atau emoji, dibuang.
+- **Duplikat**, yaitu teks dengan kunci yang sama dan label yang sama, disimpan sekali, yaitu kemunculan pertama. Berbeda dengan aplikasi yang juga membandingkan rating dan tanggal (PRD 7.2), data latih hanya punya teks.
+- **Label bertentangan**, yaitu kunci yang sama dengan label berbeda, dibuang semua kemunculannya, karena tidak diketahui label mana yang benar.
+- **Pembagian** dilakukan sekali, per label, supaya perbandingan positif, netral, dan negatif di ketiga bagian sama dengan keseluruhan data. Karena kuncinya yang terkuat, model dengan kamus dan model tanpa kamus diuji pada set uji yang sama, tanpa teks yang juga ada di latih.
+- **Set lintas domain** dibersihkan dengan cara yang sama. Teks yang kuncinya sama dengan salah satu teks latih juga dikeluarkan.
 
-Jumlah baris yang dibuang dan sebaran label setiap bagian dicatat di `olahan/siap/ringkasan.json`.
+Jumlah baris yang dibuang dan sebaran label setiap bagian dicatat di `olahan/siap/ringkasan.json`. Hasil terakhir (23 Desember 2026):
+
+| Berkas | Baris sumber | Dibuang | Dipakai | negatif | netral | positif |
+|---|---|---|---|---|---|---|
+| Multilabel (dibagi) | 21.697 | 18 kosong setelah dibersihkan, 614 duplikat, 251 label bertentangan | 20.814 | 7.614 | 7.094 | 6.106 |
+| ↳ `latih.csv` | | | 16.652 | 6.092 | 5.676 | 4.884 |
+| ↳ `validasi.csv` | | | 2.081 | 761 | 709 | 611 |
+| ↳ `uji.csv` | | | 2.081 | 761 | 709 | 611 |
+| `lintas_prdect_id.csv` | 5.400 | 159 duplikat, 19 kuncinya ada di latih | 5.222 | 2.722 | – | 2.500 |
+| `lintas_edelweiss.csv` (lembar CLEAN) | 1.422 | 71 duplikat, 24 kuncinya ada di latih | 1.327 | 336 | – | 991 |
+
+Set Edelweiss di sini (1.327) berbeda dari berkas unggahan `edelweiss.csv` yang diterima aplikasi (1.385), karena tiga hal:
+
+- **Lembarnya berbeda.** Berkas unggahan dibuat dari lembar RAW (1.445 baris berteks, tanpa label). Set lintas domain memakai lembar CLEAN (1.422 baris berteks), satu-satunya lembar yang berlabel.
+- **Isinya tidak sama.** Dari 1.362 teks unik di CLEAN (huruf kecil dan spasi dirapikan), 1.050 sama persis dengan teks di RAW, dan 312 tidak.
+- **Aturan duplikatnya berbeda.** Aplikasi menganggap baris duplikat jika teks, rating, dan tanggalnya sama, sehingga 1.385 baris diterima. Jika hanya teks yang dibandingkan, RAW berisi 1.383 teks unik. Set lintas domain memakai kunci ulasan dan mengeluarkan teks yang ada di latih, sehingga dari 1.422 menjadi 1.327.
 
 ## Kapan diubah
 
 - **Dataset baru** ditaruh di `mentah/`, lalu ditambahkan ke `SUMBER` di `profil_dataset.py` beserta nama kolom teks dan labelnya.
 - **Dataset baru yang perlu dijadikan berkas unggahan** ditambahkan ke `SUMBER` di `konversi_unggahan.py`.
 - **Dataset latih diganti**: ubah `pengaturan_dataset.toml` saja. Periksa dulu lisensinya di bagian [Sumber data](#sumber-data).
+- **Kamus diganti atau diperbarui**: ubah `kamus` di `[kunci_ulasan]`, catat commit dan SHA-256 barunya di bagian [Kamus normalisasi](#kamus-normalisasi), lalu jalankan ulang `siapkan_data.py` dan pelatihan di `ai-service/`.
 - **Aturan unggahan di PRD berubah**: ubah `BATAS_BARIS`, `BATAS_BYTE`, atau `rapikan_rating()`, lalu sesuaikan pengujiannya.
 
-Hasil profil terakhir dan pembahasannya ada di [`docs/laporan/017-profil-dataset.md`](../docs/laporan/017-profil-dataset.md). Hasil alur data latih ada di [`docs/laporan/018-alur-data-latih.md`](../docs/laporan/018-alur-data-latih.md).
+Hasil profil terakhir dan pembahasannya ada di [`docs/laporan/017-profil-dataset.md`](../docs/laporan/017-profil-dataset.md). Hasil alur data latih ada di [`docs/laporan/018-alur-data-latih.md`](../docs/laporan/018-alur-data-latih.md), dan hasil baseline sentimen di [`docs/laporan/020-baseline-sentimen.md`](../docs/laporan/020-baseline-sentimen.md).

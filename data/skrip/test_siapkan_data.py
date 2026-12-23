@@ -14,6 +14,7 @@ from siapkan_data import (
     baca_pasangan,
     bagi_data,
     bersihkan,
+    buat_kunci,
     jalankan,
     muat_pengaturan,
     petakan_label,
@@ -216,6 +217,127 @@ class UjiJalankan(unittest.TestCase):
         jalankan(muat_pengaturan(atur), folder / "siap")
         for nama in ["latih", "validasi", "uji"]:
             self.assertNotIn("Budi", (folder / "siap" / f"{nama}.csv").read_text(encoding="utf-8"))
+
+
+KUNCI_DENGAN_KAMUS = """
+[kunci_ulasan]
+pembersihan = true
+kamus = "kamus.tsv"
+"""
+
+KAMUS_KARANGAN = "informal\tformal\ngak\ttidak\n"
+
+
+class UjiKunciUlasan(unittest.TestCase):
+    """Teks yang sama setelah pembersihan dan normalisasi kamus dihitung satu ulasan."""
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+
+    def atur(self, tambahan_akhir=KUNCI_DENGAN_KAMUS, kamus=True):
+        """Pengaturan dengan bagian [kunci_ulasan], dan kamus karangan jika [kamus]."""
+        if kamus:
+            tulis(self.folder, "kamus.tsv", KAMUS_KARANGAN)
+        isi = pengaturan_toml("a.csv", "isi", "kelas") + tambahan_akhir
+        return muat_pengaturan(tulis(self.folder, "atur.toml", isi))
+
+    def test_bagian_kunci_dibaca(self):
+        atur = self.atur()
+        self.assertTrue(atur.pembersihan)
+        self.assertEqual(atur.kamus, self.folder / "kamus.tsv")
+
+    def test_tanpa_bagian_kunci_memakai_aturan_018(self):
+        atur = self.atur(tambahan_akhir="", kamus=False)
+        self.assertFalse(atur.pembersihan)
+        self.assertIsNone(atur.kamus)
+        kunci, _ = buat_kunci(atur)
+        self.assertEqual(kunci("Bagus  SEKALI"), "bagus sekali")
+        self.assertNotEqual(kunci("Bagus!"), kunci("bagus"))
+
+    def test_kamus_yang_tidak_ada_disebut_jalurnya(self):
+        atur = self.atur(kamus=False)
+        with self.assertRaisesRegex(GagalPengaturan, "kamus.tsv"):
+            buat_kunci(atur)
+
+    def test_duplikat_dan_teks_kosong_memakai_kunci_terkuat(self):
+        kunci, keterangan = buat_kunci(self.atur())
+        hasil = bersihkan(
+            [("Gak bagus!!", "negatif"), ("tidak BAGUS", "negatif"), ("123 !!", "netral"), ("oke", "positif")],
+            kunci,
+        )
+        # Teks asli yang pertama disimpan, bukan bentuk yang sudah dibersihkan.
+        self.assertEqual(hasil.pasangan, [("Gak bagus!!", "negatif"), ("oke", "positif")])
+        self.assertEqual(hasil.dibuang["duplikat"], 1)
+        self.assertEqual(hasil.dibuang["kosong setelah dibersihkan"], 1)
+        self.assertEqual(keterangan["kamus_ringkasan"]["dipakai"], 1)
+
+    def test_label_bertentangan_memakai_kunci_terkuat(self):
+        kunci, _ = buat_kunci(self.atur())
+        hasil = bersihkan([("gak suka", "negatif"), ("Tidak suka.", "positif"), ("oke", "positif")], kunci)
+        self.assertEqual(hasil.pasangan, [("oke", "positif")])
+        self.assertEqual(hasil.dibuang["label bertentangan"], 2)
+
+
+LINTAS = """
+[[lintas_domain]]
+nama = "produk"
+berkas = "mentah/produk.csv"
+kolom_teks = "review"
+kolom_label = "sentimen"
+
+[[lintas_domain]]
+nama = "rs"
+berkas = "mentah/rs.xlsx"
+lembar = "CLEAN"
+kolom_teks = "text"
+kolom_label = "label"
+"""
+
+
+class UjiLintasDomain(unittest.TestCase):
+    """Set lintas domain ditulis dengan bentuk yang sama, tanpa teks yang sudah ada di data latih."""
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+
+    def test_entri_lintas_domain_dibaca(self):
+        atur = muat_pengaturan(tulis(self.folder, "atur.toml", pengaturan_toml("a.csv", "isi", "kelas") + LINTAS))
+        self.assertEqual([s.nama for s in atur.lintas_domain], ["produk", "rs"])
+        self.assertEqual(atur.lintas_domain[0].berkas, self.folder / "mentah/produk.csv")
+        self.assertEqual(atur.lintas_domain[0].kolom_teks, "review")
+        self.assertIsNone(atur.lintas_domain[0].lembar)
+        self.assertEqual(atur.lintas_domain[1].lembar, "CLEAN")
+
+    def test_entri_yang_tidak_lengkap_ditolak(self):
+        kurang = '\n[[lintas_domain]]\nnama = "produk"\nberkas = "p.csv"\nkolom_teks = "review"\n'
+        with self.assertRaisesRegex(GagalPengaturan, "lintas_domain.*kolom_label|kolom_label.*lintas_domain"):
+            muat_pengaturan(tulis(self.folder, "atur.toml", pengaturan_toml("a.csv", "isi", "kelas") + kurang))
+
+    def test_teks_yang_kuncinya_ada_di_data_latih_dikeluarkan(self):
+        kata = ["satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh"]
+        tulis(self.folder, "mentah/a.csv", "isi,kelas\n" + "".join(f"ulasan {k},Positive\n" for k in kata))
+        # Setiap teks utama muncul lagi dengan huruf besar dan tanda baca, ditambah satu teks baru.
+        tulis(
+            self.folder,
+            "mentah/produk.csv",
+            "review,sentimen\n" + "".join(f"ULASAN {k}!!,Positive\n" for k in kata) + "gak cocok,Negative\n",
+        )
+        tulis(self.folder, "kamus.tsv", KAMUS_KARANGAN)
+        lintas = '\n[[lintas_domain]]\nnama = "produk"\nberkas = "mentah/produk.csv"\nkolom_teks = "review"\nkolom_label = "sentimen"\n'
+        isi = pengaturan_toml("mentah/a.csv", "isi", "kelas") + KUNCI_DENGAN_KAMUS + lintas
+        ringkasan = jalankan(muat_pengaturan(tulis(self.folder, "atur.toml", isi)), self.folder / "siap")
+
+        with open(self.folder / "siap" / "lintas_produk.csv", encoding="utf-8", newline="") as f:
+            baris = list(csv.reader(f))
+        self.assertEqual(baris[0], ["teks", "label"])
+        # 8 teks utama ada di latih, jadi keluar. Sisanya 2 teks (di validasi dan uji) dan 1 teks baru.
+        self.assertEqual(len(baris) - 1, 3)
+        self.assertIn(["gak cocok", "negatif"], baris)
+        hasil = ringkasan["lintas_domain"]["produk"]
+        self.assertEqual(hasil["dibuang"]["kunci sama dengan data latih"], 8)
+        self.assertEqual(hasil["baris_sumber"], 11)
+        self.assertEqual(hasil["baris_dipakai"], 3)
+        self.assertEqual(ringkasan["kunci_ulasan"]["pembersihan"], True)
 
 
 if __name__ == "__main__":
