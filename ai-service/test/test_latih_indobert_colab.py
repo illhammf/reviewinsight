@@ -5,7 +5,11 @@
 # yang tidak dipasang di laptop. Bagian itu TIDAK diuji di sini dan belum
 # pernah dijalankan lokal; jalankan --uji-asap di Colab untuk memeriksanya.
 # Yang diuji di sini: berkas bisa diimpor tanpa torch, urutan run, pembacaan
-# paket beserta pemeriksaan manifest, dan pengemasan hasil.
+# paket beserta pemeriksaan manifest, dan pengemasan hasil. Sejak laporan 023
+# juga: subset acak berstratifikasi untuk uji asap, jumlah baris latih penuh,
+# langkah 0 yang dihitung ulang jika teksnya berbeda, isi log per epoch
+# (termasuk baris per detik), pemeriksaan bobot hasil unduhan dan model
+# tersimpan, serta bobot fase 2 yang selalu disimpan.
 #
 # Jalankan dari folder root project:
 #   ai-service/.venv/bin/python -m unittest discover -s ai-service/test
@@ -62,6 +66,11 @@ class UjiRencana(unittest.TestCase):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             colab.buat_parser().parse_args(["fase1", "--paket", "p", "--keluaran", "k", "--model", "bert-lain"])
 
+    def test_fase2_tidak_punya_pilihan_tanpa_model(self):
+        # Bobot ketiga benih fase 2 selalu disimpan (laporan 023).
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            colab.buat_parser().parse_args(["fase2", "--paket", "p", "--keluaran", "k", "--tanpa-model"])
+
 
 class UjiMuatData(unittest.TestCase):
     """Data dibaca dari paket hanya jika SHA-256-nya cocok dengan manifest."""
@@ -81,10 +90,26 @@ class UjiMuatData(unittest.TestCase):
         self.assertEqual(data["latih"]["y"][0], alat.LABEL.index(data["latih"]["label"][0]))
         self.assertNotIn("set_prediksi", data)
 
-    def test_batasi_untuk_uji_asap(self):
-        data = colab.muat_data(self.paket, 1, batasi=5)
-        self.assertEqual(len(data["latih"]["teks"]), 5)
-        self.assertEqual(len(data["validasi"]["label"]), 5)
+    def test_batasi_mengambil_subset_berstratifikasi_bukan_baris_awal(self):
+        # latih.csv karangan tersusun 20 positif, 20 negatif, lalu 20 netral, seperti berkas asli yang berkelompok.
+        semua = colab.muat_data(self.paket, 1)
+        data = colab.muat_data(self.paket, 1, batasi=6)
+        for nama in ("latih", "validasi"):
+            self.assertEqual(sorted(data[nama]["label"]), ["negatif"] * 2 + ["netral"] * 2 + ["positif"] * 2)
+            nomor = alat.subset_berstrata(semua[nama]["label"], 6, alat.BENIH)
+            self.assertNotEqual(nomor, list(range(6)))
+            self.assertEqual(data[nama]["teks"], [semua[nama]["teks"][i] for i in nomor])
+            self.assertEqual(data[nama]["y"], [alat.LABEL.index(lb) for lb in data[nama]["label"]])
+        self.assertEqual(data["subset"], {"cara": "acak berstratifikasi", "benih": alat.BENIH, "jumlah": 6})
+        self.assertIsNone(semua["subset"])
+
+    def test_tanpa_batasi_jumlah_latih_harus_sama_dengan_manifest(self):
+        manifest = alat.baca_json(self.paket / "manifest_fase1.json")
+        self.assertEqual(manifest["jumlah_baris"]["data/latih.csv"], 60)
+        manifest["jumlah_baris"]["data/latih.csv"] = 59
+        alat.tulis_json(self.paket / "manifest_fase1.json", manifest)
+        with self.assertRaisesRegex(ValueError, "jumlah"):
+            colab.muat_data(self.paket, 1)
 
     def test_data_yang_berubah_ditolak(self):
         with open(self.paket / "data" / "latih.csv", "a", encoding="utf-8") as f:
@@ -112,6 +137,142 @@ class UjiMuatData(unittest.TestCase):
     def test_fase2_tanpa_paket_fase2_ditolak(self):
         with self.assertRaises(FileNotFoundError):
             colab.muat_data(self.paket, 2)
+
+    def test_fase2_uji_asap_mengambil_teks_acak_berbenih(self):
+        alat.tulis_json(self.keluaran / "pilihan_fase1.json", {"model": "indobert-base-p1"})
+        with zipfile.ZipFile(kemas_fase2(self.data, self.keluaran)) as z:
+            z.extractall(self.paket)
+        semua = colab.muat_data(self.paket, 2)["set_prediksi"]["uji"]
+        sebagian = colab.muat_data(self.paket, 2, batasi=5)["set_prediksi"]["uji"]
+        self.assertEqual(sebagian, [semua[i] for i in alat.subset_acak(len(semua), 5, alat.BENIH)])
+        self.assertNotEqual(sebagian, semua[:5])
+
+
+class UjiLangkahNol(unittest.TestCase):
+    """Panjang token maksimum disimpan beserta sidik teks latih, dan dihitung ulang jika teksnya berbeda."""
+
+    def setUp(self):
+        self.jalur = Path(tempfile.mkdtemp()) / "fase1" / "langkah0_indobert-base-p1.json"
+        self.teks = ["satu dua", "tiga", "empat lima enam"]
+        self.dipanggil = 0
+
+    def _hitung(self):
+        """Pengganti langkah_nol (yang butuh tokenizer): mencatat bahwa ia dipanggil."""
+        self.dipanggil += 1
+        return {"panjang_maks": 64, "jumlah": len(self.teks)}
+
+    def test_dihitung_lalu_dibaca_dari_berkas(self):
+        info, baru = colab.siapkan_langkah0(self.jalur, self.teks, self._hitung)
+        self.assertTrue(baru)
+        self.assertEqual(info["sidik_teks_latih"], alat.sidik_teks(self.teks))
+        info2, baru2 = colab.siapkan_langkah0(self.jalur, self.teks, self._hitung)
+        self.assertFalse(baru2)
+        self.assertEqual((info2, self.dipanggil), (info, 1))
+
+    def test_berkas_uji_asap_atau_versi_lama_dihitung_ulang(self):
+        alat.tulis_json(self.jalur, {"panjang_maks": 96, "jumlah": 64})
+        info, baru = colab.siapkan_langkah0(self.jalur, self.teks, self._hitung)
+        self.assertTrue(baru)
+        self.assertEqual(info["panjang_maks"], 64)
+        self.assertEqual(alat.baca_json(self.jalur)["jumlah"], 3)
+
+    def test_jumlah_hasil_harus_sama_dengan_teks(self):
+        with self.assertRaisesRegex(ValueError, "jumlah"):
+            colab.siapkan_langkah0(self.jalur, self.teks, lambda: {"panjang_maks": 64, "jumlah": 2})
+
+
+class UjiPesanLog(unittest.TestCase):
+    """Log hanya berisi angka dan nama, termasuk kecepatan dalam baris per detik."""
+
+    def test_pesan_epoch_memuat_baris_per_detik(self):
+        catatan = {
+            "epoch": 2, "loss_rata": 0.51234, "macro_f1_validasi": 0.7812,
+            "detik_latih": 400.4, "baris_per_detik_latih": 41.59, "detik_validasi": 10.0, "baris_per_detik_validasi": 208.1,
+        }
+        pesan = colab.pesan_epoch("indobert-base-p1_lr2e-05_b32_s17", catatan, 4)
+        self.assertEqual(
+            pesan,
+            "indobert-base-p1_lr2e-05_b32_s17 epoch 2/4: loss 0.5123, macro-F1 validasi 0.7812, "
+            "latih 400 detik (41.6 baris/detik), validasi 10 detik (208.1 baris/detik)",
+        )
+
+    def test_pesan_data_memuat_sebaran_label_tanpa_teks(self):
+        data = {
+            "latih": {"label": ["negatif", "positif", "negatif"], "teks": ["RAHASIA"] * 3},
+            "validasi": {"label": ["netral"], "teks": ["RAHASIA"]},
+            "subset": {"cara": "acak berstratifikasi", "benih": 17, "jumlah": 3},
+        }
+        pesan = colab.pesan_data(data)
+        self.assertEqual(
+            pesan,
+            "latih 3 baris (negatif 2, netral 0, positif 1), validasi 1 baris (negatif 0, netral 1, positif 0), "
+            "subset acak berstratifikasi benih 17",
+        )
+        self.assertNotIn("RAHASIA", pesan)
+        self.assertNotIn("subset", colab.pesan_data({**data, "subset": None}))
+
+
+class UjiBerkasModel(unittest.TestCase):
+    """Bobot awal harus pytorch_model.bin dari revisi terkunci; model tersimpan harus berlabel tiga kelas."""
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+
+    def test_unduhan_yang_cocok_dicatat_dengan_sha256(self):
+        (self.folder / "pytorch_model.bin").write_bytes(b"bobot")
+        spek = {"repo": "contoh/model", "revisi": "a" * 40, "byte_bobot": 5, "sha256_bobot": alat.sha256_berkas(self.folder / "pytorch_model.bin")}
+        info = colab.periksa_unduhan(self.folder, spek)
+        self.assertEqual(info, {"repo": "contoh/model", "revisi": "a" * 40, "berkas": "pytorch_model.bin", "byte": 5, "sha256": spek["sha256_bobot"]})
+
+    def test_unduhan_berbeda_atau_berisi_safetensors_ditolak(self):
+        (self.folder / "pytorch_model.bin").write_bytes(b"bobot")
+        spek = {"repo": "contoh/model", "revisi": "a" * 40, "byte_bobot": 5, "sha256_bobot": "0" * 64}
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            colab.periksa_unduhan(self.folder, spek)
+        (self.folder / "pytorch_model.bin").unlink()
+        (self.folder / "model.safetensors").write_bytes(b"lain")
+        with self.assertRaisesRegex(ValueError, "safetensors"):
+            colab.periksa_unduhan(self.folder, spek)
+
+    def test_model_tersimpan_diperiksa_labelnya_dan_dicatat_sha256(self):
+        isi = {"id2label": {"0": "negatif", "1": "netral", "2": "positif"}, "label2id": {"negatif": 0, "netral": 1, "positif": 2}}
+        alat.tulis_json(self.folder / "config.json", isi)
+        (self.folder / "model.safetensors").write_bytes(b"bobot baru")
+        catatan = colab.periksa_model_tersimpan(self.folder)
+        self.assertEqual(set(catatan["sha256"]), {"config.json", "model.safetensors"})
+        self.assertEqual(catatan["folder"], "model/")
+
+        alat.tulis_json(self.folder / "config.json", {**isi, "_num_labels": 5})
+        with self.assertRaisesRegex(ValueError, "_num_labels"):
+            colab.periksa_model_tersimpan(self.folder)
+
+
+class UjiRunSelesai(unittest.TestCase):
+    """Run yang sudah selesai dilewati hanya jika dikerjakan dengan kode yang sama dengan kode sekarang."""
+
+    def setUp(self):
+        self.run = Path(tempfile.mkdtemp()) / "indobert-base-p1_lr2e-05_b32_s17"
+        self.run.mkdir()
+
+    def _selesai(self, sidik):
+        """Menulis metadata.json dan selesai.json palsu dengan sidik kode [sidik]."""
+        alat.tulis_json(self.run / "metadata.json", {"id_run": self.run.name, "sha256_kode": sidik})
+        alat.tulis_json(self.run / "selesai.json", {"id_run": self.run.name})
+
+    def test_belum_selesai(self):
+        self.assertFalse(colab.run_sudah_selesai(self.run, colab.sidik_kode()))
+        alat.tulis_json(self.run / "metadata.json", {"id_run": self.run.name, "sha256_kode": colab.sidik_kode()})
+        self.assertFalse(colab.run_sudah_selesai(self.run, colab.sidik_kode()))
+
+    def test_selesai_dengan_kode_sama_dilewati(self):
+        self._selesai(colab.sidik_kode())
+        self.assertTrue(colab.run_sudah_selesai(self.run, colab.sidik_kode()))
+
+    def test_selesai_dengan_kode_lama_menghentikan_proses(self):
+        # Misalnya run uji asap dari paket laporan 022 yang masih ada di Drive.
+        self._selesai({"kode/alat_indobert.py": "0" * 64})
+        with self.assertRaisesRegex(ValueError, "kode yang berbeda"):
+            colab.run_sudah_selesai(self.run, colab.sidik_kode())
 
 
 class UjiKemasHasil(unittest.TestCase):

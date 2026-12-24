@@ -10,9 +10,13 @@
 # Isinya: daftar model dan hyperparameter (rencana laporan 021 dengan
 # perubahan di laporan 022), aturan panjang token maksimum, urutan batch yang
 # bisa diulang, jadwal laju belajar, format berkas prediksi, pemeriksaan
-# manifest SHA-256, dan ambang kecepatan CPU.
+# manifest SHA-256, dan ambang kecepatan CPU. Sejak laporan 023 juga: subset
+# acak berstratifikasi untuk uji asap, peta label konfigurasi model,
+# pemeriksaan folder bobot hasil unduhan, sidik teks untuk langkah 0, dan
+# kecepatan dalam baris per detik.
 
 import csv
+import hashlib
 import json
 import math
 import os
@@ -27,24 +31,37 @@ from prapemrosesan import sha256_berkas
 # 021, karena bobotnya berformat pickle dan isi repositori bisa berubah.
 # byte_bobot (ukuran pytorch_model.bin) dipakai untuk mengurutkan model dari
 # yang terkecil saat skor seri, karena jumlah parameter IndoLEM tidak
-# dinyatakan di kartu modelnya.
+# dinyatakan di kartu modelnya. sha256_bobot adalah SHA-256 pytorch_model.bin
+# pada revisi itu (lfs.oid dari API pohon berkas Hugging Face, dibaca 23
+# Desember 2026, laporan 023); skrip Colab menolak bobot yang berbeda.
 MODEL = {
     "indobert-base-p1": {
         "repo": "indobenchmark/indobert-base-p1",
         "revisi": "c2cd0b51ddce6580eb35263b39b0a1e5fb0a39e2",
         "byte_bobot": 497_810_400,
+        "sha256_bobot": "725fead20c01d47e0192426ac1474eff19e993b52b971c05bca5e96054be41f8",
     },
     "indobert-lite-base-p1": {
         "repo": "indobenchmark/indobert-lite-base-p1",
         "revisi": "5b3f705b18a164b7917e4a94e8ed2cdbdbb8b639",
         "byte_bobot": 46_739_879,
+        "sha256_bobot": "5e934d3f0a095dff24acf3349458c72ae1297ca71f92f70e70e3430d005018ac",
     },
     "indolem-base-uncased": {
         "repo": "indolem/indobert-base-uncased",
         "revisi": "7ccb3cd0f5b08ffbaa465aade22328e8600e23eb",
         "byte_bobot": 444_780_374,
+        "sha256_bobot": "f8b5cef307af1f6953a241c7d993104418321ca56f7155681b0656f7a2bc62c3",
     },
 }
+# Berkas bobot yang dipakai. Ketiga revisi tidak punya model.safetensors.
+BERKAS_BOBOT = "pytorch_model.bin"
+# Berkas yang diunduh dari revisi terkunci: konfigurasi, tokenizer, dan bobot
+# PyTorch. Bobot TensorFlow (tf_model.h5) dan Flax (flax_model.msgpack) tidak diunduh.
+POLA_UNDUHAN = ["config.json", "vocab.txt", "special_tokens_map.json", "tokenizer_config.json", "added_tokens.json", BERKAS_BOBOT]
+# Peta label kepala klasifikasi. Urutannya sama dengan metrik.LABEL.
+PETA_ID_LABEL = dict(enumerate(LABEL))
+PETA_LABEL_ID = {lb: i for i, lb in enumerate(LABEL)}
 # indobert-base-p1 dijalankan lebih dulu untuk mengukur waktu per run (laporan 022).
 URUTAN_MODEL = ["indobert-base-p1", "indobert-lite-base-p1", "indolem-base-uncased"]
 
@@ -125,6 +142,126 @@ def persen_token_unk(daftar_ids: list, id_khusus: set, id_unk: int) -> float:
     total = sum(1 for ids in daftar_ids for t in ids if t not in bukan_unk)
     unk = sum(1 for ids in daftar_ids for t in ids if t == id_unk)
     return 100 * unk / total if total else 0.0
+
+
+def subset_berstrata(label: list, jumlah: int, benih: int) -> list:
+    """Nomor baris (terurut) untuk subset acak berstratifikasi, dipakai uji asap.
+
+    Jatah tiap kelas sebanding dengan sebarannya: bagian bulat kuota lebih
+    dulu, lalu sisa baris diberikan ke pecahan terbesar. Setiap kelas yang ada
+    mendapat sedikitnya satu baris, supaya macro-F1 uji asap tidak dihitung
+    dari satu kelas saja. Baris dalam kelas dipilih acak dengan [benih],
+    jadi hasilnya selalu sama. Berkas latih dan validasi tersusun berkelompok
+    menurut label, sehingga baris awal berkas hanya berisi satu kelas.
+    """
+    n = len(label)
+    if jumlah >= n:
+        return list(range(n))
+    kelompok = {}
+    for i, lb in enumerate(label):
+        kelompok.setdefault(lb, []).append(i)
+    kelas = sorted(kelompok)
+    if jumlah < len(kelas):
+        raise ValueError(f"Subset {jumlah} baris terlalu kecil untuk {len(kelas)} kelas.")
+    kuota = {k: jumlah * len(kelompok[k]) / n for k in kelas}
+    jatah = {k: max(1, math.floor(kuota[k])) for k in kelas}
+    # Kelebihan hanya terjadi jika kelas yang sangat kecil dinaikkan ke satu baris.
+    while sum(jatah.values()) > jumlah:
+        k = max((k for k in kelas if jatah[k] > 1), key=lambda k: (jatah[k] - kuota[k], k))
+        jatah[k] -= 1
+    urut_sisa = sorted(kelas, key=lambda k: (jatah[k] - kuota[k], k))
+    while sum(jatah.values()) < jumlah:
+        for k in urut_sisa:
+            if sum(jatah.values()) < jumlah and jatah[k] < len(kelompok[k]):
+                jatah[k] += 1
+    acak = random.Random(benih)
+    return sorted(i for k in kelas for i in acak.sample(kelompok[k], jatah[k]))
+
+
+def subset_acak(n: int, jumlah: int, benih: int) -> list:
+    """Nomor baris (terurut) untuk subset acak berbenih tetap, untuk teks tanpa label di uji asap fase 2."""
+    if jumlah >= n:
+        return list(range(n))
+    return sorted(random.Random(benih).sample(range(n), jumlah))
+
+
+def atur_label_konfigurasi(konfigurasi):
+    """Memberi konfigurasi model tiga label bernama (negatif, netral, positif), lalu mengembalikannya.
+
+    config.json indobert-base-p1 membawa lima label bawaan (LABEL_0 sampai
+    LABEL_4) dan "_num_labels": 5. id2label dan label2id diganti lebih dulu,
+    baru num_labels diatur, karena di transformers 5 pengatur num_labels
+    mengganti id2label dengan LABEL_i jika jumlahnya berbeda. _num_labels
+    disamakan supaya config.json yang disimpan tidak memuat angka 5 lagi.
+    """
+    konfigurasi.id2label = dict(PETA_ID_LABEL)
+    konfigurasi.label2id = dict(PETA_LABEL_ID)
+    konfigurasi.num_labels = len(LABEL)
+    if hasattr(konfigurasi, "_num_labels"):
+        konfigurasi._num_labels = len(LABEL)
+    return konfigurasi
+
+
+def periksa_label_konfigurasi(isi: dict) -> list:
+    """Masalah label pada isi config.json (atau config.to_dict()). Kosong berarti sesuai PETA_ID_LABEL.
+
+    Kunci id2label boleh berupa teks, karena JSON selalu menyimpan kunci sebagai teks.
+    """
+    masalah = []
+    try:
+        id2label = {int(k): v for k, v in (isi.get("id2label") or {}).items()}
+    except ValueError:
+        id2label = None
+    if id2label != PETA_ID_LABEL:
+        masalah.append(f"id2label {isi.get('id2label')}, seharusnya {PETA_ID_LABEL}")
+    if isi.get("label2id") != PETA_LABEL_ID:
+        masalah.append(f"label2id {isi.get('label2id')}, seharusnya {PETA_LABEL_ID}")
+    for kunci in ("num_labels", "_num_labels"):
+        if kunci in isi and isi[kunci] != len(LABEL):
+            masalah.append(f"{kunci} {isi[kunci]}, seharusnya {len(LABEL)}")
+    return masalah
+
+
+def periksa_folder_bobot(folder, spek: dict, sha256: str | None = None) -> list:
+    """Masalah pada folder unduhan model. Kosong berarti bobotnya adalah pytorch_model.bin dari revisi terkunci.
+
+    Diperiksa: pytorch_model.bin ada dengan ukuran [spek]["byte_bobot"], SHA-256
+    sama dengan [spek]["sha256_bobot"] (jika [sha256] diberikan), dan tidak
+    ada berkas safetensors, karena transformers memilih safetensors lebih
+    dulu jika ada di folder yang sama.
+    """
+    folder = Path(folder)
+    masalah = []
+    bobot = folder / BERKAS_BOBOT
+    if not bobot.is_file():
+        masalah.append(f"{BERKAS_BOBOT} tidak ada di {folder}")
+    elif bobot.stat().st_size != spek["byte_bobot"]:
+        masalah.append(f"{BERKAS_BOBOT} berukuran {bobot.stat().st_size} byte, seharusnya {spek['byte_bobot']}")
+    if sha256 is not None and sha256 != spek["sha256_bobot"]:
+        masalah.append(f"SHA-256 {BERKAS_BOBOT} {sha256}, seharusnya {spek['sha256_bobot']}")
+    lain = sorted(p.name for p in folder.glob("*.safetensors*"))
+    if lain:
+        masalah.append(f"ada berkas {lain} di folder model; yang boleh dipakai hanya {BERKAS_BOBOT}")
+    return masalah
+
+
+def sidik_teks(teks: list) -> str:
+    """SHA-256 daftar teks, dengan urutannya. Dipakai untuk mencatat teks mana yang dihitung tanpa menyimpan teksnya."""
+    return hashlib.sha256(json.dumps(teks, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def langkah0_masih_berlaku(info: dict | None, teks_latih: list) -> bool:
+    """Apakah hasil langkah 0 yang tersimpan dihitung dari [teks_latih] yang sama persis.
+
+    Jika tidak (misalnya berkas dari uji asap atau dari versi lama tanpa
+    sidik), langkah 0 harus dihitung ulang.
+    """
+    return bool(info) and info.get("jumlah") == len(teks_latih) and info.get("sidik_teks_latih") == sidik_teks(teks_latih)
+
+
+def baris_per_detik(jumlah: int, detik: float):
+    """Kecepatan dalam baris per detik. None jika waktunya nol, supaya tidak terjadi pembagian dengan nol."""
+    return jumlah / detik if detik > 0 else None
 
 
 def urutan_acak(n: int, benih: int, epoch: int) -> list:

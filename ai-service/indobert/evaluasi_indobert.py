@@ -4,19 +4,23 @@
 # Tiga perintah, dijalankan berurutan:
 #   pilih      Fase 1. Menghitung ulang macro-F1 validasi setiap epoch dari
 #              berkas prediksi, mencocokkannya dengan catatan Colab, lalu
-#              memilih konfigurasi. Hasilnya pilihan_fase1.json (tidak bisa
-#              ditimpa). Data uji tidak disentuh.
-#   putuskan   Fase 2. Dari tiga benih, dipakai benih dengan macro-F1 validasi
-#              median. IndoBERT dibandingkan dengan baseline di VALIDASI
-#              memakai bootstrap berpasangan. Aturan keputusan (ditulis sebelum
-#              ada hasil): selisih >= +0,02 DAN batas bawah interval 95% > 0.
-#              Angka 0,02 adalah pilihan pengguna, bukan standar. Hasilnya
-#              keputusan_validasi.json (tidak bisa ditimpa).
+#              memilih konfigurasi. Panjang token maksimum setiap run harus
+#              dihitung dari seluruh teks latih (sidik teks dicocokkan).
+#              Hasilnya pilihan_fase1.json (tidak bisa ditimpa). Data uji
+#              tidak disentuh.
+#   putuskan   Fase 2. Skor validasi dihitung dari prediksi tiga run SEGAR
+#              fase 2 (benih 17, 18, 19), bukan dari skor fase 1. Bobot
+#              ketiga run harus tercatat tersimpan. Dipakai benih dengan
+#              macro-F1 validasi median. IndoBERT dibandingkan dengan baseline
+#              di VALIDASI memakai bootstrap berpasangan. Aturan keputusan
+#              (ditulis sebelum ada hasil): selisih >= +0,02 DAN batas bawah
+#              interval 95% > 0. Angka 0,02 adalah pilihan pengguna, bukan
+#              standar. Hasilnya keputusan_validasi.json (tidak bisa ditimpa).
 #   uji        Membuka data uji IndoBERT SEKALI (dicatat di
 #              keluaran/indobert/uji_sudah_dibuka.json), setelah keputusan
-#              validasi ada. Melaporkan metrik uji dan lintas domain kedua
-#              model beserta interval bootstrap. Hasil uji tidak mengubah
-#              keputusan.
+#              validasi ada, baik IndoBERT lolos maupun tidak. Melaporkan
+#              metrik uji dan lintas domain kedua model beserta interval
+#              bootstrap. Hasil uji tidak mengubah keputusan.
 #
 # Syarat lain untuk backend (kecepatan CPU dan lisensi) diperiksa di luar
 # berkas ini: ukur_kecepatan_cpu.py dan pemeriksaan lisensi manual.
@@ -83,6 +87,16 @@ def _periksa_data(meta: dict, sha_lokal: dict):
             raise ValueError(f"{meta['id_run']}: SHA-256 {rel} berbeda dengan data di laptop.")
 
 
+def _periksa_langkah0(meta: dict, langkah0_lokal: dict):
+    """Panjang token maksimum run harus dihitung dari seluruh teks latih di laptop (jumlah dan sidik sama)."""
+    catatan = meta.get("langkah0") or {}
+    if any(catatan.get(k) != v for k, v in langkah0_lokal.items()):
+        raise ValueError(
+            f"{meta['id_run']}: panjang token maksimum tidak dihitung dari seluruh data latih "
+            f"(langkah 0 dari {catatan.get('jumlah')} baris, seharusnya {langkah0_lokal['jumlah']})."
+        )
+
+
 def _baca_prediksi_sepanjang(jalur: Path, jumlah: int) -> list:
     """Membaca berkas prediksi dan memastikan jumlah barisnya sama dengan data sumbernya."""
     peluang = alat.baca_prediksi(jalur)
@@ -130,6 +144,8 @@ def pilih(folder_hasil=HASIL_BAWAAN, folder_data=DATA_BAWAAN, keluaran=KELUARAN_
         raise FileExistsError(f"{tujuan} sudah ada. Pilihan fase 1 dikunci dan tidak ditimpa.")
     label_validasi = alat.baca_kolom(folder_data / "validasi.csv", ["label"])["label"]
     sha_lokal = _sha_data_lokal(folder_data)
+    teks_latih = alat.baca_kolom(folder_data / "latih.csv", ["teks"])["teks"]
+    langkah0_lokal = {"jumlah": len(teks_latih), "sidik_teks_latih": alat.sidik_teks(teks_latih)}
     runs = _run_selesai(folder_hasil, 1)
 
     kandidat, kurang = [], []
@@ -143,6 +159,7 @@ def pilih(folder_hasil=HASIL_BAWAAN, folder_data=DATA_BAWAAN, keluaran=KELUARAN_
                 raise ValueError(f"Ada {len(cocok)} run selesai untuk {model} laju {laju:.0e}: {[m['id_run'] for m, _ in cocok]}. Sisakan satu.")
             meta, folder = cocok[0]
             _periksa_data(meta, sha_lokal)
+            _periksa_langkah0(meta, langkah0_lokal)
             if meta["revisi"] != alat.MODEL[model]["revisi"]:
                 raise ValueError(f"{meta['id_run']}: revisi model {meta['revisi']} berbeda dengan revisi yang dikunci.")
             skor = skor_epoch(folder, meta, label_validasi)
@@ -207,7 +224,11 @@ def lolos_aturan_validasi(selisih: dict) -> bool:
 
 
 def _runs_fase2(folder_hasil, pilihan: dict, sha_lokal: dict) -> list:
-    """Run fase 2 untuk setiap benih di pilihan, dengan pemeriksaan bahwa pengaturannya sama dengan pilihan fase 1."""
+    """Run fase 2 untuk setiap benih di pilihan, dengan pemeriksaan bahwa pengaturannya sama dengan pilihan fase 1.
+
+    Setiap run juga harus mencatat bahwa bobotnya tersimpan (model_disimpan),
+    supaya model benih mana pun bisa dipakai untuk pengukuran CPU dan backend.
+    """
     runs = _run_selesai(folder_hasil, 2)
     hasil = []
     for benih in pilihan["benih_fase2"]:
@@ -220,6 +241,8 @@ def _runs_fase2(folder_hasil, pilihan: dict, sha_lokal: dict) -> list:
             if meta.get(kunci) != pilihan[kunci]:
                 raise ValueError(f"{target}: {kunci} = {meta.get(kunci)}, berbeda dengan pilihan fase 1 ({pilihan[kunci]}).")
         _periksa_data(meta, sha_lokal)
+        if not (meta.get("model_disimpan") or {}).get("sha256"):
+            raise ValueError(f"{target}: bobot model tidak tercatat tersimpan. Jalankan ulang run ini di Colab.")
         hasil.append((meta, folder))
     return hasil
 

@@ -3,8 +3,8 @@
 #
 # [BELUM DIJALANKAN LOKAL]: membutuhkan torch (versi CPU) dan transformers di
 # venv terpisah ai-service/.venv-indobert/, yang BELUM dipasang. Yang sudah
-# diuji hanya pemeriksaan syarat sebelum torch diimpor
-# (ai-service/test/test_ukur_kecepatan_cpu.py).
+# diuji hanya pemeriksaan syarat sebelum torch diimpor, termasuk label
+# config.json model (ai-service/test/test_ukur_kecepatan_cpu.py).
 #
 # Pengukuran hanya dilakukan jika IndoBERT lolos aturan validasi
 # (keputusan_validasi.json dari evaluasi_indobert.py putuskan).
@@ -75,6 +75,9 @@ def periksa_syarat(folder_model: Path, folder_data: Path, keluaran: Path, ulanga
         raise ValueError(f"Pengulangan minimal {ULANGAN_MINIMAL} kali.")
     if not (folder_model / "config.json").exists():
         raise FileNotFoundError(f"{folder_model}/config.json tidak ada. Unduh folder model/ benih median dari Drive ke sini.")
+    masalah = alat.periksa_label_konfigurasi(alat.baca_json(folder_model / "config.json"))
+    if masalah:
+        raise ValueError(f"Label di {folder_model}/config.json tidak sesuai: " + "; ".join(masalah))
     teks = alat.baca_kolom(folder_data / "latih.csv", ["teks"])["teks"][:baris]
     if len(teks) < baris:
         raise ValueError(f"latih.csv hanya {len(teks)} baris, kurang dari {baris} yang diminta.")

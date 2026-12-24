@@ -3,10 +3,13 @@
 # Hasil Colab di sini adalah berkas PALSU buatan pengujian: prediksi yang
 # sengaja dibuat benar atau salah pada baris tertentu. Yang diuji:
 # - pilih: konfigurasi dipilih dari validasi saja, aturan seri, dan semua
-#   pemeriksaan (run lengkap, skor Colab cocok, data sama);
+#   pemeriksaan (run lengkap, skor Colab cocok, data sama, panjang token
+#   dihitung dari seluruh data latih);
 # - putuskan: benih median dan aturan keputusan (selisih >= 0,02 DAN batas
-#   bawah bootstrap > 0) yang ditulis sebelum ada hasil;
-# - uji: hanya setelah keputusan validasi ada, dan hanya sekali.
+#   bawah bootstrap > 0) yang ditulis sebelum ada hasil, memakai skor
+#   validasi tiga run fase 2 (bukan fase 1), dan bobot ketiga benih tersimpan;
+# - uji: hanya setelah keputusan validasi ada, hanya sekali, juga jika
+#   IndoBERT tidak lolos.
 #
 # Jalankan dari folder root project:
 #   ai-service/.venv/bin/python -m unittest discover -s ai-service/test
@@ -47,8 +50,11 @@ class Hasil:
         self.folder, self.data = folder, data
         self.label_validasi = alat.baca_kolom(data / "validasi.csv", ["label"])["label"]
         self.sha = {"data/latih.csv": sha256_berkas(data / "latih.csv"), "data/validasi.csv": sha256_berkas(data / "validasi.csv")}
+        teks_latih = alat.baca_kolom(data / "latih.csv", ["teks"])["teks"]
+        # Langkah 0 di Colab dihitung dari seluruh teks latih; catatannya ikut di metadata setiap run fase 1.
+        self.langkah0 = {"jumlah": len(teks_latih), "sidik_teks_latih": alat.sidik_teks(teks_latih)}
 
-    def run_fase1(self, model, laju, salah_per_epoch, batch=32, ubah_skor_colab=0.0, sha=None):
+    def run_fase1(self, model, laju, salah_per_epoch, batch=32, ubah_skor_colab=0.0, sha=None, ubah=None):
         """Satu run fase 1: [salah_per_epoch] = daftar nomor baris yang salah untuk setiap epoch."""
         r = alat.id_run(model, laju, batch, 17)
         folder = self.folder / "fase1" / r
@@ -60,8 +66,9 @@ class Hasil:
         meta = {
             "fase": 1, "id_run": r, "model": model, "repo": alat.MODEL[model]["repo"], "revisi": alat.MODEL[model]["revisi"],
             "laju": laju, "batch": batch, "benih": 17, "epoch_maks": len(salah_per_epoch), "panjang_maks": 96,
-            "sha256_data": sha or self.sha, "epoch": epoch, "detik_total": 300.0,
+            "sha256_data": sha or self.sha, "langkah0": dict(self.langkah0), "epoch": epoch, "detik_total": 300.0,
         }
+        meta.update(ubah or {})
         alat.tulis_json(folder / "metadata.json", meta)
         alat.tulis_json(folder / "selesai.json", {"id_run": r})
         return folder
@@ -83,6 +90,7 @@ class Hasil:
             "sha256_sumber": {"uji": sha256_berkas(self.data / "uji.csv"), "lintas_contoh": sha256_berkas(self.data / "lintas_contoh.csv")},
             "macro_f1_validasi_terbaik": macro_f1(self.label_validasi, tebak),
             "epoch_terbaik": 2, "detik_total": 400.0,
+            "model_disimpan": {"folder": "model/", "sha256": {"model.safetensors": "1" * 64, "config.json": "2" * 64}},
         }
         meta.update(ubah or {})
         alat.tulis_json(folder / "metadata.json", meta)
@@ -157,6 +165,19 @@ class UjiPilihKonfigurasi(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             ev.pilih(self.hasil.folder, self.data, self.keluaran, ["indobert-base-p1"])
 
+    def test_panjang_token_yang_bukan_dari_seluruh_latih_ditolak(self):
+        # Misalnya langkah 0 terbawa dari uji asap (64 baris).
+        self._tiga_laju("indobert-base-p1", [[range(3)], [range(3)], [range(3)]])
+        self.hasil.run_fase1("indobert-base-p1", 3e-5, [range(3)], ubah={"langkah0": {"jumlah": 64, "sidik_teks_latih": "0" * 64}})
+        with self.assertRaisesRegex(ValueError, "seluruh data latih"):
+            ev.pilih(self.hasil.folder, self.data, self.keluaran, ["indobert-base-p1"])
+
+    def test_run_tanpa_catatan_langkah0_ditolak(self):
+        self._tiga_laju("indobert-base-p1", [[range(3)], [range(3)], [range(3)]])
+        self.hasil.run_fase1("indobert-base-p1", 3e-5, [range(3)], ubah={"langkah0": None})
+        with self.assertRaisesRegex(ValueError, "seluruh data latih"):
+            ev.pilih(self.hasil.folder, self.data, self.keluaran, ["indobert-base-p1"])
+
     def test_pilihan_tidak_bisa_ditimpa(self):
         self._tiga_laju("indobert-base-p1", [[range(3)], [range(3)], [range(3)]])
         ev.pilih(self.hasil.folder, self.data, self.keluaran, ["indobert-base-p1"])
@@ -227,6 +248,25 @@ class UjiPutuskanDanUji(unittest.TestCase):
         self.assertGreater(k["selisih_validasi"]["bawah"], 0)
         self.assertFalse(k["syarat"]["validasi"]["lolos"])
 
+    def test_keputusan_memakai_validasi_fase2_bukan_fase1(self):
+        # Run fase 1 dengan id yang sama (benih 17) dan skor sempurna tidak boleh ikut dihitung.
+        self.hasil.run_fase1("indobert-base-p1", 3e-5, [()])
+        self.pilihan["skor_validasi"] = 1.0
+        alat.tulis_json(self.keluaran / "pilihan_fase1.json", self.pilihan)
+        self._tiga_benih(salah=(range(4), range(5), range(6)))
+        k = self._putuskan()
+        harap = {b: macro_f1(self.hasil.label_validasi, _tebakan_dengan_salah(self.hasil.label_validasi, range(n))) for b, n in [(17, 4), (18, 5), (19, 6)]}
+        self.assertEqual({p["benih"]: p["skor"] for p in k["per_benih"]}, harap)
+        self.assertEqual(k["benih_median"], 18)
+        self.assertLess(max(harap.values()), 1.0)
+
+    def test_run_fase2_tanpa_bobot_tersimpan_ditolak(self):
+        self._tiga_benih()
+        self.hasil.run_fase2(self.pilihan, 19, range(1), ubah={"model_disimpan": None})
+        with self.assertRaisesRegex(ValueError, "bobot"):
+            self._putuskan()
+        self.assertFalse((self.keluaran / "keputusan_validasi.json").exists())
+
     def test_konfigurasi_fase2_yang_berbeda_dengan_pilihan_ditolak(self):
         self._tiga_benih()
         self.hasil.run_fase2(self.pilihan, 18, range(2), ubah={"panjang_maks": 128})
@@ -271,6 +311,19 @@ class UjiPutuskanDanUji(unittest.TestCase):
             ev.nilai_uji(self.hasil.folder, self.data, self.keluaran, self.baseline, ulangan=50)
         r2 = ev.nilai_uji(self.hasil.folder, self.data, self.keluaran, self.baseline, ulangan=50, ulang_alasan="uji pengujian")
         self.assertEqual(r2["pembukaan_ke"], 2)
+
+    def test_uji_dibuka_sekali_juga_jika_tidak_lolos(self):
+        # IndoBERT jauh lebih buruk dari baseline di validasi, jadi tidak lolos.
+        self._tiga_benih(salah=(range(15), range(14), range(16)))
+        self.assertFalse(self._putuskan()["syarat"]["validasi"]["lolos"])
+        self.assertFalse((self.keluaran / "uji_sudah_dibuka.json").exists())
+        r = ev.nilai_uji(self.hasil.folder, self.data, self.keluaran, self.baseline, ulangan=50)
+        self.assertEqual(r["pembukaan_ke"], 1)
+        self.assertFalse(r["keputusan_validasi"]["syarat"]["validasi"]["lolos"])
+        self.assertIn("Baseline tetap dipakai", r["keputusan_validasi"]["kesimpulan"])
+        self.assertEqual(len(alat.baca_json(self.keluaran / "uji_sudah_dibuka.json")["dibuka"]), 1)
+        with self.assertRaises(UjiSudahDibuka):
+            ev.nilai_uji(self.hasil.folder, self.data, self.keluaran, self.baseline, ulangan=50)
 
     def test_uji_dengan_data_berbeda_ditolak_sebelum_dibuka(self):
         self._tiga_benih()

@@ -4,23 +4,32 @@
 # DIJALANKAN di laptop, karena kedua pustaka itu sengaja tidak dipasang di
 # sana. Fungsi-fungsi itu ditandai "[BELUM DIJALANKAN LOKAL]". Yang sudah
 # diuji di laptop hanya bagian tanpa torch: rencana run, pembacaan paket dan
-# manifest, serta pengemasan hasil (ai-service/test/test_latih_indobert_colab.py).
-# Karena itu, jalankan --uji-asap lebih dulu di Colab sebelum pelatihan penuh.
+# manifest, subset uji asap, langkah 0, isi log, pemeriksaan berkas model, dan
+# pengemasan hasil (ai-service/test/test_latih_indobert_colab.py).
+# Uji asap pertama di Colab (Tesla T4, laporan 023) selesai tanpa galat;
+# setelah perubahan laporan 023, jalankan --uji-asap lagi sebelum pelatihan penuh.
 #
 # Perintah:
 #   fase1  Melatih setiap konfigurasi (model x laju belajar, benih 17) dan
 #          menyimpan prediksi VALIDASI di setiap epoch. Tidak ada prediksi uji.
 #   fase2  Melatih konfigurasi terpilih (pilihan_fase1.json) dengan benih 17,
 #          18, dan 19. Untuk setiap benih, epoch dengan macro-F1 validasi
-#          terbaik dipakai untuk memprediksi validasi, uji, dan lintas domain.
+#          terbaik dipakai untuk memprediksi validasi, uji, dan lintas domain,
+#          lalu bobotnya selalu disimpan ke model/ (ketiga benih).
 #          Label uji dan lintas domain tidak pernah ada di Colab.
 #   kemas  Mengemas hasil satu fase (tanpa bobot model) menjadi satu zip
 #          untuk diunduh ke laptop.
 #
 # Setiap run langsung ditulis ke folder --keluaran (di Google Drive) setiap
-# epoch. Run yang sudah punya selesai.json dilewati, jadi jika sesi Colab
-# terputus, cukup jalankan perintah yang sama lagi. Run yang terputus di
-# tengah diulang dari awal.
+# epoch. Run yang sudah punya selesai.json dan dikerjakan dengan kode yang
+# sama dilewati, jadi jika sesi Colab terputus, cukup jalankan perintah yang
+# sama lagi. Run yang terputus di tengah diulang dari awal. Run selesai dari
+# kode lain menghentikan proses sampai foldernya dipindahkan.
+#
+# Bobot awal diunduh sekali per model dari revisi yang dikunci (hanya
+# config, tokenizer, dan pytorch_model.bin), diperiksa ukuran dan SHA-256-nya,
+# lalu dimuat dari folder lokal itu. Konversi safetensors otomatis milik
+# transformers dimatikan (laporan 023).
 #
 # Log hanya berisi angka, nama run, nama berkas, dan waktu. Teks ulasan tidak
 # pernah dicetak atau ditulis ke log.
@@ -145,8 +154,14 @@ def muat_data(folder_paket, fase: int, batasi: int | None = None) -> dict:
     Fase 1 dan 2 sama-sama butuh latih dan validasi (dari paket fase 1).
     Fase 2 juga butuh teks uji dan lintas domain serta pilihan_fase1.json
     (dari paket fase 2). Kode yang berjalan harus sama dengan kode di
-    manifest fase yang dijalankan. [batasi] mengambil sejumlah baris pertama
-    saja, untuk uji asap.
+    manifest fase yang dijalankan.
+
+    [batasi] dipakai uji asap: latih dan validasi diambil acak berstratifikasi
+    (alat.subset_berstrata), teks uji dan lintas domain diambil acak, dengan
+    benih alat.BENIH. Baris awal berkas tidak dipakai karena berkasnya
+    tersusun berkelompok menurut label. Tanpa [batasi], jumlah baris latih dan
+    validasi harus sama dengan jumlah_baris di manifest, supaya run penuh
+    pasti memakai seluruh data.
     """
     folder = Path(folder_paket)
     manifest1 = alat.baca_json(folder / "manifest_fase1.json")
@@ -155,13 +170,24 @@ def muat_data(folder_paket, fase: int, batasi: int | None = None) -> dict:
     if sidik_kode() != manifest_kode["kode"]:
         raise ValueError(f"Kode yang berjalan berbeda dengan kode di manifest fase {fase}. Ekstrak ulang paketnya.")
 
-    data = {"sha256_data": dict(manifest1["data"]), "sha256_sumber": None}
+    data = {
+        "sha256_data": dict(manifest1["data"]),
+        "sha256_sumber": None,
+        "subset": None if batasi is None else {"cara": "acak berstratifikasi", "benih": alat.BENIH, "jumlah": batasi},
+    }
     for nama in ("latih", "validasi"):
         isi = alat.baca_kolom(folder / "data" / f"{nama}.csv", ["teks", "label"])
-        teks, label = isi["teks"][:batasi], isi["label"][:batasi]
+        teks, label = isi["teks"], isi["label"]
         asing = sorted(set(label) - set(LABEL))
         if asing:
             raise ValueError(f"{nama}.csv memuat label di luar {LABEL}: {asing}")
+        if batasi is None:
+            harap = manifest1["jumlah_baris"][f"data/{nama}.csv"]
+            if len(teks) != harap:
+                raise ValueError(f"{nama}.csv berisi {len(teks)} baris, berbeda dengan jumlah di manifest ({harap}).")
+        else:
+            nomor = alat.subset_berstrata(label, batasi, alat.BENIH)
+            teks, label = [teks[i] for i in nomor], [label[i] for i in nomor]
         data[nama] = {"teks": teks, "label": label, "y": [LABEL.index(lb) for lb in label]}
 
     if fase == 2:
@@ -172,11 +198,110 @@ def muat_data(folder_paket, fase: int, batasi: int | None = None) -> dict:
             isi = alat.baca_kolom(folder / rel, ["nomor", "teks"])
             if isi["nomor"] != [str(i) for i in range(1, len(isi["nomor"]) + 1)]:
                 raise ValueError(f"{rel}: kolom nomor harus 1, 2, 3, ... berurutan.")
-            data["set_prediksi"][nama] = isi["teks"][:batasi]
+            teks = isi["teks"]
+            if batasi is not None:
+                teks = [teks[i] for i in alat.subset_acak(len(teks), batasi, alat.BENIH)]
+            data["set_prediksi"][nama] = teks
         data["sha256_data"].update(manifest2["data"])
         data["sha256_sumber"] = manifest2["sumber"]
         data["pilihan"] = alat.baca_json(folder / "pilihan_fase1.json")
     return data
+
+
+def siapkan_langkah0(jalur, teks_latih: list, hitung, subset: dict | None = None) -> tuple:
+    """Hasil langkah 0 dan apakah baru dihitung. Berkas lama hanya dipakai jika dihitung dari teks yang sama persis.
+
+    [hitung] adalah fungsi tanpa argumen yang menjalankan langkah_nol. Hasilnya
+    diberi sidik teks latih (bukan teksnya) dan disimpan ke [jalur]. Berkas
+    dari uji asap atau dari versi sebelum laporan 023 (tanpa sidik) dihitung ulang.
+    """
+    jalur = Path(jalur)
+    info = alat.baca_json(jalur) if jalur.exists() else None
+    if alat.langkah0_masih_berlaku(info, teks_latih):
+        return info, False
+    info = hitung()
+    if info["jumlah"] != len(teks_latih):
+        raise ValueError(f"Langkah 0 menghitung {info['jumlah']} teks, padahal jumlah teks latih {len(teks_latih)}.")
+    info.update(sidik_teks_latih=alat.sidik_teks(teks_latih), subset=subset)
+    alat.tulis_json(jalur, info)
+    return info, True
+
+
+def _angka(nilai, pola: str) -> str:
+    """Angka dalam format [pola], atau "-" jika tidak ada."""
+    return "-" if nilai is None else format(nilai, pola)
+
+
+def pesan_epoch(id_run: str, e: dict, epoch_maks: int) -> str:
+    """Satu baris log untuk satu epoch: loss, macro-F1 validasi, waktu, dan kecepatan dalam baris per detik."""
+    return (
+        f"{id_run} epoch {e['epoch']}/{epoch_maks}: loss {e['loss_rata']:.4f}, macro-F1 validasi {e['macro_f1_validasi']:.4f}, "
+        f"latih {e['detik_latih']:.0f} detik ({_angka(e['baris_per_detik_latih'], '.1f')} baris/detik), "
+        f"validasi {e['detik_validasi']:.0f} detik ({_angka(e['baris_per_detik_validasi'], '.1f')} baris/detik)"
+    )
+
+
+def _sebaran(label: list) -> str:
+    """Jumlah setiap label, misalnya "negatif 23, netral 22, positif 19"."""
+    return ", ".join(f"{lb} {label.count(lb)}" for lb in LABEL)
+
+
+def pesan_data(data: dict) -> str:
+    """Ringkasan data untuk log: jumlah baris dan sebaran label latih dan validasi, tanpa teks."""
+    pesan = (
+        f"latih {len(data['latih']['label'])} baris ({_sebaran(data['latih']['label'])}), "
+        f"validasi {len(data['validasi']['label'])} baris ({_sebaran(data['validasi']['label'])})"
+    )
+    if data.get("subset"):
+        pesan += f", subset {data['subset']['cara']} benih {data['subset']['benih']}"
+    return pesan
+
+
+def periksa_unduhan(folder, spek: dict) -> dict:
+    """Catatan bobot awal (berkas, ukuran, SHA-256, revisi) setelah folder unduhan lolos alat.periksa_folder_bobot.
+
+    Menghentikan proses jika bobotnya bukan pytorch_model.bin dari revisi
+    yang dikunci, atau jika ada safetensors di folder itu.
+    """
+    folder = Path(folder)
+    bobot = folder / alat.BERKAS_BOBOT
+    sidik = sha256_berkas(bobot) if bobot.is_file() else None
+    masalah = alat.periksa_folder_bobot(folder, spek, sidik)
+    if masalah:
+        raise ValueError(f"Bobot awal {spek['repo']} tidak sesuai revisi yang dikunci: " + "; ".join(masalah))
+    return {"repo": spek["repo"], "revisi": spek["revisi"], "berkas": alat.BERKAS_BOBOT, "byte": bobot.stat().st_size, "sha256": sidik}
+
+
+def periksa_model_tersimpan(folder) -> dict:
+    """Catatan model hasil fase 2 yang disimpan: SHA-256 setiap berkasnya, setelah label config.json diperiksa.
+
+    Menghentikan proses jika config.json tidak memakai tiga label bernama,
+    supaya model yang dipakai backend tidak membawa label LABEL_i.
+    """
+    folder = Path(folder)
+    masalah = alat.periksa_label_konfigurasi(alat.baca_json(folder / "config.json"))
+    if masalah:
+        raise ValueError(f"Label di {folder}/config.json tidak sesuai: " + "; ".join(masalah))
+    return {"folder": "model/", "sha256": {p.name: sha256_berkas(p) for p in sorted(folder.iterdir()) if p.is_file()}}
+
+
+def run_sudah_selesai(folder_run, sidik_sekarang: dict) -> bool:
+    """Apakah run di [folder_run] sudah selesai dengan kode yang sama, sehingga boleh dilewati.
+
+    Run yang selesai dengan kode lain (misalnya uji asap dari paket lama)
+    menghentikan proses, supaya hasil dari dua versi kode tidak tercampur
+    diam-diam. Folder run seperti itu perlu dipindahkan dulu.
+    """
+    folder_run = Path(folder_run)
+    if not (folder_run / "selesai.json").exists():
+        return False
+    sidik_run = alat.baca_json(folder_run / "metadata.json").get("sha256_kode")
+    if sidik_run != sidik_sekarang:
+        raise ValueError(
+            f"{folder_run} sudah selesai, tetapi dikerjakan dengan kode yang berbeda dengan kode sekarang. "
+            f"Pindahkan folder {folder_run.parent} (misalnya beri akhiran _lama), lalu jalankan lagi."
+        )
+    return True
 
 
 def kemas_hasil(akar, fase: int) -> Path:
@@ -208,9 +333,13 @@ def _impor_torch():
     """[BELUM DIJALANKAN LOKAL] Mengimpor torch hanya saat dibutuhkan, supaya berkas ini bisa diuji tanpa torch.
 
     CUBLAS_WORKSPACE_CONFIG harus diatur sebelum CUDA dipakai, agar operasi
-    matriks di GPU bisa dibuat deterministik.
+    matriks di GPU bisa dibuat deterministik. DISABLE_SAFETENSORS_CONVERSION
+    mematikan utas latar transformers yang, setelah memuat pytorch_model.bin
+    dari Hub, mencari atau MEMINTA pembuatan PR konversi safetensors di
+    repositori model lalu mengunduh model.safetensors dari PR itu (laporan 023).
     """
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    os.environ["DISABLE_SAFETENSORS_CONVERSION"] = "1"
     import torch
 
     return torch
@@ -234,12 +363,11 @@ def catat_lingkungan(torch, akar: Path) -> dict:
         "transformers": transformers.__version__,
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
     }
-    try:
-        import tokenizers
-
-        info["tokenizers"] = tokenizers.__version__
-    except ImportError:
-        info["tokenizers"] = None
+    for nama in ("tokenizers", "huggingface_hub"):
+        try:
+            info[nama] = __import__(nama).__version__
+        except ImportError:
+            info[nama] = None
     freeze = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=False).stdout
     akar.mkdir(parents=True, exist_ok=True)
     (akar / "pip_freeze_colab.txt").write_text(freeze, encoding="utf-8")
@@ -265,33 +393,62 @@ def atur_benih(torch, benih: int):
     torch.use_deterministic_algorithms(True, warn_only=True)
 
 
-def muat_tokenizer(model: str):
-    """[BELUM DIJALANKAN LOKAL] Tokenizer WordPiece dari vocab.txt model, pada revisi yang dikunci.
+# Folder unduhan per model, supaya snapshot_download cukup dipanggil sekali per proses.
+_UNDUHAN = {}
+
+
+def unduh_model(model: str) -> tuple:
+    """[BELUM DIJALANKAN LOKAL] Folder lokal berisi berkas model pada revisi yang dikunci, beserta catatan bobotnya.
+
+    Hanya alat.POLA_UNDUHAN yang diunduh (config, tokenizer, pytorch_model.bin).
+    Folder diperiksa dengan periksa_unduhan (ukuran, SHA-256, tidak ada
+    safetensors). Hasilnya diingat per proses, tetapi SHA-256 dihitung ulang
+    di setiap run supaya setiap run punya bukti bobot yang dipakainya.
+    """
+    from huggingface_hub import snapshot_download
+
+    spek = alat.MODEL[model]
+    if model not in _UNDUHAN:
+        _UNDUHAN[model] = Path(snapshot_download(repo_id=spek["repo"], revision=spek["revisi"], allow_patterns=alat.POLA_UNDUHAN))
+    folder = _UNDUHAN[model]
+    return folder, periksa_unduhan(folder, spek)
+
+
+def muat_tokenizer(folder_model):
+    """[BELUM DIJALANKAN LOKAL] Tokenizer WordPiece dari vocab.txt di folder unduhan revisi yang dikunci.
 
     Kelas BertTokenizer dipakai untuk ketiga model, karena kartu model
     IndoBenchmark (termasuk versi lite yang berarsitektur ALBERT) memakai
     BertTokenizer, dan tokenizer_config.json mereka kosong.
     """
-    spek = alat.MODEL[model]
     try:
         from transformers import BertTokenizerFast as Kelas
     except ImportError:
         from transformers import BertTokenizer as Kelas
-    return Kelas.from_pretrained(spek["repo"], revision=spek["revisi"], do_lower_case=True)
+    return Kelas.from_pretrained(str(folder_model), do_lower_case=True, local_files_only=True)
 
 
-def muat_model(model: str):
-    """[BELUM DIJALANKAN LOKAL] Model praltih dengan kepala klasifikasi tiga kelas baru, pada revisi yang dikunci."""
-    from transformers import AutoModelForSequenceClassification
+def muat_model(folder_model):
+    """[BELUM DIJALANKAN LOKAL] Model praltih dari folder unduhan, dengan kepala klasifikasi tiga kelas baru.
 
-    spek = alat.MODEL[model]
-    return AutoModelForSequenceClassification.from_pretrained(
-        spek["repo"],
-        revision=spek["revisi"],
-        num_labels=len(LABEL),
-        id2label=dict(enumerate(LABEL)),
-        label2id={lb: i for i, lb in enumerate(LABEL)},
+    Konfigurasi dimuat lebih dulu lalu diberi tiga label bernama
+    (alat.atur_label_konfigurasi), dan model dimuat dengan config itu tanpa
+    argumen num_labels. Cara lama (num_labels=3 bersama id2label) memicu
+    peringatan "num_labels=3 incompatible with id2label length 5", karena
+    num_labels dibandingkan dengan lima label bawaan config.json sebelum
+    id2label baru dipasang. use_safetensors=False memastikan yang dimuat
+    pytorch_model.bin. Label diperiksa lagi setelah model dimuat.
+    """
+    from transformers import AutoConfig, AutoModelForSequenceClassification
+
+    konfigurasi = alat.atur_label_konfigurasi(AutoConfig.from_pretrained(str(folder_model), local_files_only=True))
+    model = AutoModelForSequenceClassification.from_pretrained(
+        str(folder_model), config=konfigurasi, local_files_only=True, use_safetensors=False
     )
+    masalah = alat.periksa_label_konfigurasi(model.config.to_dict())
+    if masalah:
+        raise ValueError("Label konfigurasi model tidak sesuai: " + "; ".join(masalah))
+    return model
 
 
 def tokenisasi(tokenizer, teks: list, panjang_maks: int | None = None) -> list:
@@ -352,22 +509,30 @@ def buat_pengoptimal(torch, model, laju: float):
     )
 
 
-def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_model: bool) -> dict:
+def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat) -> dict:
     """[BELUM DIJALANKAN LOKAL] Melatih satu run dan menyimpan hasilnya ke [folder_run] setiap epoch.
 
     Setiap epoch: latih satu putaran, prediksi validasi, tulis
     validasi_epoch_<n>.csv dan metadata.json. Di fase 2, bobot epoch terbaik
     disalin ke memori CPU, lalu dipakai untuk prediksi akhir validasi, uji,
-    dan lintas domain, serta disimpan ke model/ (safetensors).
+    dan lintas domain, dan SELALU disimpan ke model/ (safetensors), untuk
+    ketiga benih. Run baru ditandai selesai setelah model tersimpan dan
+    labelnya diperiksa.
     """
     perangkat = "cuda" if torch.cuda.is_available() else "cpu"
     pakai_amp = perangkat == "cuda"
     folder_run.mkdir(parents=True, exist_ok=True)
-    atur_benih(torch, r["benih"])
     mulai = time.time()
 
-    tokenizer = muat_tokenizer(r["model"])
-    model = muat_model(r["model"]).to(perangkat)
+    folder_model, bobot_awal = unduh_model(r["model"])
+    catat(
+        f"{r['id_run']}: bobot awal {bobot_awal['berkas']} {bobot_awal['byte']} byte, SHA-256 {bobot_awal['sha256'][:12]} "
+        f"cocok dengan revisi {bobot_awal['revisi'][:12]}"
+    )
+    # Benih diatur setelah unduhan dan sebelum model dibuat, supaya kepala klasifikasi baru selalu sama untuk benih yang sama.
+    atur_benih(torch, r["benih"])
+    tokenizer = muat_tokenizer(folder_model)
+    model = muat_model(folder_model).to(perangkat)
     id_pad = tokenizer.pad_token_id
     x_latih = tokenisasi(tokenizer, data["latih"]["teks"], r["panjang_maks"])
     x_validasi = tokenisasi(tokenizer, data["validasi"]["teks"], r["panjang_maks"])
@@ -393,6 +558,9 @@ def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_mod
         "sha256_sumber": data["sha256_sumber"],
         "sha256_kode": sidik_kode(),
         "lingkungan": data.get("lingkungan"),
+        "subset": data.get("subset"),
+        "bobot_awal": bobot_awal,
+        "label": alat.PETA_ID_LABEL,
         "kelas_tokenizer": type(tokenizer).__name__,
         "mulai": sekarang(),
         "epoch": [],
@@ -425,6 +593,7 @@ def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_mod
 
         t1 = time.time()
         peluang = ramalkan(torch, model, x_validasi, id_pad, perangkat)
+        detik_validasi = time.time() - t1
         f1 = macro_f1(data["validasi"]["label"], alat.tebakan(peluang))
         alat.tulis_prediksi(folder_run / f"validasi_epoch_{epoch}.csv", peluang)
         meta["epoch"].append(
@@ -433,7 +602,9 @@ def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_mod
                 "loss_rata": jumlah_loss / max(1, n_batch),
                 "macro_f1_validasi": f1,
                 "detik_latih": detik_latih,
-                "detik_validasi": time.time() - t1,
+                "baris_per_detik_latih": alat.baris_per_detik(len(x_latih), detik_latih),
+                "detik_validasi": detik_validasi,
+                "baris_per_detik_validasi": alat.baris_per_detik(len(x_validasi), detik_validasi),
             }
         )
         if f1 > terbaik["f1"]:
@@ -442,7 +613,7 @@ def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_mod
                 terbaik["keadaan"] = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
         meta.update(epoch_terbaik=terbaik["epoch"], macro_f1_validasi_terbaik=terbaik["f1"])
         alat.tulis_json(folder_run / "metadata.json", meta)
-        catat(f"{r['id_run']} epoch {epoch}/{r['epoch_maks']}: loss {meta['epoch'][-1]['loss_rata']:.4f}, macro-F1 validasi {f1:.4f}, latih {detik_latih:.0f} detik")
+        catat(pesan_epoch(r["id_run"], meta["epoch"][-1], r["epoch_maks"]))
 
     if r["fase"] == 2:
         model.load_state_dict(terbaik["keadaan"])
@@ -457,11 +628,11 @@ def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_mod
             if nama == "validasi":
                 meta["macro_f1_validasi_model_akhir"] = macro_f1(data["validasi"]["label"], alat.tebakan(peluang))
         meta["detik_prediksi_akhir"] = time.time() - t2
-        if simpan_model:
-            # save_pretrained versi baru menyimpan bobot dalam format safetensors (bukan pickle).
-            model.save_pretrained(folder_run / "model")
-            tokenizer.save_pretrained(folder_run / "model")
-            meta["model_disimpan"] = "model/"
+        # Bobot ketiga benih selalu disimpan. save_pretrained versi baru memakai format safetensors (bukan pickle).
+        model.save_pretrained(folder_run / "model")
+        tokenizer.save_pretrained(folder_run / "model")
+        meta["model_disimpan"] = periksa_model_tersimpan(folder_run / "model")
+        catat(f"{r['id_run']}: model disimpan ke model/, label {list(alat.PETA_ID_LABEL.values())} diperiksa")
 
     meta.update(detik_total=time.time() - mulai, selesai=sekarang())
     alat.tulis_json(folder_run / "metadata.json", meta)
@@ -472,15 +643,16 @@ def jalankan_run(torch, r: dict, data: dict, folder_run: Path, catat, simpan_mod
     return meta
 
 
-def _jalankan_rencana(torch, rencana: list, data: dict, folder_fase: Path, catat, simpan_model: bool):
-    """[BELUM DIJALANKAN LOKAL] Menjalankan run satu per satu dan melewati run yang sudah selesai."""
+def _jalankan_rencana(torch, rencana: list, data: dict, folder_fase: Path, catat):
+    """[BELUM DIJALANKAN LOKAL] Menjalankan run satu per satu dan melewati run yang sudah selesai dengan kode yang sama."""
+    sidik = sidik_kode()
     for i, r in enumerate(rencana, start=1):
         folder_run = folder_fase / r["id_run"]
-        if (folder_run / "selesai.json").exists():
+        if run_sudah_selesai(folder_run, sidik):
             catat(f"run {i}/{len(rencana)} {r['id_run']}: sudah selesai, dilewati")
             continue
         catat(f"run {i}/{len(rencana)} {r['id_run']}: mulai (panjang maks {r['panjang_maks']})")
-        meta = jalankan_run(torch, r, data, folder_run, catat, simpan_model)
+        meta = jalankan_run(torch, r, data, folder_run, catat)
         catat(
             f"run {i}/{len(rencana)} {r['id_run']}: selesai dalam {meta['detik_total'] / 60:.1f} menit, "
             f"macro-F1 validasi terbaik {meta['macro_f1_validasi_terbaik']:.4f} (epoch {meta['epoch_terbaik']})"
@@ -495,24 +667,31 @@ def fase1(argumen):
     _wajib_gpu(torch, argumen.uji_asap)
     data = muat_data(argumen.paket, 1, JUMLAH_ASAP if argumen.uji_asap else None)
     data["lingkungan"] = catat_lingkungan(torch, akar)
-    catat(f"fase 1 dimulai: latih {len(data['latih']['y'])} baris, validasi {len(data['validasi']['y'])} baris, GPU {data['lingkungan']['gpu']}")
+    catat(f"fase 1 dimulai: {pesan_data(data)}, GPU {data['lingkungan']['gpu']}")
 
     rencana = rencana_fase1(argumen.model, argumen.laju, argumen.batch, epoch_maks=1 if argumen.uji_asap else alat.EPOCH_MAKS)
     folder_fase = akar / "fase1"
-    panjang = {}
+    teks_latih = data["latih"]["teks"]
+    langkah0 = {}
     for model in dict.fromkeys(r["model"] for r in rencana):
-        jalur = folder_fase / f"langkah0_{model}.json"
-        if not jalur.exists():
-            alat.tulis_json(jalur, langkah_nol(model, muat_tokenizer(model), data["latih"]["teks"]))
-        info = alat.baca_json(jalur)
-        panjang[model] = info["panjang_maks"]
+        # Panjang maksimum dihitung dari SEMUA teks latih yang dipakai run (16.652 baris di run penuh,
+        # sudah dicocokkan dengan manifest oleh muat_data).
+        info, baru = siapkan_langkah0(
+            folder_fase / f"langkah0_{model}.json",
+            teks_latih,
+            lambda m=model: langkah_nol(m, muat_tokenizer(unduh_model(m)[0]), teks_latih),
+            data["subset"],
+        )
+        langkah0[model] = info
         catat(
-            f"langkah 0 {model}: panjang maks {info['panjang_maks']}, terpotong {info['persen_terpotong']:.2f}%, "
+            f"langkah 0 {model} ({'dihitung' if baru else 'dari berkas'}): dari {info['jumlah']} baris latih, "
+            f"panjang maks {info['panjang_maks']}, terpotong {info['persen_terpotong']:.2f}%, "
             f"p95 {info['persentil']['p95']} token, [UNK] {info['persen_unk']:.3f}%"
         )
     for r in rencana:
-        r["panjang_maks"] = panjang[r["model"]]
-    _jalankan_rencana(torch, rencana, data, folder_fase, catat, simpan_model=False)
+        r["panjang_maks"] = langkah0[r["model"]]["panjang_maks"]
+        r["langkah0"] = {k: langkah0[r["model"]][k] for k in ("jumlah", "sidik_teks_latih")}
+    _jalankan_rencana(torch, rencana, data, folder_fase, catat)
     catat("fase 1 selesai untuk model yang diminta")
 
 
@@ -525,8 +704,8 @@ def fase2(argumen):
     data = muat_data(argumen.paket, 2, JUMLAH_ASAP if argumen.uji_asap else None)
     data["lingkungan"] = catat_lingkungan(torch, akar)
     rencana = rencana_fase2(data["pilihan"], argumen.benih, epoch_maks=1 if argumen.uji_asap else None)
-    catat(f"fase 2 dimulai: konfigurasi {data['pilihan']['model']} laju {data['pilihan']['laju']}, benih {argumen.benih}")
-    _jalankan_rencana(torch, rencana, data, akar / "fase2", catat, simpan_model=not argumen.tanpa_model)
+    catat(f"fase 2 dimulai: konfigurasi {data['pilihan']['model']} laju {data['pilihan']['laju']}, benih {argumen.benih}, {pesan_data(data)}")
+    _jalankan_rencana(torch, rencana, data, akar / "fase2", catat)
     catat("fase 2 selesai")
 
 
@@ -547,7 +726,6 @@ def buat_parser() -> argparse.ArgumentParser:
     p2.add_argument("--paket", required=True, help="folder hasil ekstrak paket_fase1.zip dan paket_fase2.zip")
     p2.add_argument("--keluaran", required=True, help="folder hasil di Google Drive")
     p2.add_argument("--benih", nargs="+", type=int, default=list(alat.BENIH_FASE2))
-    p2.add_argument("--tanpa-model", action="store_true", help="jangan simpan bobot model ke Drive")
     p2.add_argument("--uji-asap", action="store_true", help=f"{JUMLAH_ASAP} baris dan 1 epoch, hanya memeriksa alur")
 
     pk = sub.add_parser("kemas", help="kemas hasil satu fase (tanpa bobot model) menjadi zip")
