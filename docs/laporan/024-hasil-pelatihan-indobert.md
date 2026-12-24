@@ -95,7 +95,7 @@ Bagian ini ditambahkan pada 24 Desember 2026 (laporan 025). Saat itu `evaluasi_i
    - waktu muat + waktu proses 5.000 baris: 510–690 detik (ambang 600 detik);
    - RAM puncak: 2.611,2–3.532,8 MB (ambang 3.072 MB).
 
-   Catatan: backend belum dibuat, jadi pengaturan thread yang akan dipakainya belum ditetapkan.
+   Pengaturan thread backend yang menjadi acuan syarat CPU adalah **2 thread** (`--thread 2`). Angka ini ditetapkan pemilik repo sebelum pengukuran dijalankan. Pengukuran dengan thread bawaan tetap dilaporkan, tetapi hanya sebagai informasi.
 3. **Skor uji tidak mengubah keputusan.** Keputusan tetap mengikuti `keputusan_validasi.json`, yang dikunci dan tidak bisa ditimpa.
 4. **Tempat pengukuran CPU.** CPU diukur di WSL2 (Ubuntu 24.04, kernel 6.6.87.2) pada laptop pengembangan, yaitu AMD Ryzen 3 3250U dengan 2 core dan 4 thread, serta RAM 6.873 MB yang terlihat oleh WSL. Itu bukan server produksi. Hasilnya hanya perkiraan untuk server yang akan menjalankan backend.
 
