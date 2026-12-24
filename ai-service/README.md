@@ -1,11 +1,11 @@
 # Layanan AI
 
-Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Fase 1 dan fase 2 pelatihannya sudah selesai di Colab, dan IndoBERT lolos aturan validasi. Pengukuran CPU dan pembukaan data uji belum dijalankan. Model mana pun di sini masih eksperimen dan belum menjadi model final.
+Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Fase 1 dan fase 2 pelatihannya sudah selesai di Colab, IndoBERT lolos aturan validasi, dan syarat CPU sudah diukur dan lolos. Syarat lisensi belum dipastikan, dan data uji belum dibuka. Model mana pun di sini masih eksperimen dan belum menjadi model final.
 
 Yang belum dikerjakan:
 
 - pengelompokan topik keluhan (K-Means);
-- pengukuran CPU IndoBERT dan perbandingan akhirnya dengan baseline di data uji (fase 1 dan fase 2 sudah selesai di Colab, dan IndoBERT lolos aturan validasi; lihat laporan 024);
+- pemeriksaan lisensi data dan perbandingan akhir IndoBERT dengan baseline di data uji (fase 1, fase 2, dan pengukuran CPU sudah selesai; IndoBERT lolos aturan validasi dan syarat CPU; lihat laporan 024 dan 026);
 - penggabungan ke backend FastAPI dan Docker Compose (Iterasi 3).
 
 ## Isi folder

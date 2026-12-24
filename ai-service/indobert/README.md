@@ -9,7 +9,7 @@ Laptop pengguna tidak punya GPU, sedangkan melatih IndoBERT di CPU bisa makan wa
 
 Rencananya ada di [laporan 021](../../docs/laporan/021-rencana-indobert.md), perubahannya di [laporan 022](../../docs/laporan/022-persiapan-indobert.md), dan perbaikan setelah uji asap pertama di [laporan 023](../../docs/laporan/023-perbaikan-uji-asap.md).
 
-> **Status:** fase 1 (9 run) dan fase 2 (3 benih) **sudah selesai** dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13), dengan kode versi laporan 023: SHA-256 kode yang tercatat di `metadata.json` setiap run sama dengan kode di repo. `keputusan_validasi.json` menyatakan IndoBERT lolos aturan validasi (laporan 024). Pengukuran CPU (`ukur_kecepatan_cpu.py`) dan pembukaan data uji (`evaluasi_indobert.py uji`) **belum dijalankan**. Venv CPU `ai-service/.venv-indobert/` sudah dipasang (laporan 025), tetapi pengukurannya belum dijalankan, jadi bagian yang butuh torch tetap ditandai `[BELUM DIJALANKAN LOKAL]` di kodenya.
+> **Status:** fase 1 (9 run) dan fase 2 (3 benih) **sudah selesai** dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13), dengan kode versi laporan 023: SHA-256 kode yang tercatat di `metadata.json` setiap run sama dengan kode di repo. `keputusan_validasi.json` menyatakan IndoBERT lolos aturan validasi (laporan 024). Syarat CPU sudah diukur pemilik repo di laptop dengan `ukur_kecepatan_cpu.py --thread 2` (venv `ai-service/.venv-indobert/`, laporan 025), dan hasilnya **lolos** (laporan 026). Syarat lisensi **belum dipastikan**, dan data uji **belum dibuka** (`evaluasi_indobert.py uji` belum dijalankan). Penanda `[BELUM DIJALANKAN LOKAL]` di `ukur_kecepatan_cpu.py` belum diperbarui, walaupun skrip itu sudah dijalankan.
 
 ## Konsep yang dipakai
 
@@ -60,7 +60,7 @@ Jika satu saja tidak terpenuhi, baseline tetap dipakai. Skor uji hanya dilaporka
 | `latih_indobert_colab.py` | Colab | Ya | Perintah `fase1`, `fase2`, dan `kemas`. Mengunduh bobot dari revisi yang dikunci dan memeriksanya, menulis hasil ke Google Drive setiap epoch, dan melewati run yang sudah selesai dengan kode yang sama |
 | `evaluasi_indobert.py` | Laptop | Tidak | Perintah `pilih` (fase 1), `putuskan` (aturan keputusan di validasi), dan `uji` (membuka uji sekali) |
 | `simpan_prediksi_baseline.py` | Laptop | Tidak | Menyimpan prediksi per baris baseline yang dibekukan, supaya bisa dibandingkan berpasangan. Sudah dijalankan sekali (laporan 022) |
-| `ukur_kecepatan_cpu.py` | Laptop | Ya | Memeriksa label `config.json` model, memilih 5.000 baris acak berstratifikasi dari data latih, lalu mengukur waktu muat, waktu proses, dan RAM puncak di CPU. Sebaran label dan panjang token masukan ikut dicatat tanpa teks. Belum dijalankan |
+| `ukur_kecepatan_cpu.py` | Laptop | Ya | Memeriksa label `config.json` model, memilih 5.000 baris acak berstratifikasi dari data latih, lalu mengukur waktu muat, waktu proses, dan RAM puncak di CPU. Sebaran label dan panjang token masukan ikut dicatat tanpa teks. Sudah dijalankan sekali dengan 2 thread (laporan 026) |
 | `kebutuhan_cpu.txt` | Laptop | Tidak | Daftar 43 paket venv CPU dengan versi terkunci (sama dengan Colab, kecuali torch build CPU) dan cara memasangnya |
 
 Pengujiannya ada di `ai-service/test/` (berkas `test_*indobert*`, `test_buat_paket_colab.py`, `test_simpan_prediksi_baseline.py`, dan `test_ukur_kecepatan_cpu.py`). Bagian yang butuh torch tidak diuji di sana.
