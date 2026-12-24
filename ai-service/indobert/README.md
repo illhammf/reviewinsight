@@ -7,9 +7,9 @@ Laptop pengguna tidak punya GPU, sedangkan melatih IndoBERT di CPU bisa makan wa
 - **Pelatihan di Google Colab** (ada GPU), dengan skrip `latih_indobert_colab.py`.
 - **Penilaian di laptop**, dengan `metrik.py` yang sama dengan baseline. Supaya angka kedua model bisa dibandingkan, rumus metriknya harus sama persis.
 
-Rencananya ada di [laporan 021](../../docs/laporan/021-rencana-indobert.md), perubahannya di [laporan 022](../../docs/laporan/022-persiapan-indobert.md).
+Rencananya ada di [laporan 021](../../docs/laporan/021-rencana-indobert.md), perubahannya di [laporan 022](../../docs/laporan/022-persiapan-indobert.md), dan perbaikan setelah uji asap pertama di [laporan 023](../../docs/laporan/023-perbaikan-uji-asap.md).
 
-> **Status:** skrip, pengujian, dan dokumentasi selesai. Pelatihan di Colab **belum dijalankan**. Bagian skrip yang memakai `torch` dan `transformers` belum pernah dijalankan dengan pustaka asli, karena keduanya sengaja tidak dipasang di laptop. Bagian itu ditandai `[BELUM DIJALANKAN LOKAL]` di kodenya.
+> **Status:** uji asap versi laporan 022 sudah dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13) dan selesai tanpa galat. Setelah itu kodenya diubah (laporan 023), dan versi baru ini **belum pernah dijalankan dengan torch dan transformers asli**. Di laptop, versi baru hanya diperiksa dengan pustaka tiruan. Pelatihan penuh **belum dijalankan**. Bagian yang butuh torch ditandai `[BELUM DIJALANKAN LOKAL]` di kodenya.
 
 ## Konsep yang dipakai
 
@@ -32,6 +32,10 @@ Rencananya ada di [laporan 021](../../docs/laporan/021-rencana-indobert.md), per
 
 Teks uji baru keluar dari laptop di fase 2, dan **tanpa label**. Jadi Colab tidak bisa menghitung skor uji. Skor uji dihitung sekali di laptop.
 
+**Bobot awal dari revisi yang dikunci.** Setiap model diunduh dari satu commit tertentu di Hugging Face (`revisi` di `alat_indobert.py`). Yang diunduh hanya `config.json`, berkas tokenizer, dan `pytorch_model.bin`. Sebelum dipakai, ukuran dan SHA-256 `pytorch_model.bin` dicocokkan dengan angka resmi revisi itu, dan folder unduhannya tidak boleh berisi `model.safetensors`. Model lalu dimuat dari folder lokal itu. Ukuran, SHA-256, dan revisinya tercatat di `metadata.json` setiap run (`bobot_awal`), jadi semua run bisa dibuktikan memakai bobot yang sama. Fitur transformers yang diam-diam mencari atau meminta konversi safetensors di Hub dimatikan dengan `DISABLE_SAFETENSORS_CONVERSION=1` (penjelasannya di laporan 023).
+
+**Label kepala klasifikasi.** `config.json` asli indobert-base-p1 membawa lima label bawaan (`LABEL_0` sampai `LABEL_4`). Skrip memuat konfigurasinya lebih dulu, mengganti labelnya menjadi `0: negatif, 1: netral, 2: positif`, baru memuat model dengan konfigurasi itu. Label diperiksa lagi setelah model dimuat dan setelah model disimpan, supaya model yang nanti dipakai backend tidak membawa label `LABEL_i`.
+
 **Benih median.** Dari tiga benih, yang dipakai adalah benih dengan skor validasi di tengah, bukan yang terbaik. Dengan begitu hasil yang dilaporkan tidak sekadar benih yang kebetulan beruntung.
 
 **Bootstrap berpasangan.** Baris validasi diambil ulang secara acak 1.000 kali. Di setiap pengambilan dihitung selisih macro-F1 IndoBERT dikurangi baseline pada baris yang sama. Hasilnya interval 95% yang menunjukkan apakah selisih itu bisa terjadi hanya karena kebetulan.
@@ -51,14 +55,24 @@ Jika satu saja tidak terpenuhi, baseline tetap dipakai. Skor uji hanya dilaporka
 
 | Berkas | Berjalan di | Butuh torch | Kegunaan |
 |---|---|---|---|
-| `alat_indobert.py` | Laptop dan Colab | Tidak | Daftar model (dengan revisi commit yang dikunci), hyperparameter, aturan panjang token, urutan batch, jadwal laju belajar, format berkas prediksi, manifest SHA-256, dan ambang CPU |
+| `alat_indobert.py` | Laptop dan Colab | Tidak | Daftar model (revisi commit, ukuran, dan SHA-256 bobot yang dikunci), hyperparameter, aturan panjang token, subset uji asap, peta label, pemeriksaan folder bobot, urutan batch, jadwal laju belajar, format berkas prediksi, manifest SHA-256, dan ambang CPU |
 | `buat_paket_colab.py` | Laptop | Tidak | Membuat `paket_fase1.zip` (latih, validasi, kode) dan `paket_fase2.zip` (teks uji dan lintas domain tanpa label, serta pilihan fase 1) |
-| `latih_indobert_colab.py` | Colab | Ya | Perintah `fase1`, `fase2`, dan `kemas`. Menulis hasil ke Google Drive setiap epoch dan melewati run yang sudah selesai |
+| `latih_indobert_colab.py` | Colab | Ya | Perintah `fase1`, `fase2`, dan `kemas`. Mengunduh bobot dari revisi yang dikunci dan memeriksanya, menulis hasil ke Google Drive setiap epoch, dan melewati run yang sudah selesai dengan kode yang sama |
 | `evaluasi_indobert.py` | Laptop | Tidak | Perintah `pilih` (fase 1), `putuskan` (aturan keputusan di validasi), dan `uji` (membuka uji sekali) |
 | `simpan_prediksi_baseline.py` | Laptop | Tidak | Menyimpan prediksi per baris baseline yang dibekukan, supaya bisa dibandingkan berpasangan. Sudah dijalankan sekali (laporan 022) |
-| `ukur_kecepatan_cpu.py` | Laptop | Ya | Mengukur waktu muat, waktu proses 5.000 baris, dan RAM puncak di CPU. Belum dijalankan |
+| `ukur_kecepatan_cpu.py` | Laptop | Ya | Memeriksa label `config.json` model, lalu mengukur waktu muat, waktu proses 5.000 baris, dan RAM puncak di CPU. Belum dijalankan |
 
 Pengujiannya ada di `ai-service/test/` (berkas `test_*indobert*`, `test_buat_paket_colab.py`, `test_simpan_prediksi_baseline.py`, dan `test_ukur_kecepatan_cpu.py`). Bagian yang butuh torch tidak diuji di sana.
+
+## Isi log dan metadata
+
+Log (`log.txt`) hanya berisi angka, nama run, dan nama berkas. Contoh satu baris epoch:
+
+```text
+indobert-base-p1_lr2e-05_b32_s17 epoch 2/4: loss 0.5123, macro-F1 validasi 0.7812, latih 400 detik (41.6 baris/detik), validasi 10 detik (208.1 baris/detik)
+```
+
+`baris/detik` adalah jumlah baris latih atau validasi dibagi waktunya. Angka yang sama tercatat di `metadata.json` (`baris_per_detik_latih`, `baris_per_detik_validasi`). Berkas `langkah0_<model>.json` menyimpan sidik SHA-256 dari teks latih yang dihitung (bukan teksnya). Jika berkas itu berasal dari teks lain, misalnya dari uji asap, langkah 0 dihitung ulang.
 
 ## Bentuk berkas prediksi
 
@@ -107,17 +121,29 @@ Jika `transformers` belum ada, jalankan `!pip install transformers`. Versinya te
 
 ### 4. Colab: uji asap, lalu indobert-base-p1
 
-Uji asap memakai 64 baris dan 1 epoch. Gunanya hanya memeriksa bahwa alurnya berjalan, dan hasilnya ditulis ke `hasil/asap/` yang tidak dinilai.
+Uji asap memakai 64 baris latih dan 64 baris validasi, dengan 1 epoch. Gunanya hanya memeriksa bahwa alurnya berjalan, dan hasilnya ditulis ke `hasil/asap/` yang tidak dinilai.
+
+Ke-64 baris itu diambil **acak berstratifikasi** dengan benih 17, yaitu sebanding dengan sebaran label: 23 negatif, 22 netral, 19 positif. Baris awal berkas tidak dipakai, karena `latih.csv` dan `validasi.csv` tersusun berkelompok menurut label. Uji asap pertama mengambil 64 baris awal, yang semuanya negatif. Akibatnya macro-F1 validasinya tepat 1/3 (laporan 023).
+
+Loss uji asap untuk ketiga laju belajar akan tetap sama. Penyebabnya, 64 baris dengan batch 32 hanya menghasilkan 2 langkah, dan langkah pertama memakai laju belajar 0 karena pemanasan. Kedua loss yang dirata-rata dihitung sebelum ada perubahan bobot yang bergantung pada laju belajar. Ini wajar untuk uji asap dan bukan galat.
+
+**Sebelum uji asap diulang**, unggah `paket_fase1.zip` yang baru untuk menggantikan yang lama di Drive (SHA-256-nya ada di laporan 023), lalu pindahkan hasil uji asap lama, karena dibuat dengan kode versi lain. Jika tidak, skrip berhenti dengan pesan "dikerjakan dengan kode yang berbeda":
+
+```text
+!mv /content/drive/MyDrive/reviewinsight/hasil/asap /content/drive/MyDrive/reviewinsight/hasil/asap_lama_022
+```
 
 ```text
 !python /content/paket/kode/latih_indobert_colab.py fase1 --paket /content/paket --keluaran /content/drive/MyDrive/reviewinsight/hasil --model indobert-base-p1 --uji-asap
 ```
 
-Jika berhasil, jalankan pelatihan penuh untuk indobert-base-p1 saja, lalu catat waktu per run dari baris log `selesai dalam ... menit`:
+Jika berhasil, periksa log-nya: baris `fase 1 dimulai` menyebut sebaran label, baris `bobot awal pytorch_model.bin 497810400 byte, SHA-256 725fead20c01 cocok dengan revisi c2cd0b51ddce` muncul di setiap run, peringatan `num_labels=3 ... incompatible` tidak muncul lagi, dan tidak ada unduhan `model.safetensors`. Setelah itu jalankan pelatihan penuh untuk indobert-base-p1 saja, lalu catat waktu per run dari baris log `selesai dalam ... menit` dan kecepatan dari `baris/detik` di setiap epoch:
 
 ```text
 !python /content/paket/kode/latih_indobert_colab.py fase1 --paket /content/paket --keluaran /content/drive/MyDrive/reviewinsight/hasil --model indobert-base-p1
 ```
+
+Di run penuh, baris `langkah 0 ...: dari 16652 baris latih` menunjukkan bahwa panjang token maksimum dihitung dari seluruh data latih. Skrip menolak berjalan jika jumlah baris latih tidak sama dengan manifest paket, dan `evaluasi_indobert.py pilih` memeriksanya lagi di laptop.
 
 Setelah waktu per run diketahui, lanjutkan model lain dengan `--model indobert-lite-base-p1 indolem-base-uncased`.
 
@@ -153,7 +179,7 @@ Unggah `paket_fase2.zip` ke folder Drive yang sama, lalu jalankan:
 !python /content/paket/kode/latih_indobert_colab.py kemas --keluaran /content/drive/MyDrive/reviewinsight/hasil --fase 2
 ```
 
-Bobot model setiap benih disimpan di `hasil/fase2/<run>/model/` dalam format safetensors. Bobot tidak ikut ke `hasil_fase2.zip`.
+Bobot model **ketiga benih selalu disimpan** di `hasil/fase2/<run>/model/` dalam format safetensors, sekitar 0,5 GB per benih untuk model base. Tidak ada pilihan untuk melewatinya. Run baru ditandai selesai setelah modelnya tersimpan dan label `config.json`-nya diperiksa. SHA-256 berkas model tercatat di `metadata.json` (`model_disimpan`), dan `putuskan` menolak run yang tidak punya catatan itu. Bobot tidak ikut ke `hasil_fase2.zip`.
 
 ### 7. Laptop: keputusan, CPU, dan uji
 
@@ -167,7 +193,7 @@ Jika IndoBERT **lolos** aturan validasi, lakukan dua hal:
 1. Unduh folder `model/` milik run benih median, yang namanya ada di `keputusan_validasi.json`, ke `ai-service/keluaran/indobert/model/`.
 2. Setelah pemasangan venv CPU disetujui, jalankan `ukur_kecepatan_cpu.py`.
 
-Jika tidak lolos, langkah CPU dilewati. Setelah itu data uji dibuka sekali:
+Jika tidak lolos, langkah CPU dilewati. Dalam kedua keadaan, setelah `keputusan_validasi.json` ditulis, data uji dibuka sekali:
 
 ```bash
 ai-service/.venv/bin/python ai-service/indobert/evaluasi_indobert.py uji
@@ -193,7 +219,7 @@ Prediksi baseline ada di `ai-service/keluaran/prediksi_baseline/`.
 
 ## Kapan diubah
 
-- **Model atau revisi diganti:** ubah `MODEL` di `alat_indobert.py`, periksa ulang lisensi dan tokenizer-nya, lalu buat ulang paket.
+- **Model atau revisi diganti:** ubah `MODEL` di `alat_indobert.py` (repo, revisi, `byte_bobot`, dan `sha256_bobot` dari halaman berkas revisi itu), periksa ulang lisensi dan tokenizer-nya, lalu buat ulang paket.
 - **Hyperparameter diubah setelah fase 1 berjalan:** jangan dicampur dengan run lama. Pindahkan dulu folder `hasil/fase1/` lama dan catat alasannya di laporan.
-- **Kode di folder ini atau `metrik.py`/`prapemrosesan.py` berubah:** buat ulang paket, karena manifest mencatat SHA-256 kode.
+- **Kode di folder ini atau `metrik.py`/`prapemrosesan.py` berubah:** buat ulang paket, karena manifest mencatat SHA-256 kode. Run lama di Drive yang dibuat dengan kode sebelumnya harus dipindahkan, karena skrip tidak mau mencampurnya.
 - **Aturan keputusan:** jangan diubah setelah hasil validasi fase 2 terlihat.

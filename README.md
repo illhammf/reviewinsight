@@ -196,7 +196,7 @@ Aplikasi mobile memakai pola **Model-View-Presenter (MVP)**. Penjelasannya ada d
 | Nama, logo, onboarding, dan Tentang dari server | Belum dikerjakan. Teksnya sudah dikumpulkan di satu file |
 | Data: profil dataset, berkas contoh unggahan, dan alur data latih | Profil 10 berkas di `data/mentah/` selesai, dan PRDECT-ID serta Edelweiss sudah diubah ke format unggahan. Alur data latih (`data/skrip/siapkan_data.py`) hanya membaca kolom teks dan label yang ditulis di `data/pengaturan_dataset.toml`. Lisensi sebagian dataset belum dipastikan, jadi dataset final belum dipilih |
 | AI: baseline sentimen | TF-IDF + Logistic Regression sudah dilatih dan diuji sekali pada data Multilabel (macro-F1 uji 0,78) serta diuji lintas domain pada PRDECT-ID dan Edelweiss. Masih eksperimen: lisensi data Multilabel dan kamus IndoCollex belum terpastikan. Pengelompokan topik dan penggabungan ke backend belum dikerjakan. Lihat [laporan 020](docs/laporan/020-baseline-sentimen.md) |
-| AI: IndoBERT | Skrip Colab, evaluasi di laptop, dan prediksi baseline per baris sudah siap dan diuji tanpa torch. Pelatihan di Colab **belum dijalankan**, jadi belum ada hasil perbandingan. Lihat [laporan 022](docs/laporan/022-persiapan-indobert.md) |
+| AI: IndoBERT | Skrip Colab, evaluasi di laptop, dan prediksi baseline per baris sudah siap dan diuji tanpa torch. Uji asap pertama di Colab (Tesla T4) selesai tanpa galat, lalu skripnya diperbaiki ([laporan 023](docs/laporan/023-perbaikan-uji-asap.md)). Versi perbaikan belum dijalankan di Colab, dan pelatihan penuh **belum dijalankan**, jadi belum ada hasil perbandingan. Lihat [laporan 022](docs/laporan/022-persiapan-indobert.md) |
 | Backend dan API | Belum dikerjakan |
 | Web perkenalan dan panel admin | Ditunda |
 | Docker Compose dan deployment | Belum dikerjakan |
@@ -212,7 +212,7 @@ Catatan setiap tahap ada di [docs/laporan](docs/laporan). Contoh file CSV untuk 
 | [`mobile/`](mobile) | Aplikasi Android dengan Flutter |
 | [`docs/`](docs) | PRD, BRD, desain, dan laporan pengerjaan |
 | [`data/`](data/README.md) | Skrip untuk memeriksa dataset ulasan, membuat berkas contoh unggahan, dan menyiapkan data latih. Dataset dan kamusnya sendiri tidak masuk Git |
-| [`ai-service/`](ai-service/README.md) | Baseline analisis sentimen (TF-IDF + Logistic Regression): prapemrosesan, pelatihan, dan evaluasi; serta eksperimen IndoBERT di `ai-service/indobert/` (pelatihan di Google Colab, belum dijalankan). Model hasil latih, data paket, dan virtual environment-nya tidak masuk Git |
+| [`ai-service/`](ai-service/README.md) | Baseline analisis sentimen (TF-IDF + Logistic Regression): prapemrosesan, pelatihan, dan evaluasi; serta eksperimen IndoBERT di `ai-service/indobert/` (pelatihan di Google Colab; baru uji asap yang dijalankan). Model hasil latih, data paket, dan virtual environment-nya tidak masuk Git |
 
 Folder backend dan web akan muncul di repository setelah mulai dikerjakan.
 
