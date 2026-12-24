@@ -1,0 +1,60 @@
+# Daftar paket venv CPU IndoBERT (ai-service/.venv-indobert/), untuk mengukur
+# kecepatan inferensi di laptop dengan ukur_kecepatan_cpu.py (laporan 025).
+#
+# Isinya hasil `pip freeze` setelah pemasangan pertama. Versinya sama dengan
+# hasil/pip_freeze_colab.txt dari Colab, kecuali torch yang memakai build CPU.
+# scikit-learn ikut karena metrik.py mengimpornya.
+#
+# Cara memasang dari folder root project (Python 3.12):
+# 1. torch dari indeks CPU PyTorch saja, tanpa dependensi:
+#      python3 -m venv ai-service/.venv-indobert
+#      ai-service/.venv-indobert/bin/python -m pip install --no-cache-dir --only-binary :all: --no-deps \
+#          --index-url https://download.pytorch.org/whl/cpu "torch==2.14.1+cpu"
+# 2. sisanya dari PyPI saja. Baris torch di bawah dipenuhi oleh torch yang
+#    sudah terpasang, karena PyPI tidak punya build +cpu:
+#      ai-service/.venv-indobert/bin/python -m pip install --no-cache-dir --only-binary :all: \
+#          --index-url https://pypi.org/simple -r ai-service/indobert/kebutuhan_cpu.txt
+#      ai-service/.venv-indobert/bin/python -m pip check
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+cloudpickle==3.1.3
+filelock==4.6.1
+fsspec==2026.6.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpx==0.29.0
+huggingface_hub==1.33.0
+idna==3.22
+Jinja2==3.1.6
+joblib==1.6.0
+markdown-it-py==4.4.0
+MarkupSafe==3.0.4
+mdurl==0.1.2
+mpmath==1.3.0
+networkx==3.7
+numpy==2.4.6
+packaging==26.4
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.0
+PyYAML==6.0.5
+regex==2025.11.3
+rich==13.9.4
+safetensors==0.8.0
+scikit-learn==1.6.1
+scipy==1.16.3
+setuptools==84.2.1
+shellingham==1.5.4
+sympy==1.14.0
+threadpoolctl==3.8.0
+tokenizers==0.23.3
+torch==2.14.1+cpu
+tqdm==4.67.3
+transformers==5.24.1
+typer==0.29.4
+typing-inspection==0.4.5
+typing_extensions==4.16.0
