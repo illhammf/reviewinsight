@@ -86,6 +86,19 @@ Waktu run fase 2 juga mencakup prediksi validasi, uji, dan lintas domain, serta 
 
 Kesimpulan di berkas itu: "IndoBERT lolos aturan validasi. Lanjutkan pengukuran CPU dan pemeriksaan lisensi sebelum dipakai di backend." IndoBERT **belum boleh** dipakai di backend sampai syarat 3 dan 4 terpenuhi.
 
+## Aturan sebelum data uji dibuka
+
+Bagian ini ditambahkan pada 24 Desember 2026 (laporan 025). Saat itu `evaluasi_indobert.py uji` belum dijalankan dan CPU belum diukur. Aturannya ditetapkan pemilik repo.
+
+1. **Angka utama uji adalah benih 18**, yaitu `benih_median` di `keputusan_validasi.json`. Di `perbandingan_akhir.json`, angka itu ada di `uji.indobert.per_benih["18"]`. Selisih dengan baseline (`uji.selisih_indobert_kurang_baseline`) juga dihitung dari benih 18. Benih 17 dan 19 hanya dilaporkan sebagai variasi antarbenih dan tidak dipakai untuk memilih apa pun.
+2. **Syarat CPU dinilai pada pengaturan thread yang akan dipakai backend.** Kedua pengukuran, dengan thread bawaan dan dengan `--thread 2`, tetap dilaporkan. Jika hasilnya berada dalam ±15% dari ambang, pengukuran diulang sekali dan kedua hasilnya dilaporkan. Dengan ambang di `keputusan_validasi.json`, rentang ±15% itu:
+   - waktu muat + waktu proses 5.000 baris: 510–690 detik (ambang 600 detik);
+   - RAM puncak: 2.611,2–3.532,8 MB (ambang 3.072 MB).
+
+   Catatan: backend belum dibuat, jadi pengaturan thread yang akan dipakainya belum ditetapkan.
+3. **Skor uji tidak mengubah keputusan.** Keputusan tetap mengikuti `keputusan_validasi.json`, yang dikunci dan tidak bisa ditimpa.
+4. **Tempat pengukuran CPU.** CPU diukur di WSL2 (Ubuntu 24.04, kernel 6.6.87.2) pada laptop pengembangan, yaitu AMD Ryzen 3 3250U dengan 2 core dan 4 thread, serta RAM 6.873 MB yang terlihat oleh WSL. Itu bukan server produksi. Hasilnya hanya perkiraan untuk server yang akan menjalankan backend.
+
 ## Keterbatasan
 
 1. **Interval bootstrap hanya mewakili pengambilan baris validasi.** Interval [+0,0300, +0,0640] menjawab satu pertanyaan: seberapa besar selisih bisa berubah jika 2.081 baris validasi diambil ulang. Interval itu tidak mencakup variasi akibat benih pelatihan. Satu-satunya gambaran variasi benih adalah sebaran tiga skor (0,8146 sampai 0,8188). Tiga angka terlalu sedikit untuk dibuat interval.
