@@ -371,12 +371,12 @@ Yang **tidak** dijalankan:
 ## Kendala
 
 - Masukan baru sedikit lebih pendek di ujung sebaran daripada seluruh data latih (bagian 1). Waktu proses bisa sedikit lebih optimistis. Cara memilih dan benihnya tidak diubah.
-- Pengaturan thread yang akan dipakai backend belum ditetapkan, karena backend belum dibuat. Aturan (b) di laporan 024 membutuhkan angka itu untuk menilai syarat CPU.
+- Pengaturan thread backend yang menjadi acuan syarat CPU sudah ditetapkan pemilik repo, yaitu **2 thread** (`--thread 2`), sebelum pengukuran dijalankan (laporan 024, aturan (b)). Pengukuran dengan thread bawaan hanya dilaporkan sebagai informasi.
 - Uji soket hanya membuktikan bahwa jalannya pemuatan kali ini tidak mencoba jaringan. Kutipan kode menunjukkan alasannya, tetapi tidak mencakup setiap kemungkinan jalur kode di pustaka.
 
 ## Langkah berikutnya
 
-1. Tetapkan pengaturan thread backend sebelum melihat hasil pengukuran, misalnya 4 thread (bawaan) atau 2 thread. Dengan begitu, aturan (b) tidak dipilih setelah hasilnya terlihat.
+1. Pengaturan thread backend sudah ditetapkan: **2 thread** (`--thread 2`), sebelum pengukuran dijalankan (laporan 024, aturan (b)). Hasil pengukuran acuannya ada di laporan 026.
 2. Jalankan kedua perintah pengukuran di bagian 3, lalu kirim kedua berkas `kecepatan_cpu_*.json` atau keluaran layarnya. Jika salah satu hasil berada dalam rentang ±15%, ulangi sekali.
 3. Pastikan lisensi Multilabel dan kamus IndoCollex (syarat 4).
 4. Setelah itu, dan hanya sekali, jalankan `evaluasi_indobert.py uji` dan laporkan angka benih 18 sebagai angka utama.
