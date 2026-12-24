@@ -9,7 +9,7 @@ Laptop pengguna tidak punya GPU, sedangkan melatih IndoBERT di CPU bisa makan wa
 
 Rencananya ada di [laporan 021](../../docs/laporan/021-rencana-indobert.md), perubahannya di [laporan 022](../../docs/laporan/022-persiapan-indobert.md), dan perbaikan setelah uji asap pertama di [laporan 023](../../docs/laporan/023-perbaikan-uji-asap.md).
 
-> **Status:** uji asap versi laporan 022 sudah dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13) dan selesai tanpa galat. Setelah itu kodenya diubah (laporan 023), dan versi baru ini **belum pernah dijalankan dengan torch dan transformers asli**. Di laptop, versi baru hanya diperiksa dengan pustaka tiruan. Pelatihan penuh **belum dijalankan**. Bagian yang butuh torch ditandai `[BELUM DIJALANKAN LOKAL]` di kodenya.
+> **Status:** fase 1 (9 run) dan fase 2 (3 benih) **sudah selesai** dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13), dengan kode versi laporan 023: SHA-256 kode yang tercatat di `metadata.json` setiap run sama dengan kode di repo. `keputusan_validasi.json` menyatakan IndoBERT lolos aturan validasi (laporan 024). Pengukuran CPU (`ukur_kecepatan_cpu.py`) dan pembukaan data uji (`evaluasi_indobert.py uji`) **belum dijalankan**. Di laptop belum ada torch dan transformers, jadi bagian yang membutuhkannya tetap ditandai `[BELUM DIJALANKAN LOKAL]` di kodenya.
 
 ## Konsep yang dipakai
 
