@@ -1,11 +1,11 @@
 # Layanan AI
 
-Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Uji asapnya sudah sekali dijalankan di Colab, tetapi pelatihan penuhnya belum dijalankan. Model mana pun di sini masih eksperimen dan belum menjadi model final.
+Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Fase 1 dan fase 2 pelatihannya sudah selesai di Colab, dan IndoBERT lolos aturan validasi. Pengukuran CPU dan pembukaan data uji belum dijalankan. Model mana pun di sini masih eksperimen dan belum menjadi model final.
 
 Yang belum dikerjakan:
 
 - pengelompokan topik keluhan (K-Means);
-- pelatihan IndoBERT di Colab dan perbandingannya dengan baseline (skrip sudah ada di `indobert/`; uji asap versi laporan 022 sudah berjalan, versi laporan 023 dan pelatihan penuh belum);
+- pengukuran CPU IndoBERT dan perbandingan akhirnya dengan baseline di data uji (fase 1 dan fase 2 sudah selesai di Colab, dan IndoBERT lolos aturan validasi; lihat laporan 024);
 - penggabungan ke backend FastAPI dan Docker Compose (Iterasi 3).
 
 ## Isi folder
@@ -20,7 +20,7 @@ Yang belum dikerjakan:
 | `indobert/` | Eksperimen IndoBERT: paket data untuk Colab, skrip pelatihan Colab, evaluasi di laptop, prediksi baseline per baris, dan pengukuran CPU. Lihat [`indobert/README.md`](indobert/README.md) | Ya |
 | `test/` | Pengujian untuk modul di atas dan di `indobert/` | Ya |
 | `.venv/` | Virtual environment Python, tempat package dipasang | Tidak |
-| `.venv-indobert/` | Virtual environment terpisah untuk mengukur IndoBERT di CPU (`torch` dan `transformers`). **Belum dibuat**; menunggu persetujuan | Tidak |
+| `.venv-indobert/` | Virtual environment terpisah untuk mengukur IndoBERT di CPU (`torch` dan `transformers`). Sudah dipasang (laporan 025); daftar paketnya di `indobert/kebutuhan_cpu.txt` | Tidak |
 | `keluaran/` | Model hasil latih dan berkas hasil evaluasi | Tidak |
 
 ## Menyiapkan lingkungan
