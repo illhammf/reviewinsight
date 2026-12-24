@@ -1,11 +1,11 @@
 # Layanan AI
 
-Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Fase 1 dan fase 2 pelatihannya sudah selesai di Colab, IndoBERT lolos aturan validasi, dan syarat CPU sudah diukur dan lolos. Syarat lisensi belum dipastikan, dan data uji belum dibuka. Model mana pun di sini masih eksperimen dan belum menjadi model final.
+Folder ini berisi bagian kecerdasan buatan ReviewInsight. Saat ini isinya **baseline analisis sentimen**: model TF-IDF + Logistic Regression yang menebak apakah sebuah ulasan positif, netral, atau negatif (PRD bagian 9). Folder `indobert/` berisi eksperimen pembandingnya, yaitu IndoBERT yang dilatih di Google Colab. Fase 1 dan fase 2 pelatihannya sudah selesai di Colab, IndoBERT lolos aturan validasi, syarat CPU sudah diukur dan lolos, dan data uji sudah dibuka sekali (hasil di laporan 027). Syarat lisensi terpenuhi bersyarat sesuai laporan 027: hanya untuk penggunaan akademik nonkomersial tanpa membagikan data atau bobot model, dan harus diklarifikasi sebelum rilis publik atau komersial. Menurut aturan keputusan, IndoBERT menjadi model sentimen backend. Backend belum dibuat, jadi belum ada model yang dipakai aplikasi.
 
 Yang belum dikerjakan:
 
 - pengelompokan topik keluhan (K-Means);
-- pemeriksaan lisensi data dan perbandingan akhir IndoBERT dengan baseline di data uji (fase 1, fase 2, dan pengukuran CPU sudah selesai; IndoBERT lolos aturan validasi dan syarat CPU; lihat laporan 024 dan 026);
+- klarifikasi lisensi data Multilabel ke penulis sebelum rilis publik atau komersial (perbandingan akhir IndoBERT dengan baseline di data uji sudah selesai, dan syarat lisensi terpenuhi bersyarat; lihat laporan 024, 026, dan 027);
 - penggabungan ke backend FastAPI dan Docker Compose (Iterasi 3).
 
 ## Isi folder
@@ -32,7 +32,7 @@ python3 -m venv ai-service/.venv
 ai-service/.venv/bin/pip install -r ai-service/requirements.txt
 ```
 
-Package yang dipasang langsung hanya `scikit-learn`. Baris lain di `requirements.txt` adalah dependensinya. `torch` dan `transformers` sengaja tidak dipasang di sini. Pelatihan IndoBERT berjalan di Google Colab, dan pengukuran CPU nanti memakai venv terpisah `.venv-indobert/` dengan daftar package sendiri.
+Package yang dipasang langsung hanya `scikit-learn`. Baris lain di `requirements.txt` adalah dependensinya. `torch` dan `transformers` sengaja tidak dipasang di sini. Pelatihan IndoBERT berjalan di Google Colab, dan pengukuran CPU memakai venv terpisah `.venv-indobert/` dengan daftar package sendiri.
 
 ## Menjalankan
 
@@ -123,4 +123,4 @@ Berkas `.joblib` dapat menjalankan kode saat dibuka. Karena itu, hanya buka berk
 - **Grid diubah** di `GRID` pada `latih_baseline.py`: latih ulang. Data uji tidak perlu dibuka ulang, kecuali model akhirnya berubah. Jika dibuka ulang, wajib memakai `--ulang "<alasan>"`.
 - **Package baru** dipasang: perbarui `requirements.txt` dengan `ai-service/.venv/bin/pip freeze`.
 
-Hasil terakhir baseline dibahas di [`docs/laporan/020-baseline-sentimen.md`](../docs/laporan/020-baseline-sentimen.md). Persiapan IndoBERT ada di [`docs/laporan/022-persiapan-indobert.md`](../docs/laporan/022-persiapan-indobert.md), dan perbaikan setelah uji asap pertama di [`docs/laporan/023-perbaikan-uji-asap.md`](../docs/laporan/023-perbaikan-uji-asap.md).
+Hasil terakhir baseline dibahas di [`docs/laporan/020-baseline-sentimen.md`](../docs/laporan/020-baseline-sentimen.md). Persiapan IndoBERT ada di [`docs/laporan/022-persiapan-indobert.md`](../docs/laporan/022-persiapan-indobert.md), dan perbaikan setelah uji asap pertama di [`docs/laporan/023-perbaikan-uji-asap.md`](../docs/laporan/023-perbaikan-uji-asap.md). Hasil uji IndoBERT dan baseline, serta keputusan syarat lisensi, ada di [`docs/laporan/027-hasil-uji-indobert.md`](../docs/laporan/027-hasil-uji-indobert.md).

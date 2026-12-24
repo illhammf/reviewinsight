@@ -9,7 +9,7 @@ Laptop pengguna tidak punya GPU, sedangkan melatih IndoBERT di CPU bisa makan wa
 
 Rencananya ada di [laporan 021](../../docs/laporan/021-rencana-indobert.md), perubahannya di [laporan 022](../../docs/laporan/022-persiapan-indobert.md), dan perbaikan setelah uji asap pertama di [laporan 023](../../docs/laporan/023-perbaikan-uji-asap.md).
 
-> **Status:** fase 1 (9 run) dan fase 2 (3 benih) **sudah selesai** dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13), dengan kode versi laporan 023: SHA-256 kode yang tercatat di `metadata.json` setiap run sama dengan kode di repo. `keputusan_validasi.json` menyatakan IndoBERT lolos aturan validasi (laporan 024). Syarat CPU sudah diukur pemilik repo di laptop dengan `ukur_kecepatan_cpu.py --thread 2` (venv `ai-service/.venv-indobert/`, laporan 025), dan hasilnya **lolos** (laporan 026). Syarat lisensi **belum dipastikan**, dan data uji **belum dibuka** (`evaluasi_indobert.py uji` belum dijalankan). Penanda `[BELUM DIJALANKAN LOKAL]` di `ukur_kecepatan_cpu.py` belum diperbarui, walaupun skrip itu sudah dijalankan.
+> **Status:** fase 1 (9 run) dan fase 2 (3 benih) **sudah selesai** dijalankan pemilik repo di Colab (Tesla T4, torch 2.14.1+cu130, transformers 5.24.1, Python 3.13), dengan kode versi laporan 023: SHA-256 kode yang tercatat di `metadata.json` setiap run sama dengan kode di repo. `keputusan_validasi.json` menyatakan IndoBERT lolos aturan validasi (laporan 024). Syarat CPU sudah diukur pemilik repo di laptop dengan `ukur_kecepatan_cpu.py --thread 2` (venv `ai-service/.venv-indobert/`, laporan 025), dan hasilnya **lolos** (laporan 026). Data uji **sudah dibuka sekali** oleh pemilik repo (`evaluasi_indobert.py uji`, 24 Desember 2026), dan hasilnya ada di laporan 027. Syarat lisensi **terpenuhi bersyarat** sesuai laporan 027: hanya untuk penggunaan akademik nonkomersial tanpa membagikan data atau bobot model, dan harus diklarifikasi sebelum rilis publik atau komersial. Menurut aturan keputusan di bawah, IndoBERT benih 18 menjadi model sentimen backend, yang belum dibuat. Penanda `[BELUM DIJALANKAN LOKAL]` di `ukur_kecepatan_cpu.py` belum diperbarui, walaupun skrip itu sudah dijalankan.
 
 ## Konsep yang dipakai
 
@@ -47,7 +47,7 @@ Aturan ini ditulis sebelum ada hasil. IndoBERT dipakai di backend **hanya jika k
 1. Selisih macro-F1 validasi (IndoBERT benih median dikurangi baseline) **minimal +0,02**. Angka 0,02 adalah pilihan pengguna, bukan standar.
 2. Batas bawah interval 95% bootstrap berpasangan **di atas nol**.
 3. **Lolos ambang CPU**: 5.000 baris (batas unggahan PRD 7.2) selesai paling lama 10 menit, termasuk waktu muat model, dengan RAM paling banyak 3 GB. PRD bagian 10 hanya menulis "Analisis berjalan di latar belakang", tanpa angka waktu. Pengukuran CPU hanya dilakukan jika syarat 1 dan 2 terpenuhi.
-4. **Lisensi aman.** Model berlisensi MIT menurut halaman modelnya, tetapi lisensi data Multilabel dan kamus IndoCollex belum pasti.
+4. **Lisensi aman.** Model berlisensi MIT menurut halaman modelnya, tetapi lisensi data Multilabel dan kamus IndoCollex belum pasti saat aturan ini ditulis. Keputusan syarat ini ada di laporan 027.
 
 Jika satu saja tidak terpenuhi, baseline tetap dipakai. Skor uji hanya dilaporkan dan tidak mengubah keputusan.
 
@@ -208,6 +208,8 @@ Jika tidak lolos, langkah CPU dilewati. Dalam kedua keadaan, setelah `keputusan_
 ```bash
 ai-service/.venv/bin/python ai-service/indobert/evaluasi_indobert.py uji
 ```
+
+Perintah ini sudah dijalankan sekali oleh pemilik repo pada 24 Desember 2026 (laporan 027). Jika dijalankan lagi, perintah itu akan ditolak, kecuali memakai `--ulang "<alasan>"`. Pembukaan kedua wajib dilaporkan beserta alasannya.
 
 Setelah eksperimen selesai, sebaiknya hapus paket dan hasil di Google Drive, termasuk dari *Trash*.
 
